@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
+import os from 'os';
 import { GoogleGenAI } from '@google/genai';
 import { INITIAL_PRODUCTS } from './src/data/seedCatalog.js';
 import { validateBuildCompatibility } from './src/utils/compatibilityEngine.js';
@@ -22,7 +22,7 @@ import {
 } from './src/types.js';
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -77,96 +77,77 @@ async function generateAiContentWithFallback(
 }
 
 // --- In-Memory / File Database Management ---
-const DATA_DIR = path.join(process.cwd(), 'data');
-const CATALOG_FILE = path.join(DATA_DIR, 'catalog.json');
-const BUILDS_FILE = path.join(DATA_DIR, 'saved_builds.json');
-const ALERTS_FILE = path.join(DATA_DIR, 'price_alerts.json');
-const COMMUNITY_BUILDS_FILE = path.join(DATA_DIR, 'community_builds.json');
+const SEED_DATA_DIR = path.join(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'rigforge-data') : SEED_DATA_DIR;
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+function ensureWritableDir(): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch (err) {
+    console.error('Error creating data directory:', err);
+  }
+}
+
+function readJsonStore<T>(filename: string, fallback: T): T {
+  const writablePath = path.join(DATA_DIR, filename);
+  const seedPath = path.join(SEED_DATA_DIR, filename);
+
+  for (const candidate of [writablePath, seedPath]) {
+    try {
+      if (fs.existsSync(candidate)) {
+        return JSON.parse(fs.readFileSync(candidate, 'utf-8')) as T;
+      }
+    } catch (err) {
+      console.error(`Error loading ${filename} from ${candidate}:`, err);
+    }
+  }
+  return fallback;
+}
+
+function writeJsonStore<T>(filename: string, data: T): void {
+  try {
+    ensureWritableDir();
+    fs.writeFileSync(path.join(DATA_DIR, filename), JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.error(`Error saving ${filename}:`, err);
+  }
 }
 
 function loadCommunityBuilds(): CommunityBuild[] {
-  try {
-    if (fs.existsSync(COMMUNITY_BUILDS_FILE)) {
-      const content = fs.readFileSync(COMMUNITY_BUILDS_FILE, 'utf-8');
-      return JSON.parse(content);
-    }
-  } catch (err) {
-    console.error('Error loading community_builds.json:', err);
-  }
-  return [];
+  return readJsonStore<CommunityBuild[]>('community_builds.json', []);
 }
 
 function saveCommunityBuilds(builds: CommunityBuild[]): void {
-  try {
-    fs.writeFileSync(COMMUNITY_BUILDS_FILE, JSON.stringify(builds, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error saving community_builds.json:', err);
-  }
+  writeJsonStore('community_builds.json', builds);
 }
 
 function loadCatalog(): Product[] {
-  try {
-    if (fs.existsSync(CATALOG_FILE)) {
-      const content = fs.readFileSync(CATALOG_FILE, 'utf-8');
-      return JSON.parse(content);
-    }
-  } catch (err) {
-    console.error('Error loading catalog.json:', err);
-  }
-  // Initialize with seed catalog
+  const loaded = readJsonStore<Product[] | null>('catalog.json', null);
+  if (loaded) return loaded;
   saveCatalog(INITIAL_PRODUCTS);
   return INITIAL_PRODUCTS;
 }
 
 function saveCatalog(products: Product[]): void {
-  try {
-    fs.writeFileSync(CATALOG_FILE, JSON.stringify(products, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error saving catalog.json:', err);
-  }
+  writeJsonStore('catalog.json', products);
 }
 
 function loadSavedBuilds(): SavedBuild[] {
-  try {
-    if (fs.existsSync(BUILDS_FILE)) {
-      const content = fs.readFileSync(BUILDS_FILE, 'utf-8');
-      return JSON.parse(content);
-    }
-  } catch (err) {
-    console.error('Error loading saved_builds.json:', err);
-  }
-  return [];
+  return readJsonStore<SavedBuild[]>('saved_builds.json', []);
 }
 
 function saveBuilds(builds: SavedBuild[]): void {
-  try {
-    fs.writeFileSync(BUILDS_FILE, JSON.stringify(builds, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error saving saved_builds.json:', err);
-  }
+  writeJsonStore('saved_builds.json', builds);
 }
 
 function loadPriceAlerts(): PriceAlert[] {
-  try {
-    if (fs.existsSync(ALERTS_FILE)) {
-      const content = fs.readFileSync(ALERTS_FILE, 'utf-8');
-      return JSON.parse(content);
-    }
-  } catch (err) {
-    console.error('Error loading price_alerts.json:', err);
-  }
-  return [];
+  return readJsonStore<PriceAlert[]>('price_alerts.json', []);
 }
 
 function savePriceAlerts(alerts: PriceAlert[]): void {
-  try {
-    fs.writeFileSync(ALERTS_FILE, JSON.stringify(alerts, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error saving price_alerts.json:', err);
-  }
+  writeJsonStore('price_alerts.json', alerts);
 }
 
 // Global state cache
@@ -1424,6 +1405,7 @@ app.post('/api/price-alerts/simulate-drop', (req, res) => {
 // --- Vite Middleware or Static Production Serving ---
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1442,4 +1424,9 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export { app };
+export default app;
