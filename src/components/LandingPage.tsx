@@ -143,7 +143,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="px-5 py-3.5 rounded-xl border border-white/12 hover:bg-white/5 text-white/80 light:text-slate-700 font-semibold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
           >
             <Wrench className="w-4 h-4" />
-            <span>Browse {catalog.length || 53} Parts</span>
+            <span>Browse {catalog.length || 105} Parts</span>
           </button>
         </div>
       </div>
