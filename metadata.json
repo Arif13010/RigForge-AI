@@ -1,0 +1,6 @@
+{
+  "name": "RigForge AI",
+  "description": "A beginner-friendly custom PC builder with deterministic compatibility validation, live budget tracking, AI explanations, and component recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

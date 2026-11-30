@@ -1,0 +1,662 @@
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  Search,
+  SlidersHorizontal,
+  ArrowUpDown,
+  X,
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronDown,
+  Check,
+} from 'lucide-react';
+import { CategoryType, PriceAlert, Product } from '../types';
+import { ProductCard } from './ProductCard';
+import { CompareModal } from './CompareModal';
+
+interface CustomSelectOption<T> {
+  value: T;
+  label: string;
+}
+
+interface CustomSelectProps<T> {
+  value: T;
+  options: CustomSelectOption<T>[];
+  onChange: (val: T) => void;
+  prefixLabel?: string;
+  icon?: React.ReactNode;
+  widthClass?: string;
+}
+
+function CustomSelect<T extends string | number>({
+  value,
+  options,
+  onChange,
+  prefixLabel,
+  icon,
+  widthClass = 'w-44',
+}: CustomSelectProps<T>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find((o) => o.value === value) || options[0];
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  return (
+    <div className="relative inline-block" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all cursor-pointer select-none"
+      >
+        {icon}
+        {prefixLabel && <span className="text-white/40 text-[11px]">{prefixLabel}</span>}
+        <span className="font-mono">{selectedOption?.label}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-white/50 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-emerald-400' : ''
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div
+          className={`absolute right-0 top-full mt-1.5 ${widthClass} bg-[#0b0b0e] border border-white/15 rounded-xl shadow-2xl z-30 py-1 text-xs text-white backdrop-blur-xl ring-1 ring-black/80 animate-fade-in overflow-hidden`}
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={String(opt.value)}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-emerald-500/15 text-emerald-400 font-bold border-l-2 border-emerald-400'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white font-medium'
+                }`}
+              >
+                <span>{opt.label}</span>
+                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 ml-2" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ProductCatalogProps {
+  category: CategoryType;
+  products: Product[];
+  alerts?: PriceAlert[];
+  selectedProduct?: Product;
+  onSelectProduct: (product: Product) => void;
+  onOpenLivePrice: (productId: string) => void;
+  onOpenPriceAlert?: (product: Product) => void;
+}
+
+export const ProductCatalog: React.FC<ProductCatalogProps> = ({
+  category,
+  products,
+  alerts = [],
+  selectedProduct,
+  onSelectProduct,
+  onOpenLivePrice,
+  onOpenPriceAlert,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedBrand, setSelectedBrand] = useState('all');
+  const [selectedSocket, setSelectedSocket] = useState('all');
+  const [selectedRamType, setSelectedRamType] = useState('all');
+  const [selectedFormFactor, setSelectedFormFactor] = useState('all');
+  const [maxPrice, setMaxPrice] = useState<number>(2000);
+  const [sortBy, setSortBy] = useState<
+    'popular' | 'price-asc' | 'price-desc' | 'name-asc' | 'brand-asc'
+  >('popular');
+  const [showFiltersMobile, setShowFiltersMobile] = useState(false);
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(12);
+
+  // Compare feature state
+  const [compareList, setCompareList] = useState<Product[]>([]);
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
+
+  // Reset page & comparison list when changing category or applying search/filters
+  useEffect(() => {
+    setCompareList([]);
+    setCurrentPage(1);
+  }, [
+    category,
+    searchQuery,
+    selectedBrand,
+    selectedSocket,
+    selectedRamType,
+    selectedFormFactor,
+    maxPrice,
+    sortBy,
+  ]);
+
+  const handleToggleCompare = (product: Product) => {
+    setCompareList((prev) => {
+      const exists = prev.some((p) => p.id === product.id);
+      if (exists) {
+        return prev.filter((p) => p.id !== product.id);
+      }
+      if (prev.length < 2) {
+        return [...prev, product];
+      }
+      return [prev[0], product];
+    });
+  };
+
+  // Extract unique filter options dynamically from current category products
+  const brands = useMemo(() => {
+    const set = new Set(products.map((p) => p.brand));
+    return ['all', ...Array.from(set).sort()];
+  }, [products]);
+
+  const sockets = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if ('socket' in p && p.socket) set.add(p.socket);
+    });
+    return ['all', ...Array.from(set).sort()];
+  }, [products]);
+
+  const ramTypes = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if ('ramType' in p && p.ramType) set.add(p.ramType);
+    });
+    return ['all', ...Array.from(set).sort()];
+  }, [products]);
+
+  const formFactors = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if ('formFactor' in p && p.formFactor) set.add(p.formFactor);
+      if ('supportedFormFactors' in p && Array.isArray(p.supportedFormFactors)) {
+        p.supportedFormFactors.forEach((f) => set.add(f));
+      }
+    });
+    return ['all', ...Array.from(set).sort()];
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    return products
+      .filter((p) => {
+        // Search
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchName = p.name.toLowerCase().includes(q);
+          const matchBrand = p.brand.toLowerCase().includes(q);
+          const matchDesc = p.description.toLowerCase().includes(q);
+          const matchSocket = 'socket' in p && p.socket.toLowerCase().includes(q);
+          if (!matchName && !matchBrand && !matchDesc && !matchSocket) return false;
+        }
+
+        // Brand
+        if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false;
+
+        // Socket
+        if (selectedSocket !== 'all' && 'socket' in p && p.socket !== selectedSocket) return false;
+
+        // RAM Type
+        if (selectedRamType !== 'all' && 'ramType' in p && p.ramType !== selectedRamType) return false;
+
+        // Form Factor
+        if (selectedFormFactor !== 'all') {
+          if ('formFactor' in p && p.formFactor !== selectedFormFactor) return false;
+          if ('supportedFormFactors' in p && !p.supportedFormFactors.includes(selectedFormFactor as any))
+            return false;
+        }
+
+        // Max Price
+        if (p.price > maxPrice) return false;
+
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'price-desc') return b.price - a.price;
+        if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
+        if (sortBy === 'brand-asc') return a.brand.localeCompare(b.brand);
+        return 0; // default / recommended order
+      });
+  }, [
+    products,
+    searchQuery,
+    selectedBrand,
+    selectedSocket,
+    selectedRamType,
+    selectedFormFactor,
+    maxPrice,
+    sortBy,
+  ]);
+
+  // Pagination calculation
+  const totalItems = filteredProducts.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const validCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedProducts = useMemo(() => {
+    if (pageSize === 0) return filteredProducts; // Show all
+    const startIndex = (validCurrentPage - 1) * pageSize;
+    return filteredProducts.slice(startIndex, startIndex + pageSize);
+  }, [filteredProducts, validCurrentPage, pageSize]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedBrand('all');
+    setSelectedSocket('all');
+    setSelectedRamType('all');
+    setSelectedFormFactor('all');
+    setMaxPrice(2000);
+    setSortBy('popular');
+    setCurrentPage(1);
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Search & Toolbar Header */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6 bg-[#080808] p-4 rounded-2xl border border-white/10 shadow-lg">
+        {/* Search Bar */}
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+          <input
+            type="text"
+            placeholder={`Search ${category.toUpperCase()} catalog by name, brand, socket, spec...`}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs font-medium text-white placeholder-white/40 focus:outline-none focus:border-emerald-500/50 transition-all"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Filters, Sorting & Page Size Controls */}
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <button
+            onClick={() => setShowFiltersMobile(!showFiltersMobile)}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold border border-white/10 transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Filters</span>
+          </button>
+
+          <CustomSelect
+            value={sortBy}
+            options={[
+              { value: 'popular', label: 'Recommended' },
+              { value: 'price-asc', label: 'Price: Low to High' },
+              { value: 'price-desc', label: 'Price: High to Low' },
+              { value: 'name-asc', label: 'Name: A to Z' },
+              { value: 'brand-asc', label: 'Brand: A to Z' },
+            ]}
+            onChange={(val) => setSortBy(val as any)}
+            icon={<ArrowUpDown className="w-3.5 h-3.5 text-white/40" />}
+            widthClass="w-48"
+          />
+
+          <CustomSelect
+            value={pageSize}
+            options={[
+              { value: 12, label: '12 / page' },
+              { value: 24, label: '24 / page' },
+              { value: 48, label: '48 / page' },
+              { value: 0, label: 'Show All' },
+            ]}
+            onChange={(val) => {
+              setPageSize(Number(val));
+              setCurrentPage(1);
+            }}
+            prefixLabel="Show:"
+            widthClass="w-36"
+          />
+        </div>
+      </div>
+
+      {/* Catalog Counter Summary */}
+      <div className="flex items-center justify-between text-xs text-white/50 mb-4 px-1">
+        <div>
+          Showing{' '}
+          <span className="text-emerald-400 font-bold font-mono">
+            {totalItems === 0
+              ? 0
+              : (validCurrentPage - 1) * (pageSize || totalItems) + 1}
+          </span>{' '}
+          -{' '}
+          <span className="text-emerald-400 font-bold font-mono">
+            {pageSize === 0 ? totalItems : Math.min(validCurrentPage * pageSize, totalItems)}
+          </span>{' '}
+          of <span className="text-white font-bold font-mono">{totalItems}</span> matching parts ({products.length} total in category)
+        </div>
+
+        {totalPages > 1 && pageSize > 0 && (
+          <div className="flex items-center gap-1 text-xs">
+            <span>Page <strong className="text-white font-mono">{validCurrentPage}</strong> of <strong className="text-white font-mono">{totalPages}</strong></span>
+          </div>
+        )}
+      </div>
+
+      {/* Filter Bar (Collapsible / Responsive) */}
+      {showFiltersMobile && (
+        <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-xs animate-fade-in">
+          {/* Brand Filter */}
+          <div>
+            <label className="block font-semibold text-white/60 mb-1">Brand</label>
+            <select
+              value={selectedBrand}
+              onChange={(e) => setSelectedBrand(e.target.value)}
+              className="w-full bg-white/5 border border-white/10 rounded-lg p-2 font-medium text-white focus:outline-none focus:border-emerald-500/50"
+            >
+              {brands.map((b) => (
+                <option key={b} value={b} className="bg-[#0a0a0a] text-white">
+                  {b === 'all' ? 'All Brands' : b}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Socket Filter */}
+          {sockets.length > 1 && (
+            <div>
+              <label className="block font-semibold text-white/60 mb-1">Socket</label>
+              <select
+                value={selectedSocket}
+                onChange={(e) => setSelectedSocket(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg p-2 font-medium text-white focus:outline-none focus:border-emerald-500/50"
+              >
+                {sockets.map((s) => (
+                  <option key={s} value={s} className="bg-[#0a0a0a] text-white">
+                    {s === 'all' ? 'All Sockets' : s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* RAM Type Filter */}
+          {ramTypes.length > 1 && (
+            <div>
+              <label className="block font-semibold text-white/60 mb-1">RAM Generation</label>
+              <select
+                value={selectedRamType}
+                onChange={(e) => setSelectedRamType(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg p-2 font-medium text-white focus:outline-none focus:border-emerald-500/50"
+              >
+                {ramTypes.map((r) => (
+                  <option key={r} value={r} className="bg-[#0a0a0a] text-white">
+                    {r === 'all' ? 'All Memory Types' : r}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Form Factor Filter */}
+          {formFactors.length > 1 && (
+            <div>
+              <label className="block font-semibold text-white/60 mb-1">Form Factor</label>
+              <select
+                value={selectedFormFactor}
+                onChange={(e) => setSelectedFormFactor(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg p-2 font-medium text-white focus:outline-none focus:border-emerald-500/50"
+              >
+                {formFactors.map((f) => (
+                  <option key={f} value={f} className="bg-[#0a0a0a] text-white">
+                    {f === 'all' ? 'All Form Factors' : f}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Max Price Filter */}
+          <div>
+            <div className="flex justify-between font-semibold text-white/60 mb-1">
+              <span>Max Price</span>
+              <span className="text-emerald-400 font-mono">${maxPrice}</span>
+            </div>
+            <input
+              type="range"
+              min={30}
+              max={2000}
+              step={10}
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              className="w-full accent-emerald-500 cursor-pointer"
+            />
+          </div>
+
+          <div className="sm:col-span-2 md:col-span-5 flex justify-end pt-2 border-t border-white/10">
+            <button
+              onClick={resetFilters}
+              className="text-xs text-emerald-400 font-semibold hover:underline cursor-pointer"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Catalog Grid */}
+      {paginatedProducts.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 pb-12 w-full min-w-0">
+          {paginatedProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              isSelected={selectedProduct?.id === product.id}
+              isComparing={compareList.some((p) => p.id === product.id)}
+              hasPriceAlert={alerts.some((a) => a.productId === product.id)}
+              onToggleCompare={handleToggleCompare}
+              onOpenPriceAlert={onOpenPriceAlert}
+              onSelectProduct={onSelectProduct}
+              onOpenLivePrice={onOpenLivePrice}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-16 bg-[#080808] rounded-2xl border border-white/10 p-8">
+          <p className="text-white/60 font-medium text-sm">No products found matching your filter criteria.</p>
+          <button
+            onClick={resetFilters}
+            className="mt-3 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-xs rounded-xl hover:bg-emerald-500/20 transition-colors cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+
+      {/* Pagination Bar */}
+      {totalPages > 1 && pageSize > 0 && (
+        <div className="flex items-center justify-between bg-[#080808] border border-white/10 rounded-2xl p-4 mb-20 text-xs text-white/80">
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={validCurrentPage === 1}
+              className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl disabled:opacity-30 disabled:hover:bg-white/5 cursor-pointer disabled:cursor-not-allowed"
+              title="First Page"
+            >
+              <ChevronsLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={validCurrentPage === 1}
+              className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl disabled:opacity-30 disabled:hover:bg-white/5 cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline font-semibold">Previous</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto max-w-[50vw]">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+              // Show pages around current
+              if (
+                pageNum === 1 ||
+                pageNum === totalPages ||
+                (pageNum >= validCurrentPage - 1 && pageNum <= validCurrentPage + 1)
+              ) {
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`w-8 h-8 rounded-xl font-bold font-mono flex items-center justify-center transition-colors cursor-pointer ${
+                      pageNum === validCurrentPage
+                        ? 'bg-emerald-500 text-black shadow-md'
+                        : 'bg-white/5 hover:bg-white/10 text-white border border-white/10'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              } else if (
+                (pageNum === 2 && validCurrentPage > 3) ||
+                (pageNum === totalPages - 1 && validCurrentPage < totalPages - 2)
+              ) {
+                return <span key={pageNum} className="text-white/30 px-1 font-mono">..</span>;
+              }
+              return null;
+            })}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={validCurrentPage === totalPages}
+              className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl disabled:opacity-30 disabled:hover:bg-white/5 cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
+            >
+              <span className="hidden sm:inline font-semibold">Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={validCurrentPage === totalPages}
+              className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl disabled:opacity-30 disabled:hover:bg-white/5 cursor-pointer disabled:cursor-not-allowed"
+              title="Last Page"
+            >
+              <ChevronsRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Sticky Compare Drawer/Bar */}
+      {compareList.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border border-emerald-500/40 shadow-2xl rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 w-[92%] max-w-2xl animate-fade-in ring-1 ring-emerald-500/20">
+          <div className="flex items-center gap-3 overflow-x-auto max-w-full">
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <ArrowLeftRight className="w-4 h-4" />
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white uppercase tracking-wider">
+                  Compare ({compareList.length}/2)
+                </div>
+                <div className="text-[11px] text-white/50 font-light">
+                  {compareList.length === 1
+                    ? 'Select 1 more item to compare side-by-side'
+                    : '2 items selected for comparison'}
+                </div>
+              </div>
+            </div>
+
+            {/* Selected Thumbnails */}
+            <div className="flex items-center gap-2 pl-2 border-l border-white/10">
+              {compareList.map((item) => (
+                <div
+                  key={item.id}
+                  className="relative group bg-black/60 border border-white/10 rounded-lg p-1.5 flex items-center gap-2 shrink-0 pr-2.5"
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    referrerPolicy="no-referrer"
+                    className="w-7 h-7 object-contain"
+                  />
+                  <span className="text-[11px] font-semibold text-white max-w-[100px] truncate">
+                    {item.name}
+                  </span>
+                  <button
+                    onClick={() => handleToggleCompare(item)}
+                    className="p-0.5 text-white/40 hover:text-white rounded transition-colors cursor-pointer"
+                    title="Remove item"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            {compareList.length === 2 ? (
+              <button
+                onClick={() => setIsCompareModalOpen(true)}
+                className="flex-1 sm:flex-initial px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>Compare Now</span>
+              </button>
+            ) : (
+              <button
+                disabled
+                className="flex-1 sm:flex-initial px-4 py-2 bg-white/5 text-white/40 border border-white/10 font-bold text-xs uppercase tracking-wider rounded-xl cursor-not-allowed"
+              >
+                Select 1 More
+              </button>
+            )}
+
+            <button
+              onClick={() => setCompareList([])}
+              className="px-3 py-2 text-white/40 hover:text-white rounded-xl transition-colors cursor-pointer text-xs font-medium"
+              title="Clear comparison list"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      <CompareModal
+        isOpen={isCompareModalOpen}
+        onClose={() => setIsCompareModalOpen(false)}
+        productA={compareList[0] || null}
+        productB={compareList[1] || null}
+        selectedProductInBuild={selectedProduct}
+        onSelectProduct={onSelectProduct}
+      />
+    </div>
+  );
+};

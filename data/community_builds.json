@@ -1,0 +1,71 @@
+[
+  {
+    "id": "build-comm-101",
+    "title": "Sleek 1440p Esports & Creator Rig",
+    "authorName": "Alex 'Apex' Riv",
+    "createdAt": "2026-07-20T14:30:00Z",
+    "targetBudget": 1500,
+    "totalPrice": 1420,
+    "primaryUseCases": ["gaming_1440p_4k", "streaming", "video_editing"],
+    "selections": {
+      "cpu": "cpu-1",
+      "motherboard": "mobo-1",
+      "ram": "ram-1",
+      "gpu": "gpu-1",
+      "storage": "storage-1",
+      "psu": "psu-1",
+      "case": "case-1",
+      "cooler": "cooler-1"
+    },
+    "tone": "beginner",
+    "futureProofScore": 88,
+    "estimatedYears": 4.8,
+    "notes": "Balanced AMD Ryzen 7 + RTX 4070 Super build designed for 1440p high frame rate gaming and 4K video editing."
+  },
+  {
+    "id": "build-comm-102",
+    "title": "Budget 1080p High-FPS Starter",
+    "authorName": "Sam Tech",
+    "createdAt": "2026-07-21T09:15:00Z",
+    "targetBudget": 900,
+    "totalPrice": 880,
+    "primaryUseCases": ["gaming_1080p", "student", "general_use"],
+    "selections": {
+      "cpu": "cpu-2",
+      "motherboard": "mobo-2",
+      "ram": "ram-2",
+      "gpu": "gpu-2",
+      "storage": "storage-2",
+      "psu": "psu-2",
+      "case": "case-2",
+      "cooler": "cooler-2"
+    },
+    "tone": "beginner",
+    "futureProofScore": 72,
+    "estimatedYears": 3.8,
+    "notes": "Great price-to-performance ratio for Valorant, Fortnite, and college assignments."
+  },
+  {
+    "id": "build-comm-103",
+    "title": "4K Ultra Ray-Tracing & AI Station",
+    "authorName": "Elena Vance (AI Dev)",
+    "createdAt": "2026-07-21T18:45:00Z",
+    "targetBudget": 2800,
+    "totalPrice": 2650,
+    "primaryUseCases": ["gaming_1440p_4k", "rendering_3d", "data_science"],
+    "selections": {
+      "cpu": "cpu-3",
+      "motherboard": "mobo-1",
+      "ram": "ram-3",
+      "gpu": "gpu-3",
+      "storage": "storage-3",
+      "psu": "psu-3",
+      "case": "case-1",
+      "cooler": "cooler-3"
+    },
+    "tone": "enthusiast",
+    "futureProofScore": 98,
+    "estimatedYears": 5.4,
+    "notes": "Flagship 24GB VRAM workstation setup for training local LLMs, Blender 3D rendering, and Cyberpunk Path Tracing."
+  }
+]
