@@ -376,7 +376,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
                       <img
                         src={part.imageUrl}
                         alt={part.name}
-                        className="w-16 h-10 rounded-lg object-contain bg-[#050508] border border-white/10 shrink-0"
+                        className="w-16 h-10 rounded-lg object-contain bg-white p-0.5 border border-white/15 shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-white light:text-slate-900 truncate">

@@ -185,18 +185,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           : 'bg-[#111116] light:bg-white border-white/10 light:border-slate-200 hover:border-emerald-500/50 hover:shadow-xl'
       }`}
     >
-      {/* Top Brand, Price & Compare Bar */}
-      <div className="px-3.5 py-2.5 bg-black/70 light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex items-center justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/10 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 whitespace-nowrap shrink-0 font-mono">
-            {product.brand}
-          </span>
-          {product.estimated && (
-            <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded whitespace-nowrap shrink-0">
-              Est. Price
-            </span>
-          )}
-        </div>
+      {/* Top Brand & Compare Bar */}
+      <div className="px-3.5 py-2.5 bg-black/60 light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex items-center justify-between gap-2 min-w-0">
+        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/10 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 truncate max-w-[56%] font-mono">
+          {product.brand}
+        </span>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {onToggleCompare && (
@@ -229,16 +222,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Product Visual */}
-      <div className="relative aspect-[16/9] bg-[#06070b] light:bg-slate-100 overflow-hidden border-b border-white/10 light:border-slate-200 flex items-center justify-center min-w-0">
+      {/* Product Studio Photo */}
+      <div className="relative aspect-[16/10] bg-white light:bg-white overflow-hidden border-b border-white/10 light:border-slate-200 flex items-center justify-center p-3 min-w-0">
         <img
           src={product.imageUrl}
           alt={product.name}
           referrerPolicy="no-referrer"
           loading="lazy"
-          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
           onError={(e) => {
-            (e.target as HTMLImageElement).src = '/images/parts/case-1.svg';
+            (e.target as HTMLImageElement).src = '/images/parts/case-1.webp';
           }}
         />
       </div>
@@ -320,8 +313,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Footer Actions & Price */}
         <div className="pt-3 border-t border-white/10 light:border-slate-200 flex flex-wrap items-center justify-between gap-2.5 min-w-0">
           <div className="min-w-0">
-            <div className="text-base sm:text-lg font-bold text-white light:text-slate-900 font-mono leading-tight">
-              {formatPrice(product.price, currency)}
+            <div className="flex items-center gap-1.5">
+              <span className="text-base sm:text-lg font-bold text-white light:text-slate-900 font-mono leading-tight">
+                {formatPrice(product.price, currency)}
+              </span>
+              {product.estimated && (
+                <span className="px-1.5 py-0.5 text-[9px] font-medium bg-amber-500/15 text-amber-300 light:text-amber-700 border border-amber-500/35 rounded">
+                  Est.
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] min-w-0">
               <button

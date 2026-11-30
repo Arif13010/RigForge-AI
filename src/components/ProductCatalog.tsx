@@ -625,7 +625,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                           <img
                             src={product.imageUrl}
                             alt={product.name}
-                            className="w-14 h-9 rounded-lg object-contain bg-[#050508] border border-white/10 shrink-0"
+                            className="w-14 h-9 rounded-lg object-contain bg-white p-0.5 border border-white/15 shrink-0"
                           />
                           <span className="font-semibold text-white light:text-slate-900">{product.name}</span>
                         </div>
