@@ -185,11 +185,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Top Brand, Price & Compare Bar */}
       <div className="px-3.5 py-2.5 bg-black/70 light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/10 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 truncate font-mono">
+          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/10 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 whitespace-nowrap shrink-0 font-mono">
             {product.brand}
           </span>
           {product.estimated && (
-            <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded shrink-0">
+            <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded whitespace-nowrap shrink-0">
               Est. Price
             </span>
           )}

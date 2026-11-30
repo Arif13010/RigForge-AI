@@ -671,8 +671,15 @@ app.post('/api/ai/recommend-build', async (req, res) => {
     const maxCpuDemand = Math.max(...selectedUseCaseDefs.map((d) => d.cpuDemand));
     const maxRamGb = Math.max(...selectedUseCaseDefs.map((d) => d.minRamGb));
     const maxVramGb = Math.max(...selectedUseCaseDefs.map((d) => d.minVramGb));
+    const needFastNvme = selectedUseCaseDefs.some((d) => d.needFastNvme);
 
-    // Component Catalog Filters
+    const isGamingHeavy =
+      primaryUseCases.some((u) => u.startsWith('gaming_')) &&
+      !primaryUseCases.some((u) =>
+        ['video_editing', 'rendering_3d', 'virtualization', 'data_science', 'music_production'].includes(u)
+      );
+
+    // Component Catalog Pools
     const cpus = catalog.filter((p) => p.category === 'cpu') as any[];
     const mobos = catalog.filter((p) => p.category === 'motherboard') as any[];
     const rams = catalog.filter((p) => p.category === 'ram') as any[];
@@ -682,84 +689,168 @@ app.post('/api/ai/recommend-build', async (req, res) => {
     const cases = catalog.filter((p) => p.category === 'case') as any[];
     const coolers = catalog.filter((p) => p.category === 'cooler') as any[];
 
-    let selectedCpu = cpus[0];
-    let selectedMobo = mobos[0];
-    let selectedRam = rams[0];
-    let selectedGpu = gpus[0];
-    let selectedStorage = storages[0];
-    let selectedPsu = psus[0];
-    let selectedCase = cases[0];
-    let selectedCooler = coolers[0];
+    // Rank CPUs by workload suitability (avoid overpaying for high-core workstation CPUs on gaming-only builds)
+    const scoreCpu = (cpu: any): number => {
+      const name = String(cpu.name || '').toLowerCase();
+      const cores = Number(cpu.cores || 6);
+      const boost = Number(cpu.boostClockGhz || 4.0);
+      const isX3d = name.includes('x3d');
 
-    // CPU selection based on brand and demand
-    const cpuBudgetRatio = Math.min(0.35, maxCpuDemand / 100 + 0.05);
-    const targetCpuBudget = budgetVal * cpuBudgetRatio;
+      if (isGamingHeavy) {
+        // Gaming prioritizes X3D cache, boost clock, and value per dollar (6-8 fast cores are ideal)
+        const coreBonus = Math.min(cores, 8) * 6;
+        const x3dBonus = isX3d ? 38 : 0;
+        const socketBonus = cpu.socket === 'AM5' ? 10 : 0;
+        const pricePenalty = cpu.price * 0.14;
+        return boost * 14 + coreBonus + x3dBonus + socketBonus - pricePenalty;
+      }
 
-    let candidateCpus = cpus.filter((c) => c.price <= targetCpuBudget);
+      // Productivity / creator / mixed workloads reward core count + boost clock
+      const coreScore = Math.min(cores, 24) * 5.5;
+      return boost * 10 + coreScore + (isX3d ? 8 : 0) - cpu.price * 0.06;
+    };
+
+    const scoreGpu = (gpu: any): number => {
+      const vram = Number(gpu.vramGb || 8);
+      const vramBonus = vram >= maxVramGb ? 25 : (vram - maxVramGb) * 6;
+      return gpu.price * 0.22 + vramBonus;
+    };
+
+    let filteredCpus = [...cpus];
     if (brandPreference === 'amd') {
-      const amdCandidates = candidateCpus.filter((c) => c.brand === 'AMD');
-      if (amdCandidates.length > 0) candidateCpus = amdCandidates;
+      const amdCpus = filteredCpus.filter((c) => c.brand === 'AMD');
+      if (amdCpus.length > 0) filteredCpus = amdCpus;
     } else if (brandPreference === 'intel') {
-      const intelCandidates = candidateCpus.filter((c) => c.brand === 'Intel');
-      if (intelCandidates.length > 0) candidateCpus = intelCandidates;
+      const intelCpus = filteredCpus.filter((c) => c.brand === 'Intel');
+      if (intelCpus.length > 0) filteredCpus = intelCpus;
     }
 
-    if (candidateCpus.length > 0) {
-      candidateCpus.sort((a, b) => b.price - a.price);
-      selectedCpu = candidateCpus[0];
-    } else if (cpus.length > 0) {
-      selectedCpu = [...cpus].sort((a, b) => a.price - b.price)[0];
-    }
-
-    // Motherboard matching socket
-    const matchingMobo = mobos.find((m) => m.socket === selectedCpu.socket);
-    if (matchingMobo) selectedMobo = matchingMobo;
-
-    // RAM selection matching RAM type and desired capacity
-    const matchingRams = rams.filter((r) => r.ramType === selectedMobo.ramType);
-    const highCapRam = matchingRams.find((r) => r.capacityGb >= maxRamGb);
-    if (highCapRam) {
-      selectedRam = highCapRam;
-    } else if (matchingRams.length > 0) {
-      selectedRam = matchingRams.sort((a, b) => b.capacityGb - a.capacityGb)[0];
-    }
-
-    // GPU selection based on GPU demand ratio & VRAM
-    const gpuBudgetRatio = Math.max(0.25, maxGpuDemand / 100);
-    const targetGpuBudget = budgetVal * gpuBudgetRatio;
-
-    let candidateGpus = gpus.filter((g) => g.price <= targetGpuBudget);
+    let filteredGpus = [...gpus];
     if (brandPreference === 'nvidia') {
-      const nvid = candidateGpus.filter((g) => g.brand === 'NVIDIA');
-      if (nvid.length > 0) candidateGpus = nvid;
+      const nvGpus = filteredGpus.filter((g) => g.brand === 'NVIDIA');
+      if (nvGpus.length > 0) filteredGpus = nvGpus;
     } else if (brandPreference === 'amd') {
-      const amdG = candidateGpus.filter((g) => g.brand === 'AMD');
-      if (amdG.length > 0) candidateGpus = amdG;
+      const amdGpus = filteredGpus.filter((g) => g.brand === 'AMD');
+      if (amdGpus.length > 0) filteredGpus = amdGpus;
     }
 
-    if (candidateGpus.length > 0) {
-      candidateGpus.sort((a, b) => b.price - a.price);
-      selectedGpu = candidateGpus[0];
-    } else if (gpus.length > 0) {
-      selectedGpu = [...gpus].sort((a, b) => a.price - b.price)[0];
+    // Cap CPU share reasonably so gaming builds don't overspend on CPU + expensive motherboard
+    const maxCpuShare = isGamingHeavy ? 0.21 : Math.min(0.32, Math.max(0.2, maxCpuDemand / 100));
+    const maxGpuShare = Math.max(0.24, maxGpuDemand / 100);
+
+    const pickSupportForPlatform = (cpu: any, gpu: any) => {
+      // Pick best-value compatible motherboard
+      const compatMobos = mobos
+        .filter((m) => m.socket === cpu.socket)
+        .sort((a, b) => a.price - b.price);
+      const mobo = compatMobos[0] || mobos[0];
+
+      // Pick compatible RAM meeting minRamGb, preferring cheapest valid kit
+      const compatRams = rams.filter((r) => r.ramType === mobo?.ramType);
+      const validRams = compatRams
+        .filter((r) => r.capacityGb >= maxRamGb)
+        .sort((a, b) => a.price - b.price);
+      const ram =
+        validRams[0] ||
+        [...compatRams].sort((a, b) => b.capacityGb - a.capacityGb || a.price - b.price)[0] ||
+        rams[0];
+
+      // Pick storage matching workload
+      const sortedStorages = [...storages].sort((a, b) => a.price - b.price);
+      const storage = needFastNvme
+        ? sortedStorages.find((s) => s.capacityGb >= 1000 && (s.readSpeedMbps || 0) >= 6000) ||
+          sortedStorages.find((s) => s.capacityGb >= 1000) ||
+          sortedStorages[0]
+        : sortedStorages.find((s) => s.capacityGb >= 1000) || sortedStorages[0];
+
+      // Pick cooler compatible with CPU socket & TDP
+      const compatCoolers = coolers
+        .filter((c) =>
+          c.supportedSockets?.some((s: string) => s.toLowerCase() === String(cpu.socket).toLowerCase())
+        )
+        .sort((a, b) => a.price - b.price);
+      const adequateCoolers = compatCoolers.filter((c) => (c.maxTdpWatts || 150) >= (cpu.tdpWatts || 65));
+      const cooler = adequateCoolers[0] || compatCoolers[0] || coolers[0];
+
+      // Pick case fitting motherboard form factor, GPU length, and cooler height
+      const compatCases = cases
+        .filter((cs) => {
+          const formOk = !mobo || cs.supportedFormFactors?.includes(mobo.formFactor);
+          const gpuOk = !gpu || (cs.maxGpuLengthMm || 350) >= (gpu.lengthMm || 250);
+          const coolerOk =
+            !cooler ||
+            cooler.coolerType !== 'Air' ||
+            (cs.maxCpuCoolerHeightMm || 165) >= (cooler.heightOrRadiatorMm || 155);
+          return formOk && gpuOk && coolerOk;
+        })
+        .sort((a, b) => a.price - b.price);
+      const pcCase = compatCases[0] || [...cases].sort((a, b) => a.price - b.price)[0];
+
+      // Pick PSU with headroom
+      const reqWattage = (cpu.tdpWatts || 100) + (gpu.tdpWatts || 200) + 180;
+      const compatPsus = psus
+        .filter((p) => p.wattage >= Math.max(reqWattage, gpu.recommendedPsuWattage || 500))
+        .sort((a, b) => a.price - b.price);
+      const psu = compatPsus[0] || [...psus].sort((a, b) => b.wattage - a.wattage)[0];
+
+      const totalPrice =
+        (cpu?.price || 0) +
+        (mobo?.price || 0) +
+        (ram?.price || 0) +
+        (gpu?.price || 0) +
+        (storage?.price || 0) +
+        (psu?.price || 0) +
+        (pcCase?.price || 0) +
+        (cooler?.price || 0);
+
+      return { cpu, mobo, ram, gpu, storage, psu, pcCase, cooler, totalPrice };
+    };
+
+    // Evaluate all (CPU, GPU) pairs that stay within target budget (or closest if budget is tight)
+    const candidates: ReturnType<typeof pickSupportForPlatform>[] = [];
+    for (const cpu of filteredCpus) {
+      if (cpu.price > budgetVal * Math.max(maxCpuShare, 0.25) && filteredCpus.length > 1) {
+        // Still allow evaluating if nothing cheaper fits, handled via fallback below
+      }
+      for (const gpu of filteredGpus) {
+        candidates.push(pickSupportForPlatform(cpu, gpu));
+      }
     }
 
-    // Cooler
-    const matchingCooler = coolers.find((c) =>
-      c.supportedSockets?.some((s: string) => s.toLowerCase() === selectedCpu.socket.toLowerCase())
-    );
-    if (matchingCooler) selectedCooler = matchingCooler;
+    const withinBudget = candidates.filter((c) => c.totalPrice <= budgetVal);
+    const pool =
+      withinBudget.length > 0
+        ? withinBudget
+        : [...candidates].sort((a, b) => a.totalPrice - b.totalPrice).slice(0, 5);
 
-    // Storage
-    const fastStorage = storages.find((s) => s.capacityGb >= 1000) || storages[0];
-    if (fastStorage) selectedStorage = fastStorage;
+    const scoreCandidate = (c: ReturnType<typeof pickSupportForPlatform>): number => {
+      const cpuWithinCap = c.cpu.price <= budgetVal * maxCpuShare ? 25 : -25;
+      const gpuWithinCap = c.gpu.price <= budgetVal * (maxGpuShare + 0.08) ? 10 : 0;
+      const budgetUtilization =
+        c.totalPrice <= budgetVal ? (c.totalPrice / budgetVal) * 20 : -(c.totalPrice - budgetVal) * 0.5;
+      const cpuWeight = isGamingHeavy ? 0.85 : 1.25;
+      const gpuWeight = isGamingHeavy ? 1.35 : 0.95;
 
-    // PSU Wattage Headroom
-    const reqWattage = (selectedCpu.tdpWatts || 100) + (selectedGpu.tdpWatts || 200) + 180;
-    const matchingPsu = psus
-      .filter((p) => p.wattage >= reqWattage)
-      .sort((a, b) => a.price - b.price);
-    if (matchingPsu.length > 0) selectedPsu = matchingPsu[0];
+      return (
+        scoreCpu(c.cpu) * cpuWeight +
+        scoreGpu(c.gpu) * gpuWeight +
+        cpuWithinCap +
+        gpuWithinCap +
+        budgetUtilization
+      );
+    };
+
+    pool.sort((a, b) => scoreCandidate(b) - scoreCandidate(a));
+    const best = pool[0] || pickSupportForPlatform(cpus[0], gpus[0]);
+
+    const selectedCpu = best.cpu;
+    const selectedMobo = best.mobo;
+    const selectedRam = best.ram;
+    const selectedGpu = best.gpu;
+    const selectedStorage = best.storage;
+    const selectedPsu = best.psu;
+    const selectedCase = best.pcCase;
+    const selectedCooler = best.cooler;
 
     const recommendedSelections: Record<string, string> = {
       cpu: selectedCpu.id,
