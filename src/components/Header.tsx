@@ -169,21 +169,38 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onToggleCurrency}
-            className="px-2.5 py-1.5 rounded-xl bg-white/5 light:bg-slate-100 hover:bg-white/10 border border-white/10 light:border-slate-200 text-xs font-mono font-bold flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-white/5 light:bg-slate-100 hover:bg-white/10 light:hover:bg-slate-200 border border-white/10 light:border-slate-200 text-xs font-mono font-bold flex items-center gap-1 cursor-pointer"
             title="Switch Currency (India ₹ INR / Global $ USD)"
           >
             {currency === 'INR' ? (
               <>
-                <IndianRupee className="w-3.5 h-3.5 text-amber-400" />
+                <IndianRupee className="w-3.5 h-3.5 text-amber-400 light:text-amber-600" />
                 <span>INR</span>
               </>
             ) : (
               <>
-                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                <DollarSign className="w-3.5 h-3.5 text-emerald-400 light:text-emerald-600" />
                 <span>USD</span>
               </>
             )}
           </button>
+
+          {/* Direct Theme Toggle (Dark / Light) */}
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="p-1.5 rounded-xl bg-white/5 light:bg-slate-100 hover:bg-white/10 light:hover:bg-slate-200 border border-white/10 light:border-slate-200 cursor-pointer transition-colors"
+              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Theme`}
+              aria-label="Toggle color theme"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600" />
+              )}
+            </button>
+          )}
 
           {/* AI Build CTA */}
           <button

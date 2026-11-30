@@ -13,6 +13,7 @@ import { autoCompleteRemainingBuild } from './utils/autoCompleteBuild';
 import { CurrencyCode, formatPrice } from './utils/currency';
 import { StarterBuildGuide } from './data/starterBuilds';
 import { Header, WorkspaceView } from './components/Header';
+import { Background3DHardware } from './components/Background3DHardware';
 import { LandingPage } from './components/LandingPage';
 import { SystemBuilderView } from './components/SystemBuilderView';
 import { CategoryTabs } from './components/CategoryTabs';
@@ -78,6 +79,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     try {
       localStorage.setItem('rigforge_theme', theme);
     } catch {
@@ -456,7 +458,18 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#050508] light:bg-slate-50 flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black">
+    <div className="relative min-h-screen bg-[#05060b] light:bg-slate-100 flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden transition-colors duration-300">
+      {/* Studio Ambient Glows */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-emerald-500/12 light:bg-emerald-400/18 blur-[130px]" />
+        <div className="absolute top-1/3 -right-24 w-[520px] h-[520px] rounded-full bg-sky-500/12 light:bg-sky-400/18 blur-[140px]" />
+        <div className="absolute -bottom-32 left-1/3 w-[440px] h-[440px] rounded-full bg-purple-500/10 light:bg-indigo-400/12 blur-[140px]" />
+      </div>
+
+      {/* Live 3D Hardware Background Scene */}
+      <Background3DHardware theme={theme} />
+
+      <div className="relative z-10 min-h-screen flex flex-col">
       <PriceDropToast
         alerts={activeToastAlerts}
         catalog={catalog}
@@ -755,6 +768,7 @@ export default function App() {
         totalBudget={targetBudget}
         tone={tone}
       />
+      </div>
     </div>
   );
 }

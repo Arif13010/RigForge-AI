@@ -1,38 +1,41 @@
 @import "tailwindcss";
+@custom-variant light (&:where(.light, .light *));
 
 @layer base {
   :root {
-    --bg-canvas: #070709;
-    --bg-panel: #0d0d12;
-    --bg-card: #121218;
-    --bg-hover: #181822;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --bg-canvas: #05060b;
+    --bg-panel: #0b0d14;
+    --bg-card: #11131d;
+    --bg-hover: #181b28;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
     --text-heading: #f8fafc;
     --text-body: #cbd5e1;
     --text-muted: #64748b;
     --accent: #10b981;
-    --accent-glow: rgba(16, 185, 129, 0.15);
+    --accent-glow: rgba(16, 185, 129, 0.18);
+    color-scheme: dark;
   }
 
   .light {
-    --bg-canvas: #f8fafc;
+    --bg-canvas: #f1f5f9;
     --bg-panel: #ffffff;
-    --bg-card: #f1f5f9;
+    --bg-card: #ffffff;
     --bg-hover: #e2e8f0;
-    --border-subtle: rgba(0, 0, 0, 0.08);
-    --border-strong: rgba(0, 0, 0, 0.18);
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.2);
     --text-heading: #0f172a;
     --text-body: #334155;
     --text-muted: #64748b;
     --accent: #059669;
     --accent-glow: rgba(5, 150, 105, 0.12);
+    color-scheme: light;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-body);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
@@ -84,13 +87,27 @@
   }
 
   .card-interactive {
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .card-interactive:hover {
-    transform: translateY(-2px);
-    border-color: rgba(16, 185, 129, 0.4);
-    box-shadow: 0 12px 32px -8px rgba(16, 185, 129, 0.12);
+    transform: translateY(-3px);
+    border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 18px 40px -12px rgba(16, 185, 129, 0.2), 0 0 0 1px rgba(16, 185, 129, 0.15);
+  }
+
+  .studio-surface {
+    background: rgba(12, 14, 22, 0.78);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  .light .studio-surface {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.16);
   }
 
   /* Key Spec Tag Badge */

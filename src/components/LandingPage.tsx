@@ -106,9 +106,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <span>Next-Gen PC Part Picker · India ₹ &amp; Global $</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white light:text-slate-900 leading-[1.08]">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white light:text-slate-900 leading-[1.06]">
           Build Smarter PCs Than{' '}
-          <span className="serif-italic text-emerald-400">Spreadsheets</span>
+          <span className="bg-gradient-to-r from-emerald-400 via-sky-400 to-purple-400 bg-clip-text text-transparent">
+            Spreadsheets
+          </span>
         </h1>
 
         <p className="text-sm sm:text-base md:text-lg text-white/65 light:text-slate-600 leading-relaxed max-w-2xl mx-auto">
@@ -171,7 +173,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             return (
               <div
                 key={guide.id}
-                className="p-5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0d0e14] light:bg-white hover:border-emerald-500/45 transition-all flex flex-col justify-between gap-5"
+                className="p-5 rounded-2xl studio-surface card-interactive flex flex-col justify-between gap-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -255,7 +257,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           return (
             <div
               key={item.title}
-              className="p-5 rounded-2xl bg-white/[0.02] light:bg-white border border-white/8 light:border-slate-200 space-y-2.5"
+              className="p-5 rounded-2xl studio-surface space-y-2.5"
             >
               <Icon className={`w-5 h-5 ${item.color}`} />
               <h3 className="text-xs font-bold uppercase tracking-wider text-white light:text-slate-900">

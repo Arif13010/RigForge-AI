@@ -227,7 +227,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
       </div>
 
       {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0d0e14]/90 light:bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl studio-surface">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -330,7 +330,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
       </div>
 
       {/* Main System Builder Part List Table (PCPartPicker-style, modernized) */}
-      <div className="rounded-2xl border border-white/10 light:border-slate-200 bg-[#0b0c12] light:bg-white overflow-hidden shadow-2xl">
+      <div className="rounded-2xl studio-surface overflow-hidden">
         <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-3 bg-white/[0.03] light:bg-slate-100 border-b border-white/10 light:border-slate-200 text-[11px] font-mono uppercase tracking-wider text-white/50 light:text-slate-600">
           <div className="col-span-2">Component</div>
           <div className="col-span-5">Selection</div>
@@ -454,7 +454,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
       {/* Telemetry & Analytics Grid (What PCPartPicker Lacks) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Gaming & Creator Performance Estimator */}
-        <div className="lg:col-span-5 p-5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0b0c12] light:bg-white space-y-4">
+        <div className="lg:col-span-5 p-5 rounded-2xl studio-surface space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-white light:text-slate-900">
               <Gauge className="w-4 h-4 text-emerald-400" />
@@ -511,12 +511,12 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
         </div>
 
         {/* D3 Budget Breakdown */}
-        <div className="lg:col-span-4 p-5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0b0c12] light:bg-white">
+        <div className="lg:col-span-4 p-5 rounded-2xl studio-surface">
           <BudgetD3Chart selections={selections} totalPrice={metrics.totalPrice} />
         </div>
 
         {/* Future-Proof Longevity */}
-        <div className="lg:col-span-3 p-5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0b0c12] light:bg-white">
+        <div className="lg:col-span-3 p-5 rounded-2xl studio-surface">
           <FutureProofWidget
             selections={selections}
             tone={tone}

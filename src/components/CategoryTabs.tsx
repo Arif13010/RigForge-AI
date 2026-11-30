@@ -82,7 +82,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
   };
 
   return (
-    <div className="bg-[#080808] border-b border-white/10 sticky top-0 z-30">
+    <div className="bg-[#08090e]/90 light:bg-white/90 backdrop-blur-md border-b border-white/10 light:border-slate-200 sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 relative group">
         {/* Left Scroll Gradient Fade & Circular Arrow Button */}
         {canScrollLeft && (
@@ -130,12 +130,12 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
                 onClick={() => onSelectCategory(cat.id)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
                   isActive && isCompleted
-                    ? 'bg-emerald-500/15 border-emerald-400 text-white font-bold ring-1 ring-emerald-500/50 shadow-md shadow-emerald-500/10'
+                    ? 'bg-emerald-500/15 border-emerald-400 text-white light:text-emerald-900 font-bold ring-1 ring-emerald-500/50 shadow-md shadow-emerald-500/10'
                     : isActive && !isCompleted
-                    ? 'bg-white/10 border-emerald-400 text-emerald-300 font-semibold ring-1 ring-emerald-400/30'
+                    ? 'bg-white/10 light:bg-emerald-50 border-emerald-400 text-emerald-300 light:text-emerald-700 font-semibold ring-1 ring-emerald-400/30'
                     : !isActive && isCompleted
-                    ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200 hover:bg-emerald-900/40 hover:border-emerald-500/50'
-                    : 'bg-transparent border-white/10 text-white/40 hover:bg-white/5 hover:border-white/20 hover:text-white/70'
+                    ? 'bg-emerald-950/30 light:bg-emerald-50 border-emerald-500/30 text-emerald-200 light:text-emerald-800 hover:bg-emerald-900/40'
+                    : 'bg-transparent border-white/10 light:border-slate-200 text-white/45 light:text-slate-500 hover:bg-white/5 light:hover:bg-slate-100 hover:text-white/80 light:hover:text-slate-900'
                 }`}
               >
                 <span

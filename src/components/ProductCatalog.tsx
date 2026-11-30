@@ -69,13 +69,13 @@ function CustomSelect<T extends string | number>({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all cursor-pointer select-none"
+        className="flex items-center gap-1.5 bg-white/5 light:bg-slate-100 hover:bg-white/10 light:hover:bg-slate-200 border border-white/10 light:border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-white light:text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all cursor-pointer select-none"
       >
         {icon}
-        {prefixLabel && <span className="text-white/40 text-[11px]">{prefixLabel}</span>}
+        {prefixLabel && <span className="text-white/40 light:text-slate-500 text-[11px]">{prefixLabel}</span>}
         <span className="font-mono">{selectedOption?.label}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-white/50 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 text-white/50 light:text-slate-500 transition-transform duration-200 ${
             isOpen ? 'rotate-180 text-emerald-400' : ''
           }`}
         />
@@ -83,7 +83,7 @@ function CustomSelect<T extends string | number>({
 
       {isOpen && (
         <div
-          className={`absolute right-0 top-full mt-1.5 ${widthClass} bg-[#0b0b0e] border border-white/15 rounded-xl shadow-2xl z-30 py-1 text-xs text-white backdrop-blur-xl ring-1 ring-black/80 animate-fade-in overflow-hidden`}
+          className={`absolute right-0 top-full mt-1.5 ${widthClass} bg-[#0b0b0e] light:bg-white border border-white/15 light:border-slate-200 rounded-xl shadow-2xl z-30 py-1 text-xs text-white light:text-slate-900 backdrop-blur-xl ring-1 ring-black/80 light:ring-slate-900/10 animate-fade-in overflow-hidden`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -97,8 +97,8 @@ function CustomSelect<T extends string | number>({
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-500/15 text-emerald-400 font-bold border-l-2 border-emerald-400'
-                    : 'text-white/80 hover:bg-white/10 hover:text-white font-medium'
+                    ? 'bg-emerald-500/15 text-emerald-400 light:text-emerald-700 font-bold border-l-2 border-emerald-400'
+                    : 'text-white/80 light:text-slate-700 hover:bg-white/10 light:hover:bg-slate-100 hover:text-white light:hover:text-slate-900 font-medium'
                 }`}
               >
                 <span>{opt.label}</span>
@@ -326,16 +326,16 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Search & Toolbar Header */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6 bg-[#080808] p-4 rounded-2xl border border-white/10 shadow-lg">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6 studio-surface p-4 rounded-2xl">
         {/* Search Bar */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 light:text-slate-400" />
           <input
             type="text"
             placeholder={`Search ${category.toUpperCase()} catalog by name, brand, socket, spec...`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs font-medium text-white placeholder-white/40 focus:outline-none focus:border-emerald-500/50 transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white/5 light:bg-slate-100 border border-white/10 light:border-slate-200 rounded-xl text-xs font-medium text-white light:text-slate-900 placeholder-white/40 light:placeholder-slate-400 focus:outline-none focus:border-emerald-500/50 transition-all"
           />
           {searchQuery && (
             <button
@@ -388,9 +388,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
           <button
             onClick={() => setShowFiltersMobile(!showFiltersMobile)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold border border-white/10 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 light:bg-slate-100 hover:bg-white/10 light:hover:bg-slate-200 text-white light:text-slate-900 rounded-xl text-xs font-semibold border border-white/10 light:border-slate-200 transition-colors cursor-pointer"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400 light:text-emerald-600" />
             <span>Filters</span>
           </button>
 
@@ -427,20 +427,20 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       </div>
 
       {/* Catalog Counter Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/50 mb-4 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/50 light:text-slate-500 mb-4 px-1">
         <div className="flex flex-wrap items-center gap-2">
           <span>
             Showing{' '}
-            <span className="text-emerald-400 font-bold font-mono">
+            <span className="text-emerald-400 light:text-emerald-600 font-bold font-mono">
               {totalItems === 0
                 ? 0
                 : (validCurrentPage - 1) * (pageSize || totalItems) + 1}
             </span>{' '}
             -{' '}
-            <span className="text-emerald-400 font-bold font-mono">
+            <span className="text-emerald-400 light:text-emerald-600 font-bold font-mono">
               {pageSize === 0 ? totalItems : Math.min(validCurrentPage * pageSize, totalItems)}
             </span>{' '}
-            of <span className="text-white font-bold font-mono">{totalItems}</span> matching parts ({products.length} total in category)
+            of <span className="text-white light:text-slate-900 font-bold font-mono">{totalItems}</span> matching parts ({products.length} total in category)
           </span>
           {hiddenByCompatCount > 0 && (
             <button
@@ -581,9 +581,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-[#0b0c12] overflow-x-auto mb-12">
+          <div className="rounded-2xl studio-surface overflow-x-auto mb-12">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white/[0.04] border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-white/50">
+              <thead className="bg-white/[0.04] light:bg-slate-100 border-b border-white/10 light:border-slate-200 text-[10px] font-mono uppercase tracking-wider text-white/50 light:text-slate-600">
                 <tr>
                   <th className="py-3 px-4">Part</th>
                   <th className="py-3 px-3">Brand</th>
@@ -627,17 +627,17 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                             alt={product.name}
                             className="w-14 h-9 rounded-lg object-contain bg-[#050508] border border-white/10 shrink-0"
                           />
-                          <span className="font-semibold text-white">{product.name}</span>
+                          <span className="font-semibold text-white light:text-slate-900">{product.name}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-3 font-mono text-white/75">{product.brand}</td>
-                      <td className="py-3 px-3 font-mono text-white/60">{specBits || '—'}</td>
+                      <td className="py-3 px-3 font-mono text-white/75 light:text-slate-700">{product.brand}</td>
+                      <td className="py-3 px-3 font-mono text-white/60 light:text-slate-500">{specBits || '—'}</td>
                       <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 light:text-emerald-700 border border-emerald-500/30">
                           {product.stockStatus}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-white">
+                      <td className="py-3 px-3 text-right font-mono font-bold text-white light:text-slate-900">
                         {formatPrice(product.price, currency)}
                       </td>
                       <td className="py-3 px-4">
