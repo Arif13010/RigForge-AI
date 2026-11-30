@@ -182,23 +182,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           : 'bg-[#111116] light:bg-white border-white/10 light:border-slate-200 hover:border-emerald-500/50 hover:shadow-xl'
       }`}
     >
-      {/* Top Image & Brand Badges */}
-      <div className="relative aspect-[16/10] bg-black/60 light:bg-slate-100 overflow-hidden border-b border-white/10 light:border-slate-200 flex items-center justify-center p-4 min-w-0">
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          className="max-h-full max-w-full object-contain group-hover:scale-108 transition-transform duration-300 filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
-          onError={(e) => {
-            // Fallback placeholder image if URL fails
-            (e.target as HTMLImageElement).src =
-              'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=400&q=80';
-          }}
-        />
-
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10 max-w-[65%]">
-          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black/80 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 backdrop-blur-xs truncate max-w-full font-mono">
+      {/* Top Brand, Price & Compare Bar */}
+      <div className="px-3.5 py-2.5 bg-black/70 light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-white/10 light:bg-slate-900 text-white rounded border border-white/10 light:border-slate-700 truncate font-mono">
             {product.brand}
           </span>
           {product.estimated && (
@@ -208,7 +195,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+        <div className="flex items-center gap-1.5 shrink-0">
           {onToggleCompare && (
             <button
               type="button"
@@ -230,13 +217,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {isSelected && (
             <div
-              className="bg-emerald-500 text-black p-1 rounded-full shadow-lg ring-2 ring-emerald-400 shrink-0 animate-bounce"
+              className="bg-emerald-500 text-black p-1 rounded-full shadow-lg ring-2 ring-emerald-400 shrink-0"
               title="Selected in current build"
             >
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
+              <Check className="w-3 h-3 stroke-[3]" />
             </div>
           )}
         </div>
+      </div>
+
+      {/* Product Visual */}
+      <div className="relative aspect-[16/9] bg-[#06070b] light:bg-slate-100 overflow-hidden border-b border-white/10 light:border-slate-200 flex items-center justify-center min-w-0">
+        <img
+          src={product.imageUrl}
+          alt={product.name}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = '/images/parts/case-1.svg';
+          }}
+        />
       </div>
 
       {/* Body Info */}

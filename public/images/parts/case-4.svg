@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="rgba(217,119,6,0.24)"/>
+      <stop offset="65%" stop-color="#0b0d14" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#06070b"/>
+    </radialGradient>
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="rgbGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgGlow)"/>
+  <g opacity="0.1" stroke="#ffffff" stroke-width="0.6">
+    <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+    <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+  </g>
+  
+    <!-- Chassis -->
+    <rect x="216" y="48" width="208" height="244" rx="14" fill="#111827" stroke="#334155" stroke-width="2"/>
+    <!-- Tempered Glass Window -->
+    <rect x="232" y="66" width="132" height="196" rx="8" fill="#090d16" stroke="#d97706" stroke-opacity="0.4" stroke-width="1.5"/>
+    <!-- Internal Silhouette (GPU + Cooler + Fans) -->
+    <rect x="252" y="96" width="44" height="44" rx="8" fill="#1e293b" stroke="#d97706" stroke-opacity="0.5"/>
+    <rect x="248" y="164" width="94" height="20" rx="4" fill="#1e293b" stroke="#64748b"/>
+    <rect x="232" y="216" width="132" height="46" rx="4" fill="#18181b"/>
+    <!-- Front Panel -->
+    
+      <rect x="374" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="379" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="384" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="389" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="394" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="399" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="404" y="66" width="3" height="196" rx="1" fill="#b45309"/><rect x="409" y="66" width="3" height="196" rx="1" fill="#b45309"/>
+    
+    <!-- Feet -->
+    <rect x="228" y="292" width="32" height="8" rx="3" fill="#334155"/>
+    <rect x="380" y="292" width="32" height="8" rx="3" fill="#334155"/>
+    <text x="320" y="325" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">North Natural Walnut ATX</text>
+  
+</svg>

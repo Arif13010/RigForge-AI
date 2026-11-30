@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="rgba(249,115,22,0.28)"/>
+      <stop offset="65%" stop-color="#0b0d14" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#06070b"/>
+    </radialGradient>
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="rgbGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgGlow)"/>
+  <g opacity="0.1" stroke="#ffffff" stroke-width="0.6">
+    <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
+    <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
+  </g>
+  
+    <!-- Backplate & Shroud -->
+    <rect x="96" y="96" width="448" height="148" rx="16" fill="#141820" stroke="#334155" stroke-width="2"/>
+    <rect x="106" y="106" width="428" height="128" rx="12" fill="#0b0f17" stroke="#f97316" stroke-opacity="0.45" stroke-width="1.2"/>
+    <!-- Top Accent Strip -->
+    <rect x="134" y="102" width="220" height="5" rx="2.5" fill="#f97316"/>
+    <!-- PCIe Finger -->
+    <rect x="144" y="244" width="150" height="10" rx="2" fill="#eab308"/>
+    <!-- IO Bracket -->
+    <rect x="86" y="104" width="10" height="136" rx="3" fill="#94a3b8"/>
+    <!-- Fans -->
+    
+      <circle cx="235" cy="170" r="46" fill="#111827" stroke="#334155" stroke-width="2"/>
+      <circle cx="235" cy="170" r="41" fill="none" stroke="#f97316" stroke-opacity="0.35" stroke-width="1.5"/>
+      <path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(0 235 170)"/><path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(60 235 170)"/><path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(120 235 170)"/><path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(180 235 170)"/><path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(240 235 170)"/><path d="M 235 170 Q 251 145 269 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(300 235 170)"/>
+      <circle cx="235" cy="170" r="13" fill="#1e293b" stroke="#f97316" stroke-width="1.5"/>
+    
+      <circle cx="385" cy="170" r="46" fill="#111827" stroke="#334155" stroke-width="2"/>
+      <circle cx="385" cy="170" r="41" fill="none" stroke="#f97316" stroke-opacity="0.35" stroke-width="1.5"/>
+      <path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(0 385 170)"/><path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(60 385 170)"/><path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(120 385 170)"/><path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(180 385 170)"/><path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(240 385 170)"/><path d="M 385 170 Q 401 145 419 165" stroke="#475569" stroke-width="6" stroke-linecap="round" fill="none" transform="rotate(300 385 170)"/>
+      <circle cx="385" cy="170" r="13" fill="#1e293b" stroke="#f97316" stroke-width="1.5"/>
+    
+    <text x="320" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#f8fafc">RX 7800 XT 16GB</text>
+    <text x="320" y="308" text-anchor="middle" font-family="monospace" font-size="12" fill="#f97316">16GB VRAM · 263W TDP</text>
+  
+</svg>
