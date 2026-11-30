@@ -1,5 +1,7 @@
 # RigForge AI — Smart PC Configuration & Compatibility Platform
 
+**Live Demo:** https://rigforge-ai.vercel.app
+
 Full-stack custom PC builder with deterministic hardware compatibility validation, wattage & PSU sizing, live budget tracking (D3), stress-test & future-proofing analysis, PDF build export, and optional Gemini AI recommendations and chat.
 
 ---
