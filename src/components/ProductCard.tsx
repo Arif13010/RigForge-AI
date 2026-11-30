@@ -3,12 +3,14 @@ import { Check, Plus, ExternalLink, ArrowLeftRight, Bell, Sparkles, ChevronDown 
 import { Product } from '../types';
 import { GlossaryTooltip } from './GlossaryTooltip';
 import { getSpecReasoning } from '../utils/specReasoning';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface ProductCardProps {
   product: Product;
   isSelected: boolean;
   isComparing?: boolean;
   hasPriceAlert?: boolean;
+  currency?: CurrencyCode;
   onToggleCompare?: (product: Product) => void;
   onOpenPriceAlert?: (product: Product) => void;
   onSelectProduct: (product: Product) => void;
@@ -20,6 +22,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   isSelected,
   isComparing,
   hasPriceAlert,
+  currency = 'INR',
   onToggleCompare,
   onOpenPriceAlert,
   onSelectProduct,
@@ -318,7 +321,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="pt-3 border-t border-white/10 light:border-slate-200 flex flex-wrap items-center justify-between gap-2.5 min-w-0">
           <div className="min-w-0">
             <div className="text-base sm:text-lg font-bold text-white light:text-slate-900 font-mono leading-tight">
-              ${product.price}
+              {formatPrice(product.price, currency)}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] min-w-0">
               <button

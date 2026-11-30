@@ -166,11 +166,51 @@ let savedBuildsStore: SavedBuild[] = loadSavedBuilds();
  * Integration point for real price-comparison API (e.g. licensed pricing/retailer API).
  * Stubbed with realistic multi-retailer mock data for now.
  */
-export async function fetchLivePrice(productId: string): Promise<LivePriceData> {
+export async function fetchLivePrice(productId: string, region: 'IN' | 'US' = 'IN'): Promise<LivePriceData> {
   const catalog = loadCatalog();
   const product = catalog.find((p) => p.id === productId);
   const basePrice = product ? product.price : 100;
   const productName = product ? product.name : 'Unknown Product';
+  const q = encodeURIComponent(productName);
+
+  if (region === 'IN') {
+    return {
+      productId,
+      productName,
+      bestPrice: basePrice,
+      retailers: [
+        {
+          name: 'MDComputers',
+          price: basePrice,
+          inStock: true,
+          url: `https://mdcomputers.in/?route=product/search&search=${q}`,
+          shipping: 'Pan-India Express Delivery',
+        },
+        {
+          name: 'Vedant Computers',
+          price: Math.round(basePrice * 1.01),
+          inStock: true,
+          url: `https://www.vedantcomputers.com/index.php?route=product/search&search=${q}`,
+          shipping: 'Free Shipping on Orders ₹5,000+',
+        },
+        {
+          name: 'PrimeABGB',
+          price: Math.round(basePrice * 1.02),
+          inStock: true,
+          url: `https://www.primeabgb.com/?post_type=product&s=${q}`,
+          shipping: 'Mumbai Dispatch · GST Invoice',
+        },
+        {
+          name: 'Amazon.in',
+          price: Math.round(basePrice * 1.04),
+          inStock: true,
+          url: `https://www.amazon.in/s?k=${q}`,
+          shipping: 'Prime Delivery Available',
+        },
+      ],
+      lastChecked: new Date().toISOString(),
+    };
+  }
 
   return {
     productId,
@@ -181,21 +221,21 @@ export async function fetchLivePrice(productId: string): Promise<LivePriceData> 
         name: 'Amazon',
         price: basePrice,
         inStock: true,
-        url: `https://www.amazon.com/s?k=${encodeURIComponent(productName)}`,
+        url: `https://www.amazon.com/s?k=${q}`,
         shipping: 'Free Prime Shipping',
       },
       {
         name: 'Newegg',
         price: Math.round(basePrice * 1.02),
         inStock: true,
-        url: `https://www.newegg.com/p/pl?d=${encodeURIComponent(productName)}`,
+        url: `https://www.newegg.com/p/pl?d=${q}`,
         shipping: 'Standard Free Shipping',
       },
       {
         name: 'Best Buy',
         price: Math.round(basePrice * 1.05),
-        inStock: Math.random() > 0.2,
-        url: `https://www.bestbuy.com/site/searchpage.jsp?st=${encodeURIComponent(productName)}`,
+        inStock: true,
+        url: `https://www.bestbuy.com/site/searchpage.jsp?st=${q}`,
         shipping: 'Store Pickup or Free Shipping',
       },
     ],
@@ -258,7 +298,8 @@ app.get('/api/products/:id', (req, res) => {
 // 3. Live Price Comparison Stub API
 app.get('/api/products/live-price/:id', async (req, res) => {
   try {
-    const data = await fetchLivePrice(req.params.id);
+    const region = req.query.region === 'US' ? 'US' : 'IN';
+    const data = await fetchLivePrice(req.params.id, region);
     res.json(data);
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch live price' });

@@ -1,39 +1,28 @@
-# RigForge AI — Smart PC Configuration & Compatibility Platform
+# RigForge AI — Smart PC Builder & Compatibility Studio
 
-**Live Demo:** https://rigforge-ai.vercel.app
+**Live App:** https://rigforge-ai.vercel.app
 
-Full-stack custom PC builder with deterministic hardware compatibility validation, wattage & PSU sizing, live budget tracking (D3), stress-test & future-proofing analysis, PDF build export, and optional Gemini AI recommendations and chat.
+Next-generation PC configuration studio engineered to go beyond traditional part-picker spreadsheets—combining deterministic compatibility & clearance validation, **India (`₹ INR`) & Global (`$ USD`)** pricing, 1-click Auto-Complete, 1080p/1440p/4K FPS estimation, PSU stress-testing, and an anti-waste AI build optimizer.
 
 ---
 
 ## Key Features
 
-- **Deterministic Compatibility Engine (`src/utils/compatibilityEngine.ts`):** Validates socket, chipset, RAM type, GPU/cooler clearance, TDP, and recommended PSU wattage across 32 seeded catalog components.
-- **Performance, Stress Test & Future-Proof Engines:** Estimates gaming/workstation behavior, simulates thermal/power stress checks, and scores upgrade longevity.
-- **Interactive Budget & Comparison Tools:** D3 budget breakdown chart (`BudgetD3Chart.tsx`), side-by-side part comparison, saved builds, community gallery, price alerts, and PDF build sheet export (`jspdf` + `jspdf-autotable`).
-- **AI Assistance (`server.ts`):** Optional Gemini-powered build recommendations, explainability, upgrade paths, and persistent chat when `GEMINI_API_KEY` is configured.
-
----
-
-## Tech Stack
-
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, D3.js, Motion, Lucide Icons, jsPDF
-- **Backend:** Node.js, Express (`server.ts`), `@google/genai`
+- **System Builder Matrix (`SystemBuilderView.tsx`):** PCPartPicker-style 8-slot build table with real-time compatibility banner, PSU wattage meter, **Auto-Fill Empty Slots**, shareable `?build=` permalink URLs, and 1-click **Reddit Markdown** table export.
+- **53-Part Catalog with Smart Compatibility Filter (`ProductCatalog.tsx`):** Auto-hides incompatible sockets, DDR4/DDR5 kits, oversized GPUs, tall coolers, and under-wattage PSUs, with both **Card Grid** and **Dense Spec Table** views and bespoke hardware SVGs for every part.
+- **India `₹ INR` & Global `$ USD` Retailers:** Switch currencies seamlessly and check live store searches across **MDComputers, Vedant Computers, PrimeABGB, Amazon.in** (India) or **Amazon, Newegg, Best Buy** (Global).
+- **Anti-Waste AI Build Optimizer (`server.ts`):** Evaluates full compatible 8-part combinations inside your target budget and distinguishes gaming-first builds (e.g. Ryzen 7 7800X3D) from multi-core creator/workstation builds.
+- **Telemetry & Audit Tools:** 1080p/1440p/4K FPS tier estimator, D3 budget allocation chart, Future-Proof longevity widget, PSU transient spike stress test, pre-purchase audit, saved/community builds, and PDF export.
 
 ---
 
 ## Run Locally
 
-**Prerequisites:** Node.js (v18+ recommended)
-
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Optional — copy `.env.example` to `.env.local` (or set `GEMINI_API_KEY` in your environment) to enable AI endpoints:
-   ```env
-   GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-   ```
+2. Optional — set `GEMINI_API_KEY` in `.env.local` for Gemini-powered explanations & chat (deterministic compatibility, optimizer, and catalog work without an API key).
 3. Start development server (`http://localhost:3000`):
    ```bash
    npm run dev

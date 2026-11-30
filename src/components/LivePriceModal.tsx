@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { X, ExternalLink, ShieldAlert, CheckCircle2, ShoppingBag, RefreshCw } from 'lucide-react';
 import { LivePriceData } from '../types';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface LivePriceModalProps {
   productId: string | null;
+  currency?: CurrencyCode;
   onClose: () => void;
 }
 
-export const LivePriceModal: React.FC<LivePriceModalProps> = ({ productId, onClose }) => {
+export const LivePriceModal: React.FC<LivePriceModalProps> = ({
+  productId,
+  currency = 'INR',
+  onClose,
+}) => {
   const [data, setData] = useState<LivePriceData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +23,8 @@ export const LivePriceModal: React.FC<LivePriceModalProps> = ({ productId, onClo
     setLoading(true);
     setError(null);
 
-    fetch(`/api/products/live-price/${productId}`)
+    const region = currency === 'INR' ? 'IN' : 'US';
+    fetch(`/api/products/live-price/${productId}?region=${region}`)
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load price data');
         return res.json();
@@ -30,7 +37,7 @@ export const LivePriceModal: React.FC<LivePriceModalProps> = ({ productId, onClo
         setError(err.message);
         setLoading(false);
       });
-  }, [productId]);
+  }, [productId, currency]);
 
   if (!productId) return null;
 
@@ -67,7 +74,7 @@ export const LivePriceModal: React.FC<LivePriceModalProps> = ({ productId, onClo
               <div>
                 <h4 className="font-semibold text-white text-sm mb-1">{data.productName}</h4>
                 <p className="text-xs text-white/50">
-                  Best price found: <strong className="text-emerald-400 font-bold font-mono text-base">${data.bestPrice}</strong>
+                  Best price found: <strong className="text-emerald-400 font-bold font-mono text-base">{formatPrice(data.bestPrice, currency)}</strong>
                 </p>
               </div>
 
@@ -97,7 +104,7 @@ export const LivePriceModal: React.FC<LivePriceModalProps> = ({ productId, onClo
                     </div>
 
                     <div className="text-right">
-                      <div className="font-bold font-mono text-white text-sm">${ret.price}</div>
+                      <div className="font-bold font-mono text-white text-sm">{formatPrice(ret.price, currency)}</div>
                       <a
                         href={ret.url}
                         target="_blank"

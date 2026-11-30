@@ -11,10 +11,17 @@ import {
   ChevronsRight,
   ChevronDown,
   Check,
+  ShieldCheck,
+  LayoutGrid,
+  Table2,
+  Plus,
+  ExternalLink,
 } from 'lucide-react';
-import { CategoryType, PriceAlert, Product } from '../types';
+import { BuildSelection, CategoryType, PriceAlert, Product } from '../types';
 import { ProductCard } from './ProductCard';
 import { CompareModal } from './CompareModal';
+import { validateBuildCompatibility } from '../utils/compatibilityEngine';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface CustomSelectOption<T> {
   value: T;
@@ -110,6 +117,8 @@ interface ProductCatalogProps {
   products: Product[];
   alerts?: PriceAlert[];
   selectedProduct?: Product;
+  activeSelections?: BuildSelection;
+  currency?: CurrencyCode;
   onSelectProduct: (product: Product) => void;
   onOpenLivePrice: (productId: string) => void;
   onOpenPriceAlert?: (product: Product) => void;
@@ -120,6 +129,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   products,
   alerts = [],
   selectedProduct,
+  activeSelections = {},
+  currency = 'INR',
   onSelectProduct,
   onOpenLivePrice,
   onOpenPriceAlert,
@@ -130,6 +141,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [selectedRamType, setSelectedRamType] = useState('all');
   const [selectedFormFactor, setSelectedFormFactor] = useState('all');
   const [maxPrice, setMaxPrice] = useState<number>(2000);
+  const [compatibleOnly, setCompatibleOnly] = useState(true);
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [sortBy, setSortBy] = useState<
     'popular' | 'price-asc' | 'price-desc' | 'name-asc' | 'brand-asc'
   >('popular');
@@ -156,6 +169,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     selectedFormFactor,
     maxPrice,
     sortBy,
+    compatibleOnly,
   ]);
 
   const handleToggleCompare = (product: Product) => {
@@ -204,9 +218,39 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     return ['all', ...Array.from(set).sort()];
   }, [products]);
 
+  const hasOtherSelections = useMemo(() => {
+    return Object.entries(activeSelections).some(([cat, val]) => cat !== category && !!val);
+  }, [activeSelections, category]);
+
+  const compatibilityMap = useMemo(() => {
+    const map = new Map<string, boolean>();
+    if (!hasOtherSelections) {
+      products.forEach((p) => map.set(p.id, true));
+      return map;
+    }
+    products.forEach((p) => {
+      const candidateBuild: BuildSelection = {
+        ...activeSelections,
+        [p.category]: p,
+      };
+      const report = validateBuildCompatibility(candidateBuild);
+      map.set(p.id, report.isCompatible);
+    });
+    return map;
+  }, [products, activeSelections, hasOtherSelections]);
+
+  const hiddenByCompatCount = useMemo(() => {
+    if (!compatibleOnly || !hasOtherSelections) return 0;
+    return products.filter((p) => compatibilityMap.get(p.id) === false).length;
+  }, [products, compatibilityMap, compatibleOnly, hasOtherSelections]);
+
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
+        if (compatibleOnly && hasOtherSelections && compatibilityMap.get(p.id) === false) {
+          return false;
+        }
+
         // Search
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
@@ -254,6 +298,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     selectedFormFactor,
     maxPrice,
     sortBy,
+    compatibleOnly,
   ]);
 
   // Pagination calculation
@@ -305,8 +350,45 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         {/* Filters, Sorting & Page Size Controls */}
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <button
+            type="button"
+            onClick={() => setCompatibleOnly(!compatibleOnly)}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              compatibleOnly
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+            }`}
+            title="Filter out parts incompatible with your current build"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Compat Filter</span>
+          </button>
+
+          <div className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                viewMode === 'grid' ? 'bg-emerald-500 text-black' : 'text-white/50 hover:text-white'
+              }`}
+              title="Card Grid View"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                viewMode === 'table' ? 'bg-emerald-500 text-black' : 'text-white/50 hover:text-white'
+              }`}
+              title="Dense Spec Table View"
+            >
+              <Table2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <button
             onClick={() => setShowFiltersMobile(!showFiltersMobile)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold border border-white/10 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-semibold border border-white/10 transition-colors cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-400" />
             <span>Filters</span>
@@ -345,19 +427,30 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       </div>
 
       {/* Catalog Counter Summary */}
-      <div className="flex items-center justify-between text-xs text-white/50 mb-4 px-1">
-        <div>
-          Showing{' '}
-          <span className="text-emerald-400 font-bold font-mono">
-            {totalItems === 0
-              ? 0
-              : (validCurrentPage - 1) * (pageSize || totalItems) + 1}
-          </span>{' '}
-          -{' '}
-          <span className="text-emerald-400 font-bold font-mono">
-            {pageSize === 0 ? totalItems : Math.min(validCurrentPage * pageSize, totalItems)}
-          </span>{' '}
-          of <span className="text-white font-bold font-mono">{totalItems}</span> matching parts ({products.length} total in category)
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/50 mb-4 px-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            Showing{' '}
+            <span className="text-emerald-400 font-bold font-mono">
+              {totalItems === 0
+                ? 0
+                : (validCurrentPage - 1) * (pageSize || totalItems) + 1}
+            </span>{' '}
+            -{' '}
+            <span className="text-emerald-400 font-bold font-mono">
+              {pageSize === 0 ? totalItems : Math.min(validCurrentPage * pageSize, totalItems)}
+            </span>{' '}
+            of <span className="text-white font-bold font-mono">{totalItems}</span> matching parts ({products.length} total in category)
+          </span>
+          {hiddenByCompatCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setCompatibleOnly(false)}
+              className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono hover:bg-emerald-500/20 cursor-pointer"
+            >
+              {hiddenByCompatCount} incompatible hidden · Show all
+            </button>
+          )}
         </div>
 
         {totalPages > 1 && pageSize > 0 && (
@@ -444,7 +537,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           <div>
             <div className="flex justify-between font-semibold text-white/60 mb-1">
               <span>Max Price</span>
-              <span className="text-emerald-400 font-mono">${maxPrice}</span>
+              <span className="text-emerald-400 font-mono">{formatPrice(maxPrice, currency)}</span>
             </div>
             <input
               type="range"
@@ -468,23 +561,128 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         </div>
       )}
 
-      {/* Catalog Grid */}
+      {/* Catalog Grid or Dense Spec Table */}
       {paginatedProducts.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 pb-12 w-full min-w-0">
-          {paginatedProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isSelected={selectedProduct?.id === product.id}
-              isComparing={compareList.some((p) => p.id === product.id)}
-              hasPriceAlert={alerts.some((a) => a.productId === product.id)}
-              onToggleCompare={handleToggleCompare}
-              onOpenPriceAlert={onOpenPriceAlert}
-              onSelectProduct={onSelectProduct}
-              onOpenLivePrice={onOpenLivePrice}
-            />
-          ))}
-        </div>
+        viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 pb-12 w-full min-w-0">
+            {paginatedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                currency={currency}
+                isSelected={selectedProduct?.id === product.id}
+                isComparing={compareList.some((p) => p.id === product.id)}
+                hasPriceAlert={alerts.some((a) => a.productId === product.id)}
+                onToggleCompare={handleToggleCompare}
+                onOpenPriceAlert={onOpenPriceAlert}
+                onSelectProduct={onSelectProduct}
+                onOpenLivePrice={onOpenLivePrice}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-white/10 bg-[#0b0c12] overflow-x-auto mb-12">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-white/[0.04] border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-white/50">
+                <tr>
+                  <th className="py-3 px-4">Part</th>
+                  <th className="py-3 px-3">Brand</th>
+                  <th className="py-3 px-3">Key Specs</th>
+                  <th className="py-3 px-3">Stock</th>
+                  <th className="py-3 px-3 text-right">Price</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/8">
+                {paginatedProducts.map((product) => {
+                  const isSelected = selectedProduct?.id === product.id;
+                  const isComparing = compareList.some((p) => p.id === product.id);
+                  const specBits = [
+                    'socket' in product ? product.socket : null,
+                    'cores' in product ? `${product.cores}C/${product.threads}T` : null,
+                    'ramType' in product ? product.ramType : null,
+                    'vramGb' in product ? `${product.vramGb}GB VRAM` : null,
+                    'capacityGb' in product
+                      ? product.capacityGb >= 1000
+                        ? `${product.capacityGb / 1000}TB`
+                        : `${product.capacityGb}GB`
+                      : null,
+                    'wattage' in product ? `${product.wattage}W ${product.efficiencyRating}` : null,
+                    'formFactor' in product ? product.formFactor : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+
+                  return (
+                    <tr
+                      key={product.id}
+                      className={`hover:bg-white/[0.03] transition-colors ${
+                        isSelected ? 'bg-emerald-500/10' : ''
+                      }`}
+                    >
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="w-14 h-9 rounded-lg object-contain bg-[#050508] border border-white/10 shrink-0"
+                          />
+                          <span className="font-semibold text-white">{product.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-mono text-white/75">{product.brand}</td>
+                      <td className="py-3 px-3 font-mono text-white/60">{specBits || '—'}</td>
+                      <td className="py-3 px-3">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          {product.stockStatus}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono font-bold text-white">
+                        {formatPrice(product.price, currency)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCompare(product)}
+                            className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
+                              isComparing
+                                ? 'bg-emerald-500 text-black border-emerald-400'
+                                : 'bg-white/5 border-white/10 text-white/70 hover:text-white'
+                            }`}
+                            title="Compare"
+                          >
+                            <ArrowLeftRight className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenLivePrice(product.id)}
+                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-sky-400 cursor-pointer"
+                            title="Stores"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onSelectProduct(product)}
+                            className={`px-3 py-1.5 rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer ${
+                              isSelected
+                                ? 'bg-emerald-500 text-black'
+                                : 'bg-white/10 hover:bg-emerald-500 hover:text-black text-white'
+                            }`}
+                          >
+                            {isSelected ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                            <span>{isSelected ? 'Selected' : 'Add'}</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
       ) : (
         <div className="text-center py-16 bg-[#080808] rounded-2xl border border-white/10 p-8">
           <p className="text-white/60 font-medium text-sm">No products found matching your filter criteria.</p>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import {
   BuildSelection,
   CategoryType,
@@ -8,8 +9,12 @@ import {
   Product,
 } from './types';
 import { validateBuildCompatibility } from './utils/compatibilityEngine';
-import { Header } from './components/Header';
+import { autoCompleteRemainingBuild } from './utils/autoCompleteBuild';
+import { CurrencyCode, formatPrice } from './utils/currency';
+import { StarterBuildGuide } from './data/starterBuilds';
+import { Header, WorkspaceView } from './components/Header';
 import { LandingPage } from './components/LandingPage';
+import { SystemBuilderView } from './components/SystemBuilderView';
 import { CategoryTabs } from './components/CategoryTabs';
 import { ProductCatalog } from './components/ProductCatalog';
 import { LiveBuildSummary } from './components/LiveBuildSummary';
@@ -47,12 +52,50 @@ export default function App() {
   const [loadingCatalog, setLoadingCatalog] = useState(true);
 
   // Core Workspace State
-  const [showLandingPage, setShowLandingPage] = useState(true);
+  const [activeView, setActiveView] = useState<WorkspaceView>('home');
   const [activeCategory, setActiveCategory] = useState<CategoryType>('cpu');
   const [selections, setSelections] = useState<BuildSelection>({});
   const [targetBudget, setTargetBudget] = useState<number | undefined>(undefined);
   const [primaryUseCases, setPrimaryUseCases] = useState<string[]>([]);
   const [isStateLoadedFromStorage, setIsStateLoadedFromStorage] = useState(false);
+
+  // Currency (India INR / Global USD) & Theme
+  const [currency, setCurrency] = useState<CurrencyCode>(() => {
+    try {
+      return (localStorage.getItem('rigforge_currency') as CurrencyCode) || 'INR';
+    } catch {
+      return 'INR';
+    }
+  });
+
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return (localStorage.getItem('rigforge_theme') as 'dark' | 'light') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', theme === 'light');
+    try {
+      localStorage.setItem('rigforge_theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  const handleToggleCurrency = () => {
+    setCurrency((prev) => {
+      const next: CurrencyCode = prev === 'INR' ? 'USD' : 'INR';
+      try {
+        localStorage.setItem('rigforge_currency', next);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // Tone Preference State ("Beginner" vs "Enthusiast")
   const [tone, setTone] = useState<ExplanationTone>(() => {
@@ -95,7 +138,6 @@ export default function App() {
   const [isPriceAlertModalOpen, setIsPriceAlertModalOpen] = useState(false);
   const [alertTargetProduct, setAlertTargetProduct] = useState<Product | null>(null);
 
-  // Fetch Catalog
   const fetchCatalog = () => {
     fetch('/api/products')
       .then((res) => res.json())
@@ -113,9 +155,7 @@ export default function App() {
     fetch('/api/price-alerts')
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) {
-          setPriceAlerts(data);
-        }
+        if (Array.isArray(data)) setPriceAlerts(data);
       })
       .catch((err) => console.error('Failed to load price alerts:', err));
   };
@@ -125,16 +165,33 @@ export default function App() {
     fetchPriceAlerts();
   }, []);
 
-  // Restore build state from sessionStorage on mount (once catalog is available)
+  // Restore build from ?build= permalink OR sessionStorage on mount
   useEffect(() => {
     if (loadingCatalog || catalog.length === 0) return;
 
+    const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
     try {
+      const params = new URLSearchParams(window.location.search);
+      const buildParam = params.get('build');
+      if (buildParam) {
+        const ids = buildParam.split(',').map((s) => s.trim()).filter(Boolean);
+        const sharedSelections: BuildSelection = {};
+        ids.forEach((id) => {
+          const prod = catalogMap.get(id);
+          if (prod) sharedSelections[prod.category] = prod;
+        });
+        if (Object.keys(sharedSelections).length > 0) {
+          setSelections(sharedSelections);
+          setActiveView('builder');
+          setIsStateLoadedFromStorage(true);
+          return;
+        }
+      }
+
       const savedRaw = sessionStorage.getItem('pc_builder_current_build');
       if (savedRaw) {
         const parsed = JSON.parse(savedRaw);
         if (parsed.selectionsPayload && typeof parsed.selectionsPayload === 'object') {
-          const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
           const restoredSelections: BuildSelection = {};
           Object.entries(parsed.selectionsPayload).forEach(([cat, id]) => {
             const prod = catalogMap.get(id as string);
@@ -144,16 +201,24 @@ export default function App() {
         }
         if (parsed.targetBudget !== undefined) setTargetBudget(parsed.targetBudget);
         if (Array.isArray(parsed.primaryUseCases)) setPrimaryUseCases(parsed.primaryUseCases);
-        if (typeof parsed.showLandingPage === 'boolean') setShowLandingPage(parsed.showLandingPage);
+        if (
+          parsed.activeView === 'home' ||
+          parsed.activeView === 'builder' ||
+          parsed.activeView === 'catalog'
+        ) {
+          setActiveView(parsed.activeView);
+        } else if (parsed.showLandingPage === false) {
+          setActiveView('builder');
+        }
       }
     } catch (err) {
-      console.error('Failed to restore build state from sessionStorage:', err);
+      console.error('Failed to restore build state:', err);
     } finally {
       setIsStateLoadedFromStorage(true);
     }
   }, [loadingCatalog, catalog]);
 
-  // Persist build state to sessionStorage whenever state changes (after initial restoration)
+  // Persist build state
   useEffect(() => {
     if (!isStateLoadedFromStorage) return;
 
@@ -163,18 +228,19 @@ export default function App() {
         if (p) selectionsPayload[cat] = p.id;
       });
 
-      const stateToPersist = {
-        selectionsPayload,
-        targetBudget,
-        primaryUseCases,
-        showLandingPage,
-      };
-
-      sessionStorage.setItem('pc_builder_current_build', JSON.stringify(stateToPersist));
+      sessionStorage.setItem(
+        'pc_builder_current_build',
+        JSON.stringify({
+          selectionsPayload,
+          targetBudget,
+          primaryUseCases,
+          activeView,
+        })
+      );
     } catch (err) {
-      console.error('Failed to persist build state to sessionStorage:', err);
+      console.error('Failed to persist build state:', err);
     }
-  }, [selections, targetBudget, primaryUseCases, showLandingPage, isStateLoadedFromStorage]);
+  }, [selections, targetBudget, primaryUseCases, activeView, isStateLoadedFromStorage]);
 
   const handleSetPriceAlert = async (productId: string, targetPrice: number) => {
     try {
@@ -184,9 +250,7 @@ export default function App() {
         body: JSON.stringify({ productId, targetPrice }),
       });
       const data = await res.json();
-      if (data.alerts) {
-        setPriceAlerts(data.alerts);
-      }
+      if (data.alerts) setPriceAlerts(data.alerts);
     } catch (e) {
       console.error(e);
     }
@@ -194,13 +258,9 @@ export default function App() {
 
   const handleRemovePriceAlert = async (productId: string) => {
     try {
-      const res = await fetch(`/api/price-alerts/${productId}`, {
-        method: 'DELETE',
-      });
+      const res = await fetch(`/api/price-alerts/${productId}`, { method: 'DELETE' });
       const data = await res.json();
-      if (data.alerts) {
-        setPriceAlerts(data.alerts);
-      }
+      if (data.alerts) setPriceAlerts(data.alerts);
     } catch (e) {
       console.error(e);
     }
@@ -214,12 +274,8 @@ export default function App() {
         body: JSON.stringify({ productId }),
       });
       const data = await res.json();
-      if (data.catalog) {
-        setCatalog(data.catalog);
-      }
-      if (data.alerts) {
-        setPriceAlerts(data.alerts);
-      }
+      if (data.catalog) setCatalog(data.catalog);
+      if (data.alerts) setPriceAlerts(data.alerts);
       if (data.newlyTriggeredAlerts && data.newlyTriggeredAlerts.length > 0) {
         setActiveToastAlerts((prev) => {
           const newMap = new Map(prev.map((a) => [a.id, a]));
@@ -228,9 +284,7 @@ export default function App() {
         });
       } else if (data.alerts) {
         const triggered = data.alerts.filter((a: PriceAlert) => a.triggered);
-        if (triggered.length > 0) {
-          setActiveToastAlerts(triggered);
-        }
+        if (triggered.length > 0) setActiveToastAlerts(triggered);
       }
     } catch (e) {
       console.error(e);
@@ -242,47 +296,37 @@ export default function App() {
     setIsPriceAlertModalOpen(true);
   };
 
-  // Derived active selections: strictly 8 core categories, mapped to current live catalog objects
   const activeSelections: BuildSelection = useMemo(() => {
     const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
     const cleaned: BuildSelection = {};
-
     CORE_CATEGORIES.forEach((cat) => {
       const selected = selections[cat];
       if (selected) {
-        const liveProduct = catalogMap.get(selected.id);
-        cleaned[cat] = liveProduct || selected;
+        cleaned[cat] = catalogMap.get(selected.id) || selected;
       }
     });
-
     return cleaned;
   }, [selections, catalog]);
 
-  // Real-time Deterministic Compatibility Calculation
   const compatibilityReport: CompatibilityReport = useMemo(() => {
     return validateBuildCompatibility(activeSelections, catalog);
   }, [activeSelections, catalog]);
 
-  // Handler for selecting / toggling a product
   const handleSelectProduct = (product: Product) => {
     setSelections((prev) => {
       const current = prev[product.category];
       if (current?.id === product.id) {
-        // Toggle off
         const copy = { ...prev };
         delete copy[product.category];
         return copy;
-      } else {
-        // Add or replace
-        return {
-          ...prev,
-          [product.category]: product,
-        };
       }
+      return {
+        ...prev,
+        [product.category]: product,
+      };
     });
   };
 
-  // Remove component from category
   const handleRemovePart = (category: CategoryType) => {
     setSelections((prev) => {
       const copy = { ...prev };
@@ -291,7 +335,10 @@ export default function App() {
     });
   };
 
-  // Reset build
+  const handleAutoComplete = () => {
+    setSelections((prev) => autoCompleteRemainingBuild(prev, catalog));
+  };
+
   const handleResetBuild = (skipConfirm = false) => {
     if (!skipConfirm && Object.keys(selections).length > 0) {
       if (!confirm('This will clear your current build. Continue?')) return;
@@ -304,10 +351,8 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-    setShowLandingPage(true);
   };
 
-  // Apply AI Recommendation
   const handleApplyAiRecommendation = (
     recommendedSelections: Record<string, string>,
     budget: number,
@@ -318,26 +363,42 @@ export default function App() {
 
     Object.entries(recommendedSelections).forEach(([cat, id]) => {
       const product = catalogMap.get(id);
-      if (product) {
-        newSelections[cat as CategoryType] = product;
-      }
+      if (product) newSelections[cat as CategoryType] = product;
     });
 
     setSelections(newSelections);
     setTargetBudget(budget);
     setPrimaryUseCases(chosenUseCases);
-    setShowLandingPage(false);
+    setActiveView('builder');
   };
 
-  // Save current build to backend
+  const handleLoadStarterGuide = (guide: StarterBuildGuide) => {
+    const newSelections: BuildSelection = {};
+    const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
+    let sum = 0;
+    Object.entries(guide.selections).forEach(([cat, id]) => {
+      const product = catalogMap.get(id);
+      if (product) {
+        newSelections[cat as CategoryType] = product;
+        sum += product.price;
+      }
+    });
+    setSelections(newSelections);
+    setTargetBudget(sum);
+    setPrimaryUseCases(guide.useCases);
+    setActiveView('builder');
+  };
+
   const handleSaveCurrentBuild = async () => {
-    const selectedList = Object.keys(selections);
-    if (selectedList.length === 0) {
+    if (Object.keys(selections).length === 0) {
       alert('Please select at least one component before saving.');
       return;
     }
 
-    const title = prompt('Enter a name for this build configuration:', `Custom Build $${compatibilityReport.metrics.totalPrice}`);
+    const title = prompt(
+      'Enter a name for this build configuration:',
+      `RigForge Build (${formatPrice(compatibilityReport.metrics.totalPrice, currency)})`
+    );
     if (!title) return;
 
     const selectionsPayload: Record<string, string> = {};
@@ -358,16 +419,12 @@ export default function App() {
           compatibilityStatus: compatibilityReport.isCompatible ? 'ok' : 'error',
         }),
       });
-
-      if (res.ok) {
-        alert('Build saved successfully!');
-      }
+      if (res.ok) alert('Build saved successfully!');
     } catch (e) {
       console.error(e);
     }
   };
 
-  // Load build from saved builds
   const handleLoadSavedBuild = (
     savedSelections: Record<string, string>,
     savedBudget?: number,
@@ -375,36 +432,31 @@ export default function App() {
   ) => {
     const newSelections: BuildSelection = {};
     const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
-
     Object.entries(savedSelections).forEach(([cat, id]) => {
       const product = catalogMap.get(id);
-      if (product) {
-        newSelections[cat as CategoryType] = product;
-      }
+      if (product) newSelections[cat as CategoryType] = product;
     });
 
     setSelections(newSelections);
     setTargetBudget(savedBudget);
-    const normalizedUseCases = Array.isArray(savedUseCases)
-      ? savedUseCases
-      : savedUseCases
-      ? [savedUseCases]
-      : [];
-    setPrimaryUseCases(normalizedUseCases);
-    setShowLandingPage(false);
+    setPrimaryUseCases(
+      Array.isArray(savedUseCases) ? savedUseCases : savedUseCases ? [savedUseCases] : []
+    );
+    setActiveView('builder');
   };
 
-  const currentCategoryProducts = useMemo(() => {
-    return catalog.filter((p) => p.category === activeCategory);
-  }, [catalog, activeCategory]);
+  const currentCategoryProducts = useMemo(
+    () => catalog.filter((p) => p.category === activeCategory),
+    [catalog, activeCategory]
+  );
 
-  const triggeredAlertsCount = useMemo(() => {
-    return priceAlerts.filter((a) => a.triggered).length;
-  }, [priceAlerts]);
+  const triggeredAlertsCount = useMemo(
+    () => priceAlerts.filter((a) => a.triggered).length,
+    [priceAlerts]
+  );
 
   return (
-    <div className="min-h-screen bg-[#050505] flex flex-col text-[#E5E5E5] font-sans antialiased selection:bg-emerald-500 selection:text-black">
-      {/* Toast Notification Banner for Price Drops */}
+    <div className="min-h-screen bg-[#050508] light:bg-slate-50 flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black">
       <PriceDropToast
         alerts={activeToastAlerts}
         catalog={catalog}
@@ -412,13 +464,13 @@ export default function App() {
         onSelectProduct={(product) => {
           handleSelectProduct(product);
           setActiveCategory(product.category);
-          setShowLandingPage(false);
+          setActiveView('builder');
         }}
       />
 
-      {/* Top Header Navbar */}
       <Header
-        onGoHome={() => setShowLandingPage(true)}
+        activeView={activeView}
+        onChangeView={setActiveView}
         onOpenAiRecommend={() => setIsAiRecommendOpen(true)}
         onOpenSavedBuilds={() => setIsSavedBuildsOpen(true)}
         onOpenCommunityGallery={() => setIsCommunityGalleryOpen(true)}
@@ -434,33 +486,93 @@ export default function App() {
         totalPrice={compatibilityReport.metrics.totalPrice}
         targetBudget={targetBudget}
         itemCount={Object.keys(activeSelections).length}
+        isCompatible={compatibilityReport.isCompatible}
         priceAlertsCount={priceAlerts.length}
         triggeredAlertsCount={triggeredAlertsCount}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         tone={tone}
         onToggleTone={handleToggleTone}
+        currency={currency}
+        onToggleCurrency={handleToggleCurrency}
       />
 
-      {/* Main Workspace Body */}
-      {showLandingPage ? (
+      {activeView === 'home' && (
         <main className="flex-1">
           <LandingPage
             hasActiveBuild={Object.keys(activeSelections).length > 0}
             activeBuildSummary={{
               itemCount: Object.keys(activeSelections).length,
               totalPrice: compatibilityReport.metrics.totalPrice,
-              targetBudget: targetBudget,
-              primaryUseCases: primaryUseCases,
+              targetBudget,
+              primaryUseCases,
             }}
-            onContinueBuild={() => setShowLandingPage(false)}
-            onStartSelfPick={() => setShowLandingPage(false)}
+            catalog={catalog}
+            currency={currency}
+            onContinueBuild={() => setActiveView('builder')}
+            onOpenSystemBuilder={() => setActiveView('builder')}
+            onStartSelfPick={() => setActiveView('catalog')}
             onStartAiRecommend={() => setIsAiRecommendOpen(true)}
+            onLoadStarterGuide={handleLoadStarterGuide}
             onClearBuild={() => handleResetBuild(true)}
           />
         </main>
-      ) : (
+      )}
+
+      {activeView === 'builder' && (
+        <main className="flex-1">
+          <ErrorBoundary fallbackMessage="Unable to render System Builder">
+            <SystemBuilderView
+              selections={activeSelections}
+              compatibilityReport={compatibilityReport}
+              currency={currency}
+              targetBudget={targetBudget}
+              tone={tone}
+              onChooseCategory={(cat) => {
+                setActiveCategory(cat);
+                setActiveView('catalog');
+              }}
+              onRemovePart={handleRemovePart}
+              onAutoComplete={handleAutoComplete}
+              onResetBuild={() => handleResetBuild(false)}
+              onOpenAiRecommend={() => setIsAiRecommendOpen(true)}
+              onOpenAiExplanation={() => setIsAiExplanationOpen(true)}
+              onOpenCompatibilityReport={() => setIsCompatibilityReportOpen(true)}
+              onOpenStressTest={() => setIsStressTestOpen(true)}
+              onOpenPrePurchaseCheckpoint={() => setIsPrePurchaseCheckpointOpen(true)}
+              onOpenSaveBuild={handleSaveCurrentBuild}
+              onOpenExportBuild={() => setIsExportBuildOpen(true)}
+              onOpenPublishModal={() => setIsPublishModalOpen(true)}
+              onOpenLivePrice={(productId) => setLivePriceProductId(productId)}
+            />
+          </ErrorBoundary>
+        </main>
+      )}
+
+      {activeView === 'catalog' && (
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
-          {/* Main Left Workspace: Tabs + Product Catalog */}
           <div className="flex-1 flex flex-col overflow-y-auto">
+            {/* Quick Return to System Builder Bar */}
+            <div className="bg-[#08090e] light:bg-slate-100 border-b border-white/10 light:border-slate-200 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveView('builder')}
+                className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 light:text-emerald-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to System Builder ({Object.keys(activeSelections).length}/8)</span>
+              </button>
+
+              {activeSelections[activeCategory] && (
+                <div className="text-xs font-mono text-white/75 light:text-slate-700 flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>
+                    Selected: <strong>{activeSelections[activeCategory]?.name}</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+
             <CategoryTabs
               activeCategory={activeCategory}
               onSelectCategory={setActiveCategory}
@@ -470,7 +582,7 @@ export default function App() {
             {loadingCatalog ? (
               <div className="py-20 text-center space-y-3">
                 <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs font-semibold text-white/50">Loading component catalog...</p>
+                <p className="text-xs font-semibold text-white/50">Loading 53-part catalog...</p>
               </div>
             ) : (
               <ErrorBoundary fallbackMessage="Unable to render product catalog">
@@ -479,6 +591,8 @@ export default function App() {
                   products={currentCategoryProducts}
                   alerts={priceAlerts}
                   selectedProduct={activeSelections[activeCategory]}
+                  activeSelections={activeSelections}
+                  currency={currency}
                   onSelectProduct={handleSelectProduct}
                   onOpenLivePrice={(productId) => setLivePriceProductId(productId)}
                   onOpenPriceAlert={handleOpenPriceAlertForProduct}
@@ -487,7 +601,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Right Sidebar: Live Build Summary */}
           <ErrorBoundary fallbackMessage="Unable to render build summary diagram">
             <LiveBuildSummary
               selections={activeSelections}
@@ -497,7 +610,7 @@ export default function App() {
               onRemovePart={handleRemovePart}
               onSelectCategory={(cat) => {
                 setActiveCategory(cat);
-                setShowLandingPage(false);
+                setActiveView('catalog');
               }}
               onOpenCompatibilityReport={() => setIsCompatibilityReportOpen(true)}
               onOpenAiExplanation={() => setIsAiExplanationOpen(true)}
@@ -511,14 +624,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Footer */}
       <Footer
         onOpenFaq={() => setIsFaqOpen(true)}
         onOpenExportBuild={() => setIsExportBuildOpen(true)}
         onResetBuild={() => handleResetBuild(false)}
       />
 
-      {/* ALL MODALS */}
+      {/* Modals */}
       <FaqModal isOpen={isFaqOpen} onClose={() => setIsFaqOpen(false)} />
 
       <PriceAlertModal
@@ -533,6 +645,7 @@ export default function App() {
         onRemoveAlert={handleRemovePriceAlert}
         onSimulateDrop={handleSimulatePriceDrop}
       />
+
       <AiRecommendModal
         isOpen={isAiRecommendOpen}
         onClose={() => setIsAiRecommendOpen(false)}
@@ -541,6 +654,7 @@ export default function App() {
 
       <LivePriceModal
         productId={livePriceProductId}
+        currency={currency}
         onClose={() => setLivePriceProductId(null)}
       />
 
@@ -550,7 +664,7 @@ export default function App() {
         report={compatibilityReport}
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
-          setShowLandingPage(false);
+          setActiveView('catalog');
         }}
       />
 
@@ -593,7 +707,7 @@ export default function App() {
         onProceedToExport={() => setIsExportBuildOpen(true)}
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
-          setShowLandingPage(false);
+          setActiveView('catalog');
         }}
       />
 
@@ -608,12 +722,14 @@ export default function App() {
         isOpen={isCommunityGalleryOpen}
         onClose={() => setIsCommunityGalleryOpen(false)}
         catalogMap={new Map(catalog.map((p) => [p.id, p]))}
-        onLoadBuildIntoConfigurator={(s, budget) => handleLoadSavedBuild(
-          Object.fromEntries(
-            Object.entries(s).map(([cat, item]) => [cat, typeof item === 'string' ? item : item.id])
-          ),
-          budget
-        )}
+        onLoadBuildIntoConfigurator={(s, budget) =>
+          handleLoadSavedBuild(
+            Object.fromEntries(
+              Object.entries(s).map(([cat, item]) => [cat, typeof item === 'string' ? item : item.id])
+            ),
+            budget
+          )
+        }
         onOpenPublishModal={() => {
           setIsCommunityGalleryOpen(false);
           setIsPublishModalOpen(true);

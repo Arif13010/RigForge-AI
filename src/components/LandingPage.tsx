@@ -3,13 +3,19 @@ import {
   Sparkles,
   Wrench,
   ShieldCheck,
-  HelpCircle,
   Zap,
   ArrowRight,
   Play,
   RotateCcw,
   CheckCircle2,
+  Cpu,
+  Gauge,
+  IndianRupee,
+  LayoutList,
 } from 'lucide-react';
+import { Product } from '../types';
+import { STARTER_BUILD_GUIDES, StarterBuildGuide } from '../data/starterBuilds';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface LandingPageProps {
   hasActiveBuild: boolean;
@@ -19,227 +25,248 @@ interface LandingPageProps {
     targetBudget?: number;
     primaryUseCases?: string[];
   };
+  catalog: Product[];
+  currency: CurrencyCode;
   onContinueBuild: () => void;
+  onOpenSystemBuilder: () => void;
   onStartSelfPick: () => void;
   onStartAiRecommend: () => void;
+  onLoadStarterGuide: (guide: StarterBuildGuide) => void;
   onClearBuild?: () => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   hasActiveBuild,
   activeBuildSummary,
+  catalog,
+  currency,
   onContinueBuild,
+  onOpenSystemBuilder,
   onStartSelfPick,
   onStartAiRecommend,
+  onLoadStarterGuide,
   onClearBuild,
 }) => {
-  const handleSelfPickClick = () => {
-    if (hasActiveBuild && activeBuildSummary) {
-      if (
-        confirm(
-          `You have an active build with ${activeBuildSummary.itemCount} parts ($${activeBuildSummary.totalPrice.toLocaleString()}).\n\nClick OK to start a fresh build, or Cancel to resume your existing build.`
-        )
-      ) {
-        onClearBuild?.();
-        onStartSelfPick();
-      } else {
-        onContinueBuild();
-      }
-    } else {
-      onStartSelfPick();
-    }
-  };
+  const catalogMap = new Map(catalog.map((p) => [p.id, p]));
 
-  const handleAiRecommendClick = () => {
-    if (hasActiveBuild && activeBuildSummary) {
-      if (
-        confirm(
-          `You have an active build with ${activeBuildSummary.itemCount} parts ($${activeBuildSummary.totalPrice.toLocaleString()}).\n\nGenerating an AI build will replace your current build. Do you want to continue?`
-        )
-      ) {
-        onStartAiRecommend();
-      }
-    } else {
-      onStartAiRecommend();
-    }
-  };
+  const computeGuidePrice = (guide: StarterBuildGuide) =>
+    Object.values(guide.selections).reduce((sum, id) => sum + (catalogMap.get(id)?.price || 0), 0);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
       {/* Active Build Resume Banner */}
       {hasActiveBuild && activeBuildSummary && (
-        <div className="mb-10 p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-emerald-950/40 via-black to-emerald-900/20 border border-emerald-500/40 shadow-2xl shadow-emerald-500/10 animate-fade-in relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>Active In-Progress Build</span>
-              </div>
-
-              <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <span>Your configuration is ready to continue</span>
-              </h2>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-white/70 font-mono pt-1">
-                <span className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <strong className="text-white">{activeBuildSummary.itemCount}</strong> / 11 Parts Selected
-                </span>
-
-                <span className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
-                  <span className="text-white/40">Total:</span>
-                  <strong className="text-emerald-400 text-sm">${activeBuildSummary.totalPrice.toLocaleString()}</strong>
-                  {activeBuildSummary.targetBudget && (
-                    <span className="text-white/40">/ ${activeBuildSummary.targetBudget.toLocaleString()}</span>
-                  )}
-                </span>
-
-                {activeBuildSummary.primaryUseCases && activeBuildSummary.primaryUseCases.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {activeBuildSummary.primaryUseCases.map((uc, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 text-[10px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded font-sans capitalize"
-                      >
-                        {uc.replace(/_/g, ' ')}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
+        <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-950/50 via-[#0b0d14] to-sky-950/30 border border-emerald-500/40 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>Active Build In Progress</span>
             </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              Resume your {activeBuildSummary.itemCount}/8 component configuration
+            </h2>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-white/75">
+              <span className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                {activeBuildSummary.itemCount} Parts
+              </span>
+              <span className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+                Total: <strong className="text-emerald-400">{formatPrice(activeBuildSummary.totalPrice, currency)}</strong>
+              </span>
+            </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onContinueBuild}
+              className="px-5 py-3 rounded-xl font-bold uppercase tracking-wider text-xs text-black bg-emerald-500 hover:bg-emerald-400 flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-black" />
+              <span>Open System Builder</span>
+            </button>
+            {onClearBuild && (
               <button
                 type="button"
-                onClick={onContinueBuild}
-                className="flex-1 md:flex-initial px-6 py-3.5 rounded-xl font-bold uppercase tracking-wider text-xs text-black bg-emerald-500 hover:bg-emerald-400 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                onClick={onClearBuild}
+                className="px-4 py-3 rounded-xl font-medium text-xs text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-1.5 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-black" />
-                <span>Continue Your Build</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
               </button>
-
-              {onClearBuild && (
-                <button
-                  type="button"
-                  onClick={onClearBuild}
-                  className="px-4 py-3.5 rounded-xl font-medium text-xs text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  title="Discard current build and start fresh"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-white/40" />
-                  <span className="hidden sm:inline">Start Fresh</span>
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Hero Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-6">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="uppercase tracking-wider">Beginner-Friendly Custom PC Engine</span>
+      {/* Hero */}
+      <div className="text-center max-w-3xl mx-auto space-y-5">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-mono font-semibold uppercase tracking-widest">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Next-Gen PC Part Picker · India ₹ &amp; Global $</span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-light tracking-tight text-white mb-4">
-          Build Your Dream <span className="serif-italic text-emerald-400">PC</span> With Zero Confusion
+
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white light:text-slate-900 leading-[1.08]">
+          Build Smarter PCs Than{' '}
+          <span className="serif-italic text-emerald-400">Spreadsheets</span>
         </h1>
-        <p className="text-base sm:text-lg text-white/60 leading-relaxed font-light">
-          Select components with confidence. Our deterministic rules engine validates physical & electrical compatibility in real time, while AI explains technical terms in plain English.
+
+        <p className="text-sm sm:text-base md:text-lg text-white/65 light:text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          Every compatibility rule, clearance check, PSU spike simulation, 1080p/1440p/4K FPS estimate,
+          and Indian/Global retailer link—backed by AI that never wastes your budget.
         </p>
-      </div>
 
-      {/* Two Main Paths Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-        {/* Path 1: AI Recommend */}
-        <div
-          onClick={handleAiRecommendClick}
-          className="group relative glass p-8 rounded-2xl border border-emerald-500/30 hover:border-emerald-500/70 shadow-2xl hover:shadow-emerald-500/10 cursor-pointer transition-all duration-300 flex flex-col justify-between"
-        >
-          <div className="absolute top-4 right-4 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">
-            Fastest & Easiest
-          </div>
-          <div>
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
-              <Sparkles className="w-6 h-6 text-emerald-400" />
-            </div>
-            <h2 className="text-2xl font-semibold text-white mb-2 group-hover:text-emerald-300 transition-colors">
-              AI Build Generator
-            </h2>
-            <p className="text-xs sm:text-sm text-white/60 mb-6 leading-relaxed">
-              Tell us your target budget and primary use case (1440p Gaming, Video Editing, Coding, or Streaming). Our AI generates a 100% compatible 1-click build with component reasoning.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={onOpenSystemBuilder}
+            className="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all"
+          >
+            <LayoutList className="w-4 h-4" />
+            <span>Open System Builder</span>
+          </button>
 
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 group-hover:text-emerald-300 transition-colors pt-4 border-t border-white/10">
-            <span>Get AI Recommendation</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={onStartAiRecommend}
+            className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white light:text-slate-900 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
+          >
+            <Sparkles className="w-4 h-4 text-emerald-400" />
+            <span>AI Build Generator</span>
+          </button>
 
-        {/* Path 2: Pick Your Own */}
-        <div
-          onClick={handleSelfPickClick}
-          className="group relative glass p-8 rounded-2xl border border-white/10 hover:border-white/30 cursor-pointer transition-all duration-300 flex flex-col justify-between"
-        >
-          <div>
-            <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform">
-              <Wrench className="w-6 h-6 text-white/80" />
-            </div>
-            <h2 className="text-2xl font-semibold text-white mb-2 group-hover:text-emerald-400 transition-colors">
-              Pick Your Own Parts
-            </h2>
-            <p className="text-xs sm:text-sm text-white/60 mb-6 leading-relaxed">
-              Browse our live catalog of CPUs, Motherboards, GPUs, RAM, and PSUs. Watch compatibility, total wattage, and budget recalculate as you customize every part.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80 group-hover:text-emerald-400 transition-colors pt-4 border-t border-white/10">
-            <span>Start Custom Build</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </div>
+          <button
+            type="button"
+            onClick={onStartSelfPick}
+            className="px-5 py-3.5 rounded-xl border border-white/12 hover:bg-white/5 text-white/80 light:text-slate-700 font-semibold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
+          >
+            <Wrench className="w-4 h-4" />
+            <span>Browse {catalog.length || 53} Parts</span>
+          </button>
         </div>
       </div>
 
-      {/* Feature Guarantee Callouts */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-white/10">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
+      {/* Curated 1-Click Build Guides */}
+      <div className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h3 className="text-xs uppercase font-bold text-white tracking-wider">Deterministic Checks</h3>
-            <p className="text-xs text-white/50 mt-1 leading-relaxed">
-              Socket types, RAM generations, physical clearance, and PSU wattage math verified strictly in code.
-            </p>
+            <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+              Curated Build Guides
+            </span>
+            <h2 className="text-2xl font-bold text-white light:text-slate-900 mt-1">
+              1-Click Verified Templates
+            </h2>
           </div>
+          <span className="text-xs text-white/50 light:text-slate-500">
+            Load any blueprint straight into System Builder and customize from there
+          </span>
         </div>
 
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-white/5 text-white/80 border border-white/10 shrink-0">
-            <HelpCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs uppercase font-bold text-white tracking-wider">Beginner Definitions</h3>
-            <p className="text-xs text-white/50 mt-1 leading-relaxed">
-              Every technical term (TDP, VRAM, NVMe, Socket) includes simple 1-sentence hover tooltips.
-            </p>
-          </div>
-        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {STARTER_BUILD_GUIDES.map((guide) => {
+            const totalUsd = computeGuidePrice(guide);
+            const cpu = catalogMap.get(guide.selections.cpu);
+            const gpu = catalogMap.get(guide.selections.gpu);
 
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
-            <Zap className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xs uppercase font-bold text-white tracking-wider">Assembly & Export</h3>
-            <p className="text-xs text-white/50 mt-1 leading-relaxed">
-              Step-by-step assembly guides, live price comparisons, and shareable build links.
-            </p>
-          </div>
+            return (
+              <div
+                key={guide.id}
+                className="p-5 rounded-2xl border border-white/10 light:border-slate-200 bg-[#0d0e14] light:bg-white hover:border-emerald-500/45 transition-all flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                      style={{
+                        backgroundColor: `${guide.accentColor}22`,
+                        color: guide.accentColor,
+                      }}
+                    >
+                      {guide.badge}
+                    </span>
+                    <span className="text-[10px] font-mono text-white/55 light:text-slate-500">
+                      {guide.targetResolution}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-bold text-white light:text-slate-900">
+                      {guide.title}
+                    </h3>
+                    <p className="text-xs text-white/55 light:text-slate-600 mt-1 leading-relaxed">
+                      {guide.tagline}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5 pt-2 border-t border-white/8 light:border-slate-200 text-[11px] font-mono text-white/75 light:text-slate-700">
+                    <div className="truncate">CPU: {cpu?.name || guide.selections.cpu}</div>
+                    <div className="truncate">GPU: {gpu?.name || guide.selections.gpu}</div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 light:border-slate-200 flex items-center justify-between gap-2">
+                  <span className="text-lg font-extrabold font-mono text-white light:text-slate-900">
+                    {formatPrice(totalUsd, currency)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onLoadStarterGuide(guide)}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>Load</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
+      </div>
+
+      {/* Why RigForge AI Beats Traditional Pickers */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-6 border-t border-white/10 light:border-slate-200">
+        {[
+          {
+            icon: ShieldCheck,
+            title: 'Live Compatibility Filter',
+            desc: 'Auto-filters incompatible sockets, DDR4/DDR5, GPU lengths, cooler heights & PSU wattage.',
+            color: 'text-emerald-400',
+          },
+          {
+            icon: Cpu,
+            title: 'Anti-Waste AI Optimizer',
+            desc: 'Prevents overspending on workstation CPUs for gaming builds and keeps totals inside budget.',
+            color: 'text-sky-400',
+          },
+          {
+            icon: Gauge,
+            title: 'FPS, Wattage & Stress Test',
+            desc: 'Instant 1080p/1440p/4K FPS tiers, D3 cost charts, and transient PSU spike validation.',
+            color: 'text-purple-400',
+          },
+          {
+            icon: IndianRupee,
+            title: 'India ₹ & Global $ Stores',
+            desc: 'Switch currencies anytime and check MDComputers, Vedant, PrimeABGB, Amazon.in, or Newegg.',
+            color: 'text-amber-400',
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.title}
+              className="p-5 rounded-2xl bg-white/[0.02] light:bg-white border border-white/8 light:border-slate-200 space-y-2.5"
+            >
+              <Icon className={`w-5 h-5 ${item.color}`} />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white light:text-slate-900">
+                {item.title}
+              </h3>
+              <p className="text-xs text-white/55 light:text-slate-600 leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
