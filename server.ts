@@ -51,15 +51,21 @@ async function generateAiContentWithFallback(
     models?: string[];
   }
 ): Promise<string | null> {
-  const modelsToTry = params.models || ['gemini-3.6-flash'];
+  const modelsToTry = params.models || ['gemini-2.5-flash', 'gemini-3.6-flash'];
+  const timeoutMs = process.env.VERCEL ? 5500 : 12000;
 
   for (const model of modelsToTry) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: params.contents,
-        config: params.jsonOutput ? { responseMimeType: 'application/json' } : undefined,
-      });
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model,
+          contents: params.contents,
+          config: params.jsonOutput ? { responseMimeType: 'application/json' } : undefined,
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`Gemini timeout after ${timeoutMs}ms`)), timeoutMs)
+        ),
+      ]);
       if (response && response.text) {
         return response.text;
       }
