@@ -12,11 +12,11 @@
     "boostClockGhz": 5,
     "tdpWatts": 120,
     "integratedGraphics": true,
-    "price": 369,
+    "price": 419,
     "imageUrl": "/images/parts/cpu-1.webp",
     "description": "Premier gaming CPU featuring 3D V-Cache technology for extreme frame rates.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -32,11 +32,11 @@
     "boostClockGhz": 5.1,
     "tdpWatts": 125,
     "integratedGraphics": true,
-    "price": 279,
+    "price": 254,
     "imageUrl": "/images/parts/cpu-2.webp",
     "description": "Versatile hybrid processor delivering exceptional 1440p gaming and multi-core productivity.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -52,11 +52,11 @@
     "boostClockGhz": 5.3,
     "tdpWatts": 105,
     "integratedGraphics": true,
-    "price": 199,
+    "price": 184,
     "imageUrl": "/images/parts/cpu-3.webp",
     "description": "Outstanding budget AM5 gaming processor with high clock speeds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -72,11 +72,11 @@
     "boostClockGhz": 5.6,
     "tdpWatts": 125,
     "integratedGraphics": true,
-    "price": 389,
+    "price": 469,
     "imageUrl": "/images/parts/cpu-4.webp",
     "description": "High-performance 20-core CPU perfect for simultaneous 4K gaming and streaming.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -92,11 +92,11 @@
     "boostClockGhz": 4.4,
     "tdpWatts": 65,
     "integratedGraphics": false,
-    "price": 124,
+    "price": 142,
     "imageUrl": "/images/parts/cpu-5.webp",
     "description": "Budget king for entry 1080p gaming builds on DDR4 AM4 ecosystem.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -112,11 +112,11 @@
     "boostClockGhz": 6,
     "tdpWatts": 150,
     "integratedGraphics": true,
-    "price": 549,
+    "price": 515,
     "imageUrl": "/images/parts/cpu-6.webp",
     "description": "Ultimate flagship CPU with 6.0GHz boost clock for power users.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -132,11 +132,11 @@
     "boostClockGhz": 5.7,
     "tdpWatts": 170,
     "integratedGraphics": true,
-    "price": 649,
+    "price": 629,
     "imageUrl": "/images/parts/cpu-7.webp",
     "description": "Zen 5 powerhouse for heavy 3D rendering and professional workstations.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -152,11 +152,11 @@
     "boostClockGhz": 5.5,
     "tdpWatts": 65,
     "integratedGraphics": true,
-    "price": 359,
+    "price": 314,
     "imageUrl": "/images/parts/cpu-8.webp",
     "description": "Efficient Zen 5 8-core CPU offering incredible single-threaded speed at 65W.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -172,11 +172,11 @@
     "boostClockGhz": 4.1,
     "tdpWatts": 105,
     "integratedGraphics": false,
-    "price": 209,
+    "price": 232,
     "imageUrl": "/images/parts/cpu-9.webp",
     "description": "Ultimate AM4 upgrade CPU with 3D V-Cache for existing DDR4 rigs.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -192,11 +192,11 @@
     "boostClockGhz": 4.4,
     "tdpWatts": 65,
     "integratedGraphics": false,
-    "price": 119,
+    "price": 144,
     "imageUrl": "/images/parts/cpu-10.webp",
     "description": "Ultra affordable 6-core Intel CPU for tight budget 1080p builds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -212,11 +212,11 @@
     "boostClockGhz": 5.3,
     "tdpWatts": 125,
     "integratedGraphics": false,
-    "price": 269,
+    "price": 299,
     "imageUrl": "/images/parts/cpu-11.webp",
     "description": "Unlocked 14th gen i5 without integrated GPU for lower cost.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -232,11 +232,11 @@
     "boostClockGhz": 5.7,
     "tdpWatts": 125,
     "integratedGraphics": true,
-    "price": 589,
+    "price": 639,
     "imageUrl": "/images/parts/cpu-12.webp",
     "description": "Arrow Lake LGA1851 flagship CPU with integrated NPU AI processing.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -252,11 +252,11 @@
     "boostClockGhz": 5.5,
     "tdpWatts": 125,
     "integratedGraphics": true,
-    "price": 399,
+    "price": 345,
     "imageUrl": "/images/parts/cpu-13.webp",
     "description": "High efficiency LGA1851 processor for creator workstations.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -272,11 +272,11 @@
     "boostClockGhz": 5.6,
     "tdpWatts": 170,
     "integratedGraphics": true,
-    "price": 389,
+    "price": 392,
     "imageUrl": "/images/parts/cpu-14.webp",
     "description": "12-core AM5 processor balance for video editing and streaming.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -292,11 +292,11 @@
     "boostClockGhz": 5,
     "tdpWatts": 65,
     "integratedGraphics": true,
-    "price": 189,
+    "price": 192,
     "imageUrl": "/images/parts/cpu-15.webp",
     "description": "AM5 APU with Radeon 760M graphics for discrete GPU-less budget gaming.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -313,11 +313,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 3,
-    "price": 199,
+    "price": 249,
     "imageUrl": "/images/parts/mobo-1.webp",
     "description": "Durable ATX motherboard with PCIe 5.0 M.2 support and Wi-Fi 6E.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -334,11 +334,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 4,
-    "price": 249,
+    "price": 309,
     "imageUrl": "/images/parts/mobo-2.webp",
     "description": "Feature-packed Intel board with 16+1+1 power phases and 4x M.2 slots.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -355,11 +355,11 @@
     "maxRamGb": 192,
     "pcieVersion": "4.0",
     "m2Slots": 2,
-    "price": 169,
+    "price": 199,
     "imageUrl": "/images/parts/mobo-3.webp",
     "description": "Compact Micro-ATX AM5 motherboard offering great power delivery.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -376,11 +376,11 @@
     "maxRamGb": 128,
     "pcieVersion": "4.0",
     "m2Slots": 2,
-    "price": 99,
+    "price": 118,
     "imageUrl": "/images/parts/mobo-4.webp",
     "description": "Budget-friendly DDR4 Micro-ATX board for Ryzen 5000 builds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -397,11 +397,11 @@
     "maxRamGb": 96,
     "pcieVersion": "5.0",
     "m2Slots": 3,
-    "price": 319,
+    "price": 339,
     "imageUrl": "/images/parts/mobo-5.webp",
     "description": "Mini-ITX motherboard engineered for compact high performance builds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -418,11 +418,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 3,
-    "price": 189,
+    "price": 220,
     "imageUrl": "/images/parts/mobo-6.webp",
     "description": "White camo aesthetic AM5 board with PCIe 5.0 and Wi-Fi 6E.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -439,11 +439,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 4,
-    "price": 449,
+    "price": 495,
     "imageUrl": "/images/parts/mobo-7.webp",
     "description": "Enthusiast X670E motherboard with dual PCIe 5.0 slots and extreme power delivery.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -460,11 +460,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 2,
-    "price": 179,
+    "price": 203,
     "imageUrl": "/images/parts/mobo-8.webp",
     "description": "Solid mATX LGA1700 board for non-K or K series Intel CPUs.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -481,11 +481,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 5,
-    "price": 599,
+    "price": 667,
     "imageUrl": "/images/parts/mobo-9.webp",
     "description": "Flagship LGA1851 Z890 motherboard with Thunderbolt 5 ports.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -498,11 +498,11 @@
     "capacityGb": 32,
     "speedMhz": 6000,
     "moduleCount": 2,
-    "price": 114,
+    "price": 580,
     "imageUrl": "/images/parts/ram-1.webp",
     "description": "Sweet-spot DDR5 kit optimized for EXPO and XMP.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -515,11 +515,11 @@
     "capacityGb": 16,
     "speedMhz": 3200,
     "moduleCount": 2,
-    "price": 39,
+    "price": 155,
     "imageUrl": "/images/parts/ram-2.webp",
     "description": "Reliable entry-level DDR4 memory kit with black heat spreaders.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -532,11 +532,11 @@
     "capacityGb": 64,
     "speedMhz": 6000,
     "moduleCount": 2,
-    "price": 209,
+    "price": 1099,
     "imageUrl": "/images/parts/ram-3.webp",
     "description": "64GB DDR5 kit ideal for heavy 4K video editing and 3D modeling.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -549,11 +549,11 @@
     "capacityGb": 32,
     "speedMhz": 3600,
     "moduleCount": 2,
-    "price": 59,
+    "price": 269,
     "imageUrl": "/images/parts/ram-4.webp",
     "description": "Low-profile DDR4 32GB memory kit built for workstation clearance.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -566,11 +566,11 @@
     "capacityGb": 64,
     "speedMhz": 6600,
     "moduleCount": 2,
-    "price": 299,
+    "price": 1289,
     "imageUrl": "/images/parts/ram-5.webp",
     "description": "Ultra high-end DDR5 memory with customizable top bars.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -583,11 +583,11 @@
     "capacityGb": 32,
     "speedMhz": 5600,
     "moduleCount": 2,
-    "price": 89,
+    "price": 479,
     "imageUrl": "/images/parts/ram-6.webp",
     "description": "Value DDR5 32GB memory kit for budget AM5/LGA1700 setups.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -602,11 +602,11 @@
     "recommendedPsuWattage": 650,
     "pcieVersion": "4.0",
     "tdpWatts": 220,
-    "price": 589,
+    "price": 649,
     "imageUrl": "/images/parts/gpu-1.webp",
     "description": "Top recommendation for 1440p high-refresh gaming with DLSS 3.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -621,11 +621,11 @@
     "recommendedPsuWattage": 700,
     "pcieVersion": "4.0",
     "tdpWatts": 263,
-    "price": 489,
+    "price": 529,
     "imageUrl": "/images/parts/gpu-2.webp",
     "description": "1440p rasterization king with 16GB VRAM buffer.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -640,11 +640,11 @@
     "recommendedPsuWattage": 550,
     "pcieVersion": "4.0",
     "tdpWatts": 115,
-    "price": 299,
+    "price": 329,
     "imageUrl": "/images/parts/gpu-3.webp",
     "description": "Efficient 1080p gaming graphics card with low heat output.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -659,11 +659,11 @@
     "recommendedPsuWattage": 750,
     "pcieVersion": "4.0",
     "tdpWatts": 320,
-    "price": 969,
+    "price": 1169,
     "imageUrl": "/images/parts/gpu-4.webp",
     "description": "Uncompromised 4K gaming and AI GPU with ray tracing.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -678,11 +678,11 @@
     "recommendedPsuWattage": 550,
     "pcieVersion": "4.0",
     "tdpWatts": 165,
-    "price": 259,
+    "price": 285,
     "imageUrl": "/images/parts/gpu-5.webp",
     "description": "Accessible 1080p graphics card for smooth esports.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -697,11 +697,11 @@
     "recommendedPsuWattage": 850,
     "pcieVersion": "4.0",
     "tdpWatts": 450,
-    "price": 1749,
+    "price": 1849,
     "imageUrl": "/images/parts/gpu-6.webp",
     "description": "Ultimate consumer GPU monster for uncapped 4K and AI training.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "Low Stock"
   },
   {
@@ -716,11 +716,11 @@
     "recommendedPsuWattage": 800,
     "pcieVersion": "4.0",
     "tdpWatts": 355,
-    "price": 929,
+    "price": 1279,
     "imageUrl": "/images/parts/gpu-7.webp",
     "description": "Flagship AMD 24GB graphics card for high frame 4K gaming.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -735,11 +735,11 @@
     "recommendedPsuWattage": 600,
     "pcieVersion": "4.0",
     "tdpWatts": 225,
-    "price": 289,
+    "price": 317,
     "imageUrl": "/images/parts/gpu-8.webp",
     "description": "Value 16GB VRAM Intel GPU with AV1 video encoding hardware.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -752,11 +752,11 @@
     "capacityGb": 2000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 7450,
-    "price": 169,
+    "price": 192,
     "imageUrl": "/images/parts/storage-1.webp",
     "description": "Flagship NVMe SSD delivering near-instant game loading.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -769,11 +769,11 @@
     "capacityGb": 1000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 5000,
-    "price": 69,
+    "price": 56,
     "imageUrl": "/images/parts/storage-2.webp",
     "description": "Great budget 1TB drive with 5000 MB/s speeds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -786,11 +786,11 @@
     "capacityGb": 2000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 7300,
-    "price": 154,
+    "price": 172,
     "imageUrl": "/images/parts/storage-3.webp",
     "description": "Gaming SSD with game mode optimizations and endurance cache.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -803,11 +803,11 @@
     "capacityGb": 2000,
     "interface": "PCIe 5.0 x4",
     "readSpeedMbps": 12400,
-    "price": 259,
+    "price": 322,
     "imageUrl": "/images/parts/storage-4.webp",
     "description": "Blazing PCIe 5.0 SSD hitting 12,400 MB/s speed.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -819,11 +819,11 @@
     "wattage": 750,
     "efficiencyRating": "80+ Gold",
     "modular": true,
-    "price": 119,
+    "price": 118,
     "imageUrl": "/images/parts/psu-1.webp",
     "description": "Quiet modular power supply with Japanese 105°C capacitors.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -835,11 +835,11 @@
     "wattage": 850,
     "efficiencyRating": "80+ Gold",
     "modular": true,
-    "price": 109,
+    "price": 112,
     "imageUrl": "/images/parts/psu-2.webp",
     "description": "ATX 3.0 power supply equipped with native 12VHPWR cable.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -851,11 +851,11 @@
     "wattage": 550,
     "efficiencyRating": "80+ Bronze",
     "modular": false,
-    "price": 54,
+    "price": 45,
     "imageUrl": "/images/parts/psu-3.webp",
     "description": "Reliable entry-level power supply for budget builds.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -867,11 +867,11 @@
     "wattage": 1000,
     "efficiencyRating": "80+ Gold",
     "modular": true,
-    "price": 169,
+    "price": 188,
     "imageUrl": "/images/parts/psu-4.webp",
     "description": "High capacity power supply for RTX 4090 or multi-GPU workstations.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -888,11 +888,11 @@
     "maxGpuLengthMm": 365,
     "maxCpuCoolerHeightMm": 165,
     "includedFans": 2,
-    "price": 89,
+    "price": 81,
     "imageUrl": "/images/parts/case-1.webp",
     "description": "Clean minimalist case featuring a dedicated bottom GPU intake fan.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -909,11 +909,11 @@
     "maxGpuLengthMm": 360,
     "maxCpuCoolerHeightMm": 170,
     "includedFans": 2,
-    "price": 94,
+    "price": 92,
     "imageUrl": "/images/parts/case-2.webp",
     "description": "Popular high airflow case with spacious interior and routing.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -929,11 +929,11 @@
     "maxGpuLengthMm": 360,
     "maxCpuCoolerHeightMm": 159,
     "includedFans": 1,
-    "price": 45,
+    "price": 47,
     "imageUrl": "/images/parts/case-3.webp",
     "description": "Compact Micro-ATX chassis with customizable I/O panel placement.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -950,11 +950,11 @@
     "maxGpuLengthMm": 355,
     "maxCpuCoolerHeightMm": 170,
     "includedFans": 2,
-    "price": 139,
+    "price": 156,
     "imageUrl": "/images/parts/case-4.webp",
     "description": "Elegant Scandinavian design with real wood front panel.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -973,11 +973,11 @@
       "LGA1200"
     ],
     "maxTdpWatts": 240,
-    "price": 35,
+    "price": 52,
     "imageUrl": "/images/parts/cooler-1.webp",
     "description": "Budget dual-tower air cooler that rivals $100+ coolers.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -995,11 +995,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 280,
-    "price": 139,
+    "price": 142,
     "imageUrl": "/images/parts/cooler-2.webp",
     "description": "240mm liquid cooler with customizable LCD pump display.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1017,11 +1017,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 320,
-    "price": 110,
+    "price": 119,
     "imageUrl": "/images/parts/cooler-3.webp",
     "description": "High-performance 360mm cooler with VRM fan.",
-    "lastUpdated": "2026-07-20T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1037,11 +1037,11 @@
     "boostClockGhz": 5.2,
     "tdpWatts": 120,
     "integratedGraphics": true,
-    "price": 479,
+    "price": 499,
     "imageUrl": "/images/parts/cpu-16.webp",
     "description": "Zen 5 gaming flagship with 2nd-gen 3D V-Cache for unmatched frame rates.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1057,11 +1057,11 @@
     "boostClockGhz": 5.4,
     "tdpWatts": 65,
     "integratedGraphics": true,
-    "price": 249,
+    "price": 242,
     "imageUrl": "/images/parts/cpu-17.webp",
     "description": "Cool-running 65W Zen 5 processor ideal for sleek 1440p gaming builds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1077,11 +1077,11 @@
     "boostClockGhz": 5.6,
     "tdpWatts": 120,
     "integratedGraphics": true,
-    "price": 429,
+    "price": 446,
     "imageUrl": "/images/parts/cpu-18.webp",
     "description": "12-core Zen 5 creator powerhouse balancing multi-thread throughput and thermals.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1097,11 +1097,11 @@
     "boostClockGhz": 5.4,
     "tdpWatts": 105,
     "integratedGraphics": true,
-    "price": 289,
+    "price": 296,
     "imageUrl": "/images/parts/cpu-19.webp",
     "description": "8-core AM5 all-rounder for gaming, streaming, and software compilation.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1117,11 +1117,11 @@
     "boostClockGhz": 4.7,
     "tdpWatts": 65,
     "integratedGraphics": false,
-    "price": 189,
+    "price": 181,
     "imageUrl": "/images/parts/cpu-20.webp",
     "description": "10-core mainstream Intel processor offering strong value for 1080p/1440p.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1137,11 +1137,11 @@
     "boostClockGhz": 4.3,
     "tdpWatts": 58,
     "integratedGraphics": false,
-    "price": 92,
+    "price": 95,
     "imageUrl": "/images/parts/cpu-21.webp",
     "description": "Ultra-affordable entry gaming CPU with punchy single-core performance.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1157,11 +1157,11 @@
     "boostClockGhz": 5.2,
     "tdpWatts": 125,
     "integratedGraphics": true,
-    "price": 299,
+    "price": 285,
     "imageUrl": "/images/parts/cpu-22.webp",
     "description": "Arrow Lake 14-core CPU on LGA1851 with integrated NPU and high efficiency.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1178,11 +1178,11 @@
     "maxRamGb": 256,
     "pcieVersion": "5.0",
     "m2Slots": 4,
-    "price": 289,
+    "price": 329,
     "imageUrl": "/images/parts/mobo-10.webp",
     "description": "Next-gen AM5 ATX board featuring USB4, Wi-Fi 7, and EZ-Latch PCIe 5.0.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1199,11 +1199,11 @@
     "maxRamGb": 192,
     "pcieVersion": "4.0",
     "m2Slots": 2,
-    "price": 149,
+    "price": 165,
     "imageUrl": "/images/parts/mobo-11.webp",
     "description": "Value-focused AM5 Micro-ATX motherboard with 2.5G LAN and Wi-Fi 6E.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1220,11 +1220,11 @@
     "maxRamGb": 96,
     "pcieVersion": "5.0",
     "m2Slots": 2,
-    "price": 319,
+    "price": 333,
     "imageUrl": "/images/parts/mobo-12.webp",
     "description": "Compact Mini-ITX AM5 board with PCIe 5.0 x16 and dual M.2 slots for SFF.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1241,11 +1241,11 @@
     "maxRamGb": 128,
     "pcieVersion": "4.0",
     "m2Slots": 2,
-    "price": 119,
+    "price": 124,
     "imageUrl": "/images/parts/mobo-13.webp",
     "description": "Budget-friendly LGA1700 Micro-ATX board supporting affordable DDR4 kits.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1262,11 +1262,11 @@
     "maxRamGb": 192,
     "pcieVersion": "5.0",
     "m2Slots": 4,
-    "price": 199,
+    "price": 231,
     "imageUrl": "/images/parts/mobo-14.webp",
     "description": "Clean workstation-ready Z790 ATX board with 14+1+1 power delivery.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1283,11 +1283,11 @@
     "maxRamGb": 128,
     "pcieVersion": "4.0",
     "m2Slots": 2,
-    "price": 159,
+    "price": 167,
     "imageUrl": "/images/parts/mobo-15.webp",
     "description": "Full-size AM4 ATX board with twin M.2 thermal guards and Wi-Fi 6.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1304,11 +1304,11 @@
     "maxRamGb": 256,
     "pcieVersion": "5.0",
     "m2Slots": 4,
-    "price": 299,
+    "price": 339,
     "imageUrl": "/images/parts/mobo-16.webp",
     "description": "Feature-rich LGA1851 ATX motherboard with Thunderbolt 4 and 5G LAN.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1321,11 +1321,11 @@
     "capacityGb": 16,
     "speedMhz": 3200,
     "moduleCount": 2,
-    "price": 38,
+    "price": 245,
     "imageUrl": "/images/parts/ram-7.webp",
     "description": "Low-profile black aluminum DDR4 kit built to clear tall dual-tower air coolers.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1338,11 +1338,11 @@
     "capacityGb": 32,
     "speedMhz": 3600,
     "moduleCount": 2,
-    "price": 79,
+    "price": 289,
     "imageUrl": "/images/parts/ram-8.webp",
     "description": "Iconic brushed-aluminum RGB DDR4 32GB kit tuned for Ryzen 5000 builds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1355,11 +1355,11 @@
     "capacityGb": 32,
     "speedMhz": 6000,
     "moduleCount": 2,
-    "price": 102,
+    "price": 535,
     "imageUrl": "/images/parts/ram-9.webp",
     "description": "Stealth non-RGB low-clearance DDR5-6000 CL30 kit for maximum cooler fit.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1372,11 +1372,11 @@
     "capacityGb": 32,
     "speedMhz": 6000,
     "moduleCount": 2,
-    "price": 106,
+    "price": 555,
     "imageUrl": "/images/parts/ram-10.webp",
     "description": "120-degree ultra-wide RGB lightbar DDR5 kit with EXPO & XMP 3.0 profiles.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1389,11 +1389,11 @@
     "capacityGb": 32,
     "speedMhz": 5600,
     "moduleCount": 2,
-    "price": 89,
+    "price": 449,
     "imageUrl": "/images/parts/ram-11.webp",
     "description": "Plug-and-play JEDEC DDR5 stability with matte black heatspreaders.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1406,11 +1406,11 @@
     "capacityGb": 32,
     "speedMhz": 6000,
     "moduleCount": 2,
-    "price": 99,
+    "price": 515,
     "imageUrl": "/images/parts/ram-12.webp",
     "description": "33mm low-profile AMD EXPO DDR5 kit built for Ryzen 7000/9000 & air coolers.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1425,11 +1425,11 @@
     "recommendedPsuWattage": 700,
     "pcieVersion": "4.0",
     "tdpWatts": 285,
-    "price": 799,
+    "price": 879,
     "imageUrl": "/images/parts/gpu-9.webp",
     "description": "16GB 256-bit Ada Lovelace GPU built for 1440p ultra & entry 4K ray tracing.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1444,11 +1444,11 @@
     "recommendedPsuWattage": 750,
     "pcieVersion": "5.0",
     "tdpWatts": 300,
-    "price": 749,
+    "price": 1299,
     "imageUrl": "/images/parts/gpu-10.webp",
     "description": "Blackwell GDDR7 powerhouse delivering DLSS 4 Multi-Frame Gen & 16GB VRAM.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1463,11 +1463,11 @@
     "recommendedPsuWattage": 850,
     "pcieVersion": "5.0",
     "tdpWatts": 360,
-    "price": 999,
+    "price": 1669,
     "imageUrl": "/images/parts/gpu-11.webp",
     "description": "Flagship Blackwell 4K graphics card with ultra-fast GDDR7 memory.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1482,11 +1482,11 @@
     "recommendedPsuWattage": 700,
     "pcieVersion": "4.0",
     "tdpWatts": 245,
-    "price": 419,
+    "price": 439,
     "imageUrl": "/images/parts/gpu-12.webp",
     "description": "Mid-range 1440p GPU with 12GB VRAM outpacing 8GB cards in modern titles.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1501,11 +1501,11 @@
     "recommendedPsuWattage": 750,
     "pcieVersion": "4.0",
     "tdpWatts": 315,
-    "price": 699,
+    "price": 999,
     "imageUrl": "/images/parts/gpu-13.webp",
     "description": "20GB GDDR6 card built for high-texture 4K gaming and local LLM inference.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1520,11 +1520,11 @@
     "recommendedPsuWattage": 750,
     "pcieVersion": "5.0",
     "tdpWatts": 304,
-    "price": 599,
+    "price": 949,
     "imageUrl": "/images/parts/gpu-14.webp",
     "description": "RDNA 4 enthusiast GPU with FSR 4 AI upscaling and upgraded ray tracing.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1539,11 +1539,11 @@
     "recommendedPsuWattage": 600,
     "pcieVersion": "4.0",
     "tdpWatts": 190,
-    "price": 249,
+    "price": 349,
     "imageUrl": "/images/parts/gpu-15.webp",
     "description": "Battlemage budget champion packing 12GB VRAM and XeSS 2 under $250.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1561,8 +1561,8 @@
     "price": 279,
     "imageUrl": "/images/parts/gpu-16.webp",
     "description": "Proven 12GB CUDA starter GPU for entry AI workloads and 1080p gaming.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1575,11 +1575,11 @@
     "capacityGb": 1000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 3500,
-    "price": 59,
+    "price": 58,
     "imageUrl": "/images/parts/storage-5.webp",
     "description": "Value PCIe 4.0 M.2 SSD ideal for budget gaming and everyday OS responsiveness.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1592,11 +1592,11 @@
     "capacityGb": 1000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 7000,
-    "price": 89,
+    "price": 105,
     "imageUrl": "/images/parts/storage-6.webp",
     "description": "Reliable DRAM-cached Gen4 SSD delivering up to 7,000 MB/s read speeds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1609,11 +1609,11 @@
     "capacityGb": 1000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 4150,
-    "price": 64,
+    "price": 61,
     "imageUrl": "/images/parts/storage-7.webp",
     "description": "Cool-running DRAM-less Gen4 drive built for laptops and mid-range desktops.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1626,11 +1626,11 @@
     "capacityGb": 2000,
     "interface": "PCIe 4.0 x4",
     "readSpeedMbps": 7400,
-    "price": 129,
+    "price": 145,
     "imageUrl": "/images/parts/storage-8.webp",
     "description": "High-efficiency 7,400 MB/s 2TB drive offering flagship throughput per dollar.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1643,11 +1643,11 @@
     "capacityGb": 1000,
     "interface": "SATA III 6Gb/s",
     "readSpeedMbps": 560,
-    "price": 74,
+    "price": 77,
     "imageUrl": "/images/parts/storage-9.webp",
     "description": "Classic 2.5-inch SATA SSD with integrated power-loss immunity for secondary games.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1660,11 +1660,11 @@
     "capacityGb": 2000,
     "interface": "PCIe 4.0 x4 / 5.0 x2",
     "readSpeedMbps": 7250,
-    "price": 139,
+    "price": 142,
     "imageUrl": "/images/parts/storage-10.webp",
     "description": "Hybrid PCIe 4.0/5.0 NVMe SSD balancing 7.25 GB/s speed with low heat.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1679,8 +1679,8 @@
     "price": 119,
     "imageUrl": "/images/parts/psu-5.webp",
     "description": "Compact 140mm ATX 3.0 modular PSU with native 12VHPWR cable.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1692,11 +1692,11 @@
     "wattage": 650,
     "efficiencyRating": "80+ Bronze",
     "modular": false,
-    "price": 64,
+    "price": 58,
     "imageUrl": "/images/parts/psu-6.webp",
     "description": "DC-to-DC regulated 650W power supply popular in Indian budget gaming rigs.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1708,11 +1708,11 @@
     "wattage": 750,
     "efficiencyRating": "80+ Gold",
     "modular": false,
-    "price": 79,
+    "price": 74,
     "imageUrl": "/images/parts/psu-7.webp",
     "description": "80+ Gold efficiency at a value price point for mid-range GPU builds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1724,11 +1724,11 @@
     "wattage": 750,
     "efficiencyRating": "80+ Platinum",
     "modular": true,
-    "price": 169,
+    "price": 170,
     "imageUrl": "/images/parts/psu-8.webp",
     "description": "Gold-standard SFX power supply with braided cables for Mini-ITX SFF builds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1743,8 +1743,8 @@
     "price": 139,
     "imageUrl": "/images/parts/psu-9.webp",
     "description": "Military-grade PCB coating and dual-ball bearing fan with 10-year warranty.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1756,11 +1756,11 @@
     "wattage": 650,
     "efficiencyRating": "80+ Bronze",
     "modular": false,
-    "price": 59,
+    "price": 52,
     "imageUrl": "/images/parts/psu-10.webp",
     "description": "Reliable 650W entry PSU with comprehensive OCP/OVP/SCP protections.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1777,11 +1777,11 @@
     "maxGpuLengthMm": 392,
     "maxCpuCoolerHeightMm": 180,
     "includedFans": 3,
-    "price": 99,
+    "price": 101,
     "imageUrl": "/images/parts/case-5.webp",
     "description": "Top-ranked airflow chassis with twin 160mm front fans and 360mm top radiator room.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1798,11 +1798,11 @@
     "maxGpuLengthMm": 455,
     "maxCpuCoolerHeightMm": 167,
     "includedFans": 0,
-    "price": 139,
+    "price": 169,
     "imageUrl": "/images/parts/case-6.webp",
     "description": "Three-sided borderless tempered glass showcase chassis for custom display builds.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1819,11 +1819,11 @@
     "maxGpuLengthMm": 365,
     "maxCpuCoolerHeightMm": 163,
     "includedFans": 3,
-    "price": 109,
+    "price": 113,
     "imageUrl": "/images/parts/case-7.webp",
     "description": "Angled panoramic dual-chamber case channeling cool air straight to the GPU.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1840,11 +1840,11 @@
     "maxGpuLengthMm": 400,
     "maxCpuCoolerHeightMm": 180,
     "includedFans": 4,
-    "price": 75,
+    "price": 77,
     "imageUrl": "/images/parts/case-8.webp",
     "description": "Unbeatable value airflow tower shipping with 4x 140mm fans and E-ATX clearance.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1859,11 +1859,11 @@
     "maxGpuLengthMm": 322,
     "maxCpuCoolerHeightMm": 77,
     "includedFans": 0,
-    "price": 179,
+    "price": 188,
     "imageUrl": "/images/parts/case-9.webp",
     "description": "Anodized aluminum & walnut 10.4L SFF Mini-ITX case with sliding spine.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1879,11 +1879,11 @@
     "maxGpuLengthMm": 320,
     "maxCpuCoolerHeightMm": 165,
     "includedFans": 1,
-    "price": 59,
+    "price": 57,
     "imageUrl": "/images/parts/case-10.webp",
     "description": "Clean Micro-ATX mesh chassis with built-in GPU anti-sag bracket & headset holder.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1901,11 +1901,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 250,
-    "price": 119,
+    "price": 132,
     "imageUrl": "/images/parts/cooler-4.webp",
     "description": "Whisper-quiet Austrian dual-tower flagship with twin 140mm fans.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1926,8 +1926,8 @@
     "price": 39,
     "imageUrl": "/images/parts/cooler-5.webp",
     "description": "Single-tower 4-heatpipe air cooler featuring a real-time CPU temp display.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1945,11 +1945,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 260,
-    "price": 64,
+    "price": 56,
     "imageUrl": "/images/parts/cooler-6.webp",
     "description": "Minimalist dual-tower 6-heatpipe cooler capable of handling 260W workloads.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1967,11 +1967,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 280,
-    "price": 149,
+    "price": 148,
     "imageUrl": "/images/parts/cooler-7.webp",
     "description": "240mm liquid cooler with AF RGB Elite fans and Capellix LED pump head.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -1989,11 +1989,11 @@
       "LGA1851"
     ],
     "maxTdpWatts": 330,
-    "price": 149,
+    "price": 156,
     "imageUrl": "/images/parts/cooler-8.webp",
     "description": "360mm flagship liquid cooler with 3 swappable pump cap designs and high-static fans.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   },
   {
@@ -2014,8 +2014,8 @@
     "price": 34,
     "imageUrl": "/images/parts/cooler-9.webp",
     "description": "Classic compact 152mm stealth air cooler for budget & mainstream CPUs.",
-    "lastUpdated": "2026-11-30T10:00:00Z",
-    "estimated": true,
+    "lastUpdated": "2026-12-03T12:00:00Z",
+    "estimated": false,
     "stockStatus": "In Stock"
   }
 ]

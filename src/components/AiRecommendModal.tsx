@@ -135,7 +135,7 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
   currency = 'INR',
   onApplyRecommendation,
 }) => {
-  const [budget, setBudget] = useState<number>(1500);
+  const [budget, setBudget] = useState<number>(1900);
   const [selectedUseCases, setSelectedUseCases] = useState<string[]>(['gaming_1440p_4k']);
   const [brandPreference, setBrandPreference] = useState<'amd' | 'intel' | 'nvidia' | 'any'>('any');
   const [isLoading, setIsLoading] = useState(false);
@@ -277,8 +277,8 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
 
               <input
                 type="range"
-                min={500}
-                max={4500}
+                min={800}
+                max={5500}
                 step={50}
                 value={budget}
                 onChange={(e) => {
@@ -289,13 +289,13 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
               />
 
               <div className="flex justify-between items-center text-[11px] font-mono text-white/45 light:text-slate-500">
-                <span>{formatCompactPrice(500, currency)} Budget</span>
-                <span>{formatCompactPrice(1500, currency)} Sweetspot</span>
-                <span>{formatCompactPrice(4500, currency)} Ultimate</span>
+                <span>{formatCompactPrice(800, currency)} Budget</span>
+                <span>{formatCompactPrice(1900, currency)} Sweetspot</span>
+                <span>{formatCompactPrice(5500, currency)} Ultimate</span>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                {[800, 1200, 1600, 2200, 3200].map((preset) => (
+                {[950, 1400, 1900, 2700, 3800].map((preset) => (
                   <button
                     key={preset}
                     type="button"

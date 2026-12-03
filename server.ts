@@ -525,7 +525,7 @@ const USE_CASE_MAP: Record<
 > = {
   gaming_1080p: {
     name: 'Gaming (1080p)',
-    minBudget: 600,
+    minBudget: 850,
     gpuDemand: 35,
     cpuDemand: 25,
     minRamGb: 16,
@@ -534,7 +534,7 @@ const USE_CASE_MAP: Record<
   },
   gaming_1440p_4k: {
     name: 'Gaming (1440p/4K, high-end)',
-    minBudget: 1200,
+    minBudget: 1400,
     gpuDemand: 48,
     cpuDemand: 25,
     minRamGb: 32,
@@ -543,7 +543,7 @@ const USE_CASE_MAP: Record<
   },
   video_editing: {
     name: 'Video Editing',
-    minBudget: 1100,
+    minBudget: 1350,
     gpuDemand: 30,
     cpuDemand: 35,
     minRamGb: 32,
@@ -552,7 +552,7 @@ const USE_CASE_MAP: Record<
   },
   streaming: {
     name: 'Streaming / Content Creation',
-    minBudget: 1000,
+    minBudget: 1250,
     gpuDemand: 35,
     cpuDemand: 30,
     minRamGb: 32,
@@ -561,7 +561,7 @@ const USE_CASE_MAP: Record<
   },
   rendering_3d: {
     name: '3D Rendering / CAD / Engineering',
-    minBudget: 1300,
+    minBudget: 1550,
     gpuDemand: 42,
     cpuDemand: 35,
     minRamGb: 32,
@@ -570,7 +570,7 @@ const USE_CASE_MAP: Record<
   },
   music_production: {
     name: 'Music Production',
-    minBudget: 800,
+    minBudget: 1050,
     gpuDemand: 15,
     cpuDemand: 40,
     minRamGb: 32,
@@ -579,7 +579,7 @@ const USE_CASE_MAP: Record<
   },
   graphic_design: {
     name: 'Graphic Design / Digital Art',
-    minBudget: 750,
+    minBudget: 1000,
     gpuDemand: 25,
     cpuDemand: 30,
     minRamGb: 32,
@@ -588,7 +588,7 @@ const USE_CASE_MAP: Record<
   },
   programming: {
     name: 'Programming / Software Development',
-    minBudget: 800,
+    minBudget: 1050,
     gpuDemand: 15,
     cpuDemand: 40,
     minRamGb: 32,
@@ -597,7 +597,7 @@ const USE_CASE_MAP: Record<
   },
   data_science: {
     name: 'Data Science / Machine Learning',
-    minBudget: 1400,
+    minBudget: 1650,
     gpuDemand: 48,
     cpuDemand: 30,
     minRamGb: 32,
@@ -606,7 +606,7 @@ const USE_CASE_MAP: Record<
   },
   virtualization: {
     name: 'Virtualization / Home Server / NAS',
-    minBudget: 900,
+    minBudget: 1150,
     gpuDemand: 15,
     cpuDemand: 45,
     minRamGb: 32,
@@ -615,7 +615,7 @@ const USE_CASE_MAP: Record<
   },
   general_use: {
     name: 'General Use / Web Browsing / Office',
-    minBudget: 500,
+    minBudget: 800,
     gpuDemand: 15,
     cpuDemand: 20,
     minRamGb: 16,
@@ -624,7 +624,7 @@ const USE_CASE_MAP: Record<
   },
   student: {
     name: 'Student / School Work',
-    minBudget: 500,
+    minBudget: 800,
     gpuDemand: 15,
     cpuDemand: 20,
     minRamGb: 16,
@@ -633,7 +633,7 @@ const USE_CASE_MAP: Record<
   },
   htpc: {
     name: 'Home Theater / Media Center (HTPC)',
-    minBudget: 600,
+    minBudget: 850,
     gpuDemand: 15,
     cpuDemand: 20,
     minRamGb: 16,
@@ -642,7 +642,7 @@ const USE_CASE_MAP: Record<
   },
   emulation: {
     name: 'Emulation / Retro Gaming',
-    minBudget: 700,
+    minBudget: 950,
     gpuDemand: 25,
     cpuDemand: 40,
     minRamGb: 16,
@@ -651,7 +651,7 @@ const USE_CASE_MAP: Record<
   },
   compact_silent: {
     name: 'Silent / Low-Power / Compact Build',
-    minBudget: 750,
+    minBudget: 1000,
     gpuDemand: 25,
     cpuDemand: 25,
     minRamGb: 16,

@@ -1,6 +1,6 @@
 export type CurrencyCode = 'INR' | 'USD';
 
-export const USD_TO_INR_RATE = 85;
+export const USD_TO_INR_RATE = 93;
 
 export function convertPrice(usdPrice: number, currency: CurrencyCode): number {
   if (currency === 'INR') {
