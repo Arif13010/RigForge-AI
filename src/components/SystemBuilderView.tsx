@@ -30,14 +30,17 @@ import {
   Pin,
   Wrench,
   Activity,
+  Scale,
 } from 'lucide-react';
 import { BuildSelection, CategoryType, CompatibilityReport, ExplanationTone, Product } from '../types';
 import { CurrencyCode, convertPrice, formatPrice } from '../utils/currency';
 import { calculateEstimatedPerformance } from '../utils/performanceEstimator';
 import { buildMarkdownTable } from '../utils/autoCompleteBuild';
 import { computeBuildAdvisor } from '../utils/buildAdvisor';
+import { validateBuildCompatibility } from '../utils/compatibilityEngine';
 import { BudgetD3Chart } from './BudgetD3Chart';
 import { FutureProofWidget } from './FutureProofWidget';
+import { CompareModal } from './CompareModal';
 
 interface SystemBuilderViewProps {
   selections: BuildSelection;
@@ -111,6 +114,21 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [justPinned, setJustPinned] = useState(false);
+  const [slotCompareList, setSlotCompareList] = useState<Product[]>([]);
+  const [isSlotCompareOpen, setIsSlotCompareOpen] = useState(false);
+
+  const handleOpenSlotCompare = (part: Product) => {
+    const sameCategory = catalog.filter((p) => p.category === part.category && p.id !== part.id);
+    const compatiblePeers = sameCategory
+      .filter((p) => validateBuildCompatibility({ ...selections, [part.category]: p }).isCompatible)
+      .sort((a, b) => Math.abs(a.price - part.price) - Math.abs(b.price - part.price));
+    const fallbackPeers = sameCategory.sort(
+      (a, b) => Math.abs(a.price - part.price) - Math.abs(b.price - part.price)
+    );
+    const topPeer = compatiblePeers[0] || fallbackPeers[0];
+    setSlotCompareList(topPeer ? [part, topPeer] : [part]);
+    setIsSlotCompareOpen(true);
+  };
 
   const { isCompatible, hasWarnings, issues, metrics } = compatibilityReport;
   const filledCount = SLOTS.filter((s) => !!selections[s.id]).length;
@@ -463,7 +481,15 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
                       {formatPrice(part.price, currency)}
                     </div>
 
-                    <div className="md:col-span-2 flex items-center md:justify-end gap-2">
+                    <div className="md:col-span-2 flex items-center md:justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSlotCompare(part)}
+                        className="p-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/25 text-sky-400 light:text-sky-700 cursor-pointer"
+                        title={`Compare ${part.name} side-by-side`}
+                      >
+                        <Scale className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => onChooseCategory(slot.id)}
@@ -731,6 +757,29 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
             </div>
           )}
         </div>
+      )}
+
+      {/* Smartprix-Style Slot Part Comparison Modal */}
+      {slotCompareList.length > 0 && (
+        <CompareModal
+          isOpen={isSlotCompareOpen}
+          onClose={() => setIsSlotCompareOpen(false)}
+          products={slotCompareList}
+          categoryProducts={catalog.filter((p) => p.category === slotCompareList[0].category)}
+          activeSelections={selections}
+          currency={currency}
+          selectedProductInBuild={selections[slotCompareList[0].category]}
+          onSelectProduct={(p) => onApplyProductFix(p)}
+          onAddProductToCompare={(p) =>
+            setSlotCompareList((prev) =>
+              prev.some((item) => item.id === p.id) || prev.length >= 4 ? prev : [...prev, p]
+            )
+          }
+          onRemoveProductFromCompare={(id) =>
+            setSlotCompareList((prev) => prev.filter((item) => item.id !== id))
+          }
+          onOpenLivePrice={onOpenLivePrice}
+        />
       )}
     </div>
   );

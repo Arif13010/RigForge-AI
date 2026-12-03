@@ -165,9 +165,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [compareList, setCompareList] = useState<Product[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
 
-  // Reset page & comparison list when changing category or applying search/filters
+  // Reset comparison list only when switching categories
   useEffect(() => {
     setCompareList([]);
+    setIsCompareModalOpen(false);
+  }, [category]);
+
+  // Reset pagination when filters change
+  useEffect(() => {
     setCurrentPage(1);
   }, [
     category,
@@ -187,10 +192,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       if (exists) {
         return prev.filter((p) => p.id !== product.id);
       }
-      if (prev.length < 2) {
+      if (prev.length < 4) {
         return [...prev, product];
       }
-      return [prev[0], product];
+      return [...prev.slice(1), product];
     });
   };
 
@@ -784,43 +789,43 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
       {/* Floating Sticky Compare Drawer/Bar */}
       {compareList.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border border-emerald-500/40 shadow-2xl rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 w-[92%] max-w-2xl animate-fade-in ring-1 ring-emerald-500/20">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0b0d14]/95 light:bg-white/95 backdrop-blur-md border border-emerald-500/40 shadow-2xl rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 w-[94%] max-w-4xl animate-fade-in ring-1 ring-emerald-500/20">
           <div className="flex items-center gap-3 overflow-x-auto max-w-full">
             <div className="flex items-center gap-2 shrink-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                 <ArrowLeftRight className="w-4 h-4" />
               </div>
               <div className="text-xs">
-                <div className="font-bold text-white uppercase tracking-wider">
-                  Compare ({compareList.length}/2)
+                <div className="font-bold text-white light:text-slate-900 uppercase tracking-wider">
+                  Compare ({compareList.length}/4)
                 </div>
-                <div className="text-[11px] text-white/50 font-light">
+                <div className="text-[11px] text-white/50 light:text-slate-500 font-light">
                   {compareList.length === 1
-                    ? 'Select 1 more item to compare side-by-side'
-                    : '2 items selected for comparison'}
+                    ? 'Select 1–3 more parts to compare'
+                    : `${compareList.length} parts ready to compare`}
                 </div>
               </div>
             </div>
 
             {/* Selected Thumbnails */}
-            <div className="flex items-center gap-2 pl-2 border-l border-white/10">
+            <div className="flex items-center gap-2 pl-2 border-l border-white/10 light:border-slate-200">
               {compareList.map((item) => (
                 <div
                   key={item.id}
-                  className="relative group bg-black/60 border border-white/10 rounded-lg p-1.5 flex items-center gap-2 shrink-0 pr-2.5"
+                  className="relative group bg-black/60 light:bg-slate-100 border border-white/10 light:border-slate-200 rounded-lg p-1.5 flex items-center gap-2 shrink-0 pr-2.5"
                 >
                   <img
                     src={item.imageUrl}
                     alt={item.name}
                     referrerPolicy="no-referrer"
-                    className="w-7 h-7 object-contain"
+                    className="w-7 h-7 object-contain bg-white rounded p-0.5"
                   />
-                  <span className="text-[11px] font-semibold text-white max-w-[100px] truncate">
+                  <span className="text-[11px] font-semibold text-white light:text-slate-800 max-w-[110px] truncate">
                     {item.name}
                   </span>
                   <button
                     onClick={() => handleToggleCompare(item)}
-                    className="p-0.5 text-white/40 hover:text-white rounded transition-colors cursor-pointer"
+                    className="p-0.5 text-white/40 light:text-slate-500 hover:text-rose-400 rounded transition-colors cursor-pointer"
                     title="Remove item"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -831,26 +836,26 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-            {compareList.length === 2 ? (
+            {compareList.length >= 2 ? (
               <button
                 onClick={() => setIsCompareModalOpen(true)}
                 className="flex-1 sm:flex-initial px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span>Compare Now</span>
+                <span>Compare ({compareList.length})</span>
               </button>
             ) : (
               <button
-                disabled
-                className="flex-1 sm:flex-initial px-4 py-2 bg-white/5 text-white/40 border border-white/10 font-bold text-xs uppercase tracking-wider rounded-xl cursor-not-allowed"
+                onClick={() => setIsCompareModalOpen(true)}
+                className="flex-1 sm:flex-initial px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 light:text-emerald-700 border border-emerald-500/35 font-bold text-xs uppercase tracking-wider rounded-xl cursor-pointer"
               >
-                Select 1 More
+                + Pick 2nd Part
               </button>
             )}
 
             <button
               onClick={() => setCompareList([])}
-              className="px-3 py-2 text-white/40 hover:text-white rounded-xl transition-colors cursor-pointer text-xs font-medium"
+              className="px-3 py-2 text-white/45 light:text-slate-500 hover:text-white light:hover:text-slate-900 rounded-xl transition-colors cursor-pointer text-xs font-medium"
               title="Clear comparison list"
             >
               Clear
@@ -863,10 +868,19 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
       <CompareModal
         isOpen={isCompareModalOpen}
         onClose={() => setIsCompareModalOpen(false)}
-        productA={compareList[0] || null}
-        productB={compareList[1] || null}
+        products={compareList}
+        categoryProducts={products}
+        activeSelections={activeSelections}
+        currency={currency}
         selectedProductInBuild={selectedProduct}
         onSelectProduct={onSelectProduct}
+        onAddProductToCompare={(p) =>
+          setCompareList((prev) => (prev.some((item) => item.id === p.id) || prev.length >= 4 ? prev : [...prev, p]))
+        }
+        onRemoveProductFromCompare={(id) =>
+          setCompareList((prev) => prev.filter((item) => item.id !== id))
+        }
+        onOpenLivePrice={onOpenLivePrice}
       />
     </div>
   );

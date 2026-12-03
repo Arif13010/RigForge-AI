@@ -1,385 +1,453 @@
-import React from 'react';
-import { X, Check, Scale, ArrowLeftRight, TrendingDown, TrendingUp, Sparkles, Plus } from 'lucide-react';
-import { Product, CpuProduct, MotherboardProduct, RamProduct, GpuProduct, StorageProduct, PsuProduct, CaseProduct, CoolerProduct } from '../types';
+import React, { useMemo, useState } from 'react';
+import {
+  X,
+  Check,
+  ArrowLeftRight,
+  Sparkles,
+  Plus,
+  Trophy,
+  Tag,
+  Search,
+  ExternalLink,
+  EyeOff,
+  Eye,
+} from 'lucide-react';
+import { BuildSelection, Product } from '../types';
+import { CurrencyCode, formatPrice } from '../utils/currency';
+import { buildComparisonMatrix } from '../utils/partComparison';
 
 interface CompareModalProps {
   isOpen: boolean;
   onClose: () => void;
-  productA: Product | null;
-  productB: Product | null;
+  products?: Product[];
+  productA?: Product | null;
+  productB?: Product | null;
+  categoryProducts?: Product[];
+  activeSelections?: BuildSelection;
+  currency?: CurrencyCode;
   selectedProductInBuild?: Product;
   onSelectProduct: (product: Product) => void;
+  onAddProductToCompare?: (product: Product) => void;
+  onRemoveProductFromCompare?: (productId: string) => void;
+  onOpenLivePrice?: (productId: string) => void;
 }
 
 export const CompareModal: React.FC<CompareModalProps> = ({
   isOpen,
   onClose,
+  products,
   productA,
   productB,
+  categoryProducts = [],
+  activeSelections = {},
+  currency = 'INR',
   selectedProductInBuild,
   onSelectProduct,
+  onAddProductToCompare,
+  onRemoveProductFromCompare,
+  onOpenLivePrice,
 }) => {
-  if (!isOpen || !productA || !productB) return null;
+  const [diffOnly, setDiffOnly] = useState(false);
+  const [showAddPicker, setShowAddPicker] = useState(false);
+  const [addSearch, setAddSearch] = useState('');
 
-  const isASelected = selectedProductInBuild?.id === productA.id;
-  const isBSelected = selectedProductInBuild?.id === productB.id;
+  const comparedList = useMemo(() => {
+    if (products && products.length > 0) return products.slice(0, 4);
+    return [productA, productB].filter((p): p is Product => !!p);
+  }, [products, productA, productB]);
 
-  const priceDiff = productA.price - productB.price;
-  const priceDiffAbs = Math.abs(priceDiff);
+  const matrix = useMemo(
+    () => buildComparisonMatrix(comparedList, activeSelections, currency),
+    [comparedList, activeSelections, currency]
+  );
 
-  // Helper to render row with diff highlighting
-  const renderRow = (
-    label: string,
-    valA: React.ReactNode,
-    valB: React.ReactNode,
-    highlight: 'a-better' | 'b-better' | 'different' | 'same' = 'same'
-  ) => {
-    const isDifferent = highlight !== 'same';
-    return (
-      <tr className={`border-b border-white/5 transition-colors text-xs ${isDifferent ? 'bg-white/[0.02]' : 'hover:bg-white/[0.01]'}`}>
-        <td className="p-3 font-semibold text-white/60 w-1/3 uppercase tracking-wider text-[11px] font-mono">
-          <div className="flex items-center gap-2">
-            <span>{label}</span>
-            {isDifferent && (
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 font-normal uppercase tracking-normal">
-                Differs
-              </span>
-            )}
-          </div>
-        </td>
-        <td
-          className={`p-3 w-1/3 font-medium transition-all ${
-            highlight === 'a-better'
-              ? 'text-emerald-300 font-semibold bg-emerald-500/10 border-l-2 border-emerald-500'
-              : highlight === 'different'
-              ? 'text-white bg-white/[0.02]'
-              : 'text-white/80'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span>{valA}</span>
-            {highlight === 'a-better' && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0 flex items-center gap-1">
-                <Sparkles className="w-2.5 h-2.5 fill-emerald-400" />
-                <span>Better</span>
-              </span>
-            )}
-          </div>
-        </td>
-        <td
-          className={`p-3 w-1/3 font-medium transition-all ${
-            highlight === 'b-better'
-              ? 'text-emerald-300 font-semibold bg-emerald-500/10 border-l-2 border-emerald-500'
-              : highlight === 'different'
-              ? 'text-white bg-white/[0.02]'
-              : 'text-white/80'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span>{valB}</span>
-            {highlight === 'b-better' && (
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0 flex items-center gap-1">
-                <Sparkles className="w-2.5 h-2.5 fill-emerald-400" />
-                <span>Better</span>
-              </span>
-            )}
-          </div>
-        </td>
-      </tr>
-    );
-  };
+  const availableToAdd = useMemo(() => {
+    const usedIds = new Set(comparedList.map((p) => p.id));
+    const q = addSearch.trim().toLowerCase();
+    return categoryProducts
+      .filter((p) => !usedIds.has(p.id))
+      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q));
+  }, [categoryProducts, comparedList, addSearch]);
 
-  // Specific spec rows depending on component category
-  const renderCategorySpecs = () => {
-    const cat = productA.category;
+  if (!isOpen || comparedList.length < 1) return null;
 
-    if (cat === 'cpu') {
-      const a = productA as CpuProduct;
-      const b = productB as CpuProduct;
-      return (
-        <>
-          {renderRow('Socket', a.socket, b.socket, a.socket !== b.socket ? 'different' : 'same')}
-          {renderRow('Cores / Threads', `${a.cores} Cores / ${a.threads} Threads`, `${b.cores} Cores / ${b.threads} Threads`, a.cores > b.cores ? 'a-better' : b.cores > a.cores ? 'b-better' : 'same')}
-          {renderRow('Base Clock', `${a.baseClockGhz} GHz`, `${b.baseClockGhz} GHz`, a.baseClockGhz > b.baseClockGhz ? 'a-better' : b.baseClockGhz > a.baseClockGhz ? 'b-better' : 'same')}
-          {renderRow('Boost Clock', `${a.boostClockGhz} GHz`, `${b.boostClockGhz} GHz`, a.boostClockGhz > b.boostClockGhz ? 'a-better' : b.boostClockGhz > a.boostClockGhz ? 'b-better' : 'same')}
-          {renderRow('TDP Rating', `${a.tdpWatts} W`, `${b.tdpWatts} W`, a.tdpWatts < b.tdpWatts ? 'a-better' : b.tdpWatts < a.tdpWatts ? 'b-better' : 'same')}
-          {renderRow('iGPU Included', a.integratedGraphics ? 'Yes' : 'No (Requires GPU)', b.integratedGraphics ? 'Yes' : 'No (Requires GPU)')}
-        </>
-      );
-    }
-
-    if (cat === 'gpu') {
-      const a = productA as GpuProduct;
-      const b = productB as GpuProduct;
-      return (
-        <>
-          {renderRow('VRAM Capacity', `${a.vramGb} GB`, `${b.vramGb} GB`, a.vramGb > b.vramGb ? 'a-better' : b.vramGb > a.vramGb ? 'b-better' : 'same')}
-          {renderRow('Card Length', `${a.lengthMm} mm`, `${b.lengthMm} mm`, a.lengthMm < b.lengthMm ? 'a-better' : b.lengthMm < a.lengthMm ? 'b-better' : 'same')}
-          {renderRow('Rec. PSU Wattage', `${a.recommendedPsuWattage} W`, `${b.recommendedPsuWattage} W`, a.recommendedPsuWattage < b.recommendedPsuWattage ? 'a-better' : b.recommendedPsuWattage < a.recommendedPsuWattage ? 'b-better' : 'same')}
-          {renderRow('Power Connectors', a.powerConnectors, b.powerConnectors)}
-          {renderRow('PCIe Version', `PCIe ${a.pcieVersion}`, `PCIe ${b.pcieVersion}`, a.pcieVersion !== b.pcieVersion ? 'different' : 'same')}
-          {renderRow('TDP', `${a.tdpWatts} W`, `${b.tdpWatts} W`)}
-        </>
-      );
-    }
-
-    if (cat === 'motherboard') {
-      const a = productA as MotherboardProduct;
-      const b = productB as MotherboardProduct;
-      return (
-        <>
-          {renderRow('Socket', a.socket, b.socket, a.socket !== b.socket ? 'different' : 'same')}
-          {renderRow('Chipset', a.chipset, b.chipset, a.chipset !== b.chipset ? 'different' : 'same')}
-          {renderRow('Form Factor', a.formFactor, b.formFactor, a.formFactor !== b.formFactor ? 'different' : 'same')}
-          {renderRow('Memory Standard', a.ramType, b.ramType, a.ramType === 'DDR5' && b.ramType === 'DDR4' ? 'a-better' : b.ramType === 'DDR5' && a.ramType === 'DDR4' ? 'b-better' : 'same')}
-          {renderRow('RAM Expansion', `${a.maxRamSlots} Slots (up to ${a.maxRamGb}GB)`, `${b.maxRamSlots} Slots (up to ${b.maxRamGb}GB)`, a.maxRamGb > b.maxRamGb ? 'a-better' : b.maxRamGb > a.maxRamGb ? 'b-better' : 'same')}
-          {renderRow('M.2 NVMe Slots', `${a.m2Slots} Slots`, `${b.m2Slots} Slots`, a.m2Slots > b.m2Slots ? 'a-better' : b.m2Slots > a.m2Slots ? 'b-better' : 'same')}
-          {renderRow('PCIe Generation', `PCIe ${a.pcieVersion}`, `PCIe ${b.pcieVersion}`)}
-        </>
-      );
-    }
-
-    if (cat === 'ram') {
-      const a = productA as RamProduct;
-      const b = productB as RamProduct;
-      return (
-        <>
-          {renderRow('RAM Generation', a.ramType, b.ramType, a.ramType !== b.ramType ? 'different' : 'same')}
-          {renderRow('Capacity', `${a.capacityGb} GB`, `${b.capacityGb} GB`, a.capacityGb > b.capacityGb ? 'a-better' : b.capacityGb > a.capacityGb ? 'b-better' : 'same')}
-          {renderRow('Frequency', `${a.speedMhz} MHz`, `${b.speedMhz} MHz`, a.speedMhz > b.speedMhz ? 'a-better' : b.speedMhz > a.speedMhz ? 'b-better' : 'same')}
-          {renderRow('Kit Configuration', `${a.moduleCount}x ${a.capacityGb / a.moduleCount}GB`, `${b.moduleCount}x ${b.capacityGb / b.moduleCount}GB`)}
-        </>
-      );
-    }
-
-    if (cat === 'storage') {
-      const a = productA as StorageProduct;
-      const b = productB as StorageProduct;
-      return (
-        <>
-          {renderRow('Storage Technology', a.storageType, b.storageType, a.storageType === 'NVMe' && b.storageType === 'SATA' ? 'a-better' : b.storageType === 'NVMe' && a.storageType === 'SATA' ? 'b-better' : 'same')}
-          {renderRow('Capacity', a.capacityGb >= 1000 ? `${a.capacityGb / 1000} TB` : `${a.capacityGb} GB`, b.capacityGb >= 1000 ? `${b.capacityGb / 1000} TB` : `${b.capacityGb} GB`, a.capacityGb > b.capacityGb ? 'a-better' : b.capacityGb > a.capacityGb ? 'b-better' : 'same')}
-          {renderRow('Interface', a.interface, b.interface)}
-          {renderRow('Seq. Read Speed', a.readSpeedMbps ? `${a.readSpeedMbps} MB/s` : 'N/A', b.readSpeedMbps ? `${b.readSpeedMbps} MB/s` : 'N/A', (a.readSpeedMbps || 0) > (b.readSpeedMbps || 0) ? 'a-better' : (b.readSpeedMbps || 0) > (a.readSpeedMbps || 0) ? 'b-better' : 'same')}
-        </>
-      );
-    }
-
-    if (cat === 'psu') {
-      const a = productA as PsuProduct;
-      const b = productB as PsuProduct;
-      return (
-        <>
-          {renderRow('Power Output', `${a.wattage} W`, `${b.wattage} W`, a.wattage > b.wattage ? 'a-better' : b.wattage > a.wattage ? 'b-better' : 'same')}
-          {renderRow('Efficiency Rating', a.efficiencyRating, b.efficiencyRating, a.efficiencyRating !== b.efficiencyRating ? 'different' : 'same')}
-          {renderRow('Cables', a.modular ? 'Fully / Semi Modular' : 'Non-Modular', b.modular ? 'Fully / Semi Modular' : 'Non-Modular', a.modular && !b.modular ? 'a-better' : b.modular && !a.modular ? 'b-better' : 'same')}
-        </>
-      );
-    }
-
-    if (cat === 'case') {
-      const a = productA as CaseProduct;
-      const b = productB as CaseProduct;
-      return (
-        <>
-          {renderRow('Form Factor Compatibility', a.supportedFormFactors.join(', '), b.supportedFormFactors.join(', '))}
-          {renderRow('Max GPU Length', `${a.maxGpuLengthMm} mm`, `${b.maxGpuLengthMm} mm`, a.maxGpuLengthMm > b.maxGpuLengthMm ? 'a-better' : b.maxGpuLengthMm > a.maxGpuLengthMm ? 'b-better' : 'same')}
-          {renderRow('Max CPU Cooler Height', `${a.maxCpuCoolerHeightMm} mm`, `${b.maxCpuCoolerHeightMm} mm`, a.maxCpuCoolerHeightMm > b.maxCpuCoolerHeightMm ? 'a-better' : b.maxCpuCoolerHeightMm > a.maxCpuCoolerHeightMm ? 'b-better' : 'same')}
-          {renderRow('Pre-installed Fans', `${a.includedFans || 0} Fans`, `${b.includedFans || 0} Fans`, (a.includedFans || 0) > (b.includedFans || 0) ? 'a-better' : (b.includedFans || 0) > (a.includedFans || 0) ? 'b-better' : 'same')}
-        </>
-      );
-    }
-
-    if (cat === 'cooler') {
-      const a = productA as CoolerProduct;
-      const b = productB as CoolerProduct;
-      return (
-        <>
-          {renderRow('Cooler Architecture', a.coolerType, b.coolerType)}
-          {renderRow('Radiator / Height', `${a.heightOrRadiatorMm} mm`, `${b.heightOrRadiatorMm} mm`)}
-          {renderRow('Max TDP Heat Dissipation', `${a.maxTdpWatts} W`, `${b.maxTdpWatts} W`, a.maxTdpWatts > b.maxTdpWatts ? 'a-better' : b.maxTdpWatts > a.maxTdpWatts ? 'b-better' : 'same')}
-          {renderRow('Supported Sockets', a.supportedSockets.join(', '), b.supportedSockets.join(', '))}
-        </>
-      );
-    }
-
-    return null;
-  };
+  const totalRows = matrix.sections.reduce((sum, s) => sum + s.rows.length, 0);
+  const diffRows = matrix.sections.reduce(
+    (sum, s) => sum + s.rows.filter((r) => r.isDifferent).length,
+    0
+  );
+  const canAddMore =
+    comparedList.length < 4 && !!onAddProductToCompare && availableToAdd.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="bg-[#0a0a0a] text-white w-full max-w-4xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="p-5 bg-black/60 border-b border-white/10 text-white flex items-center justify-between">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Smartprix-Style Side-by-Side Part Comparison"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in"
+    >
+      <div className="fixed inset-0" onClick={onClose} />
+
+      <div className="relative z-10 bg-[#0b0d14] light:bg-white text-white light:text-slate-900 w-full max-w-6xl rounded-3xl shadow-2xl border border-white/12 light:border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+        {/* Top Modal Header */}
+        <div className="px-5 sm:px-6 py-4 bg-[#111420] light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 light:bg-emerald-100 border border-emerald-500/35 light:border-emerald-300 flex items-center justify-center text-emerald-400 light:text-emerald-700 shrink-0">
               <ArrowLeftRight className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold uppercase tracking-wider">
-                Side-by-Side Comparison: {productA.category.toUpperCase()}
-              </h2>
-              <p className="text-xs text-white/50 font-light">
-                Compare specs, pricing difference, and compatibility features
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base sm:text-lg font-bold tracking-tight">
+                  Compare {comparedList[0].category.toUpperCase()}s ({comparedList.length}/4)
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-sky-500/15 light:bg-sky-100 text-sky-300 light:text-sky-800 border border-sky-500/30">
+                  Spec Score &amp; Diff Mode
+                </span>
+              </div>
+              <p className="text-xs text-white/55 light:text-slate-600">
+                Smart comparison with spec scores, winner highlights, live prices &amp; build compatibility
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-white/40 hover:text-white rounded-lg transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center gap-2">
+            {/* Show Only Differences Toggle */}
+            <button
+              type="button"
+              onClick={() => setDiffOnly((d) => !d)}
+              className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                diffOnly
+                  ? 'bg-emerald-500 text-black border-emerald-400 shadow-sm'
+                  : 'bg-white/5 light:bg-white border-white/15 light:border-slate-300 text-white/80 light:text-slate-700 hover:bg-white/10'
+              }`}
+            >
+              {diffOnly ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{diffOnly ? `Differences Only (${diffRows})` : `Show All (${totalRows})`}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 text-white/45 light:text-slate-500 hover:text-white light:hover:text-slate-900 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Close comparison"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
-          {/* Comparison Cards Header */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Product A Card */}
-            <div
-              className={`p-4 rounded-xl border flex flex-col justify-between space-y-4 ${
-                isASelected
-                  ? 'bg-emerald-500/10 border-emerald-500/50 ring-1 ring-emerald-500/30'
-                  : 'bg-white/[0.02] border-white/10'
-              }`}
-            >
-              <div className="flex gap-4 items-start">
-                <div className="w-20 h-20 bg-black/40 rounded-lg p-2 border border-white/10 shrink-0 flex items-center justify-center">
-                  <img
-                    src={productA.imageUrl}
-                    alt={productA.name}
-                    referrerPolicy="no-referrer"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black/60 text-emerald-400 rounded border border-white/10">
-                    {productA.brand}
-                  </span>
-                  <h3 className="font-bold text-sm text-white leading-snug line-clamp-2">
-                    {productA.name}
-                  </h3>
-                  <div className="text-lg font-bold font-mono text-emerald-400">
-                    ${productA.price}
+        {/* Scrollable Comparison Body */}
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+          {/* Product Columns Header Grid */}
+          <div
+            className="grid gap-3 sm:gap-4"
+            style={{
+              gridTemplateColumns: `repeat(${comparedList.length + (canAddMore ? 1 : 0)}, minmax(200px, 1fr))`,
+            }}
+          >
+            {comparedList.map((product, idx) => {
+              const isSelected = selectedProductInBuild?.id === product.id;
+              const score = matrix.specScores[idx] ?? 75;
+              const isTopSpec = matrix.topScoreIndices.includes(idx) && comparedList.length > 1;
+              const isBestValue = matrix.bestValueIndices.includes(idx) && comparedList.length > 1;
+
+              const scoreBadgeColor =
+                score >= 85
+                  ? 'bg-emerald-500 text-black'
+                  : score >= 72
+                  ? 'bg-amber-400 text-black'
+                  : 'bg-sky-400 text-black';
+
+              return (
+                <div
+                  key={product.id}
+                  className={`relative p-4 rounded-2xl border flex flex-col justify-between gap-3 transition-all ${
+                    isSelected
+                      ? 'bg-emerald-500/10 border-emerald-500/50 ring-1 ring-emerald-500/30'
+                      : 'bg-white/[0.03] light:bg-slate-50 border-white/10 light:border-slate-200'
+                  }`}
+                >
+                  {/* Top Badges Row: Spec Score + Winner + Remove */}
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold shadow-sm ${scoreBadgeColor}`}
+                        title="Smartprix-style Spec Score based on category hardware benchmarks"
+                      >
+                        {score}/100
+                      </span>
+                      {isTopSpec && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 light:bg-emerald-100 border border-emerald-500/35 text-emerald-300 light:text-emerald-800 text-[9px] font-bold uppercase flex items-center gap-0.5">
+                          <Trophy className="w-2.5 h-2.5" />
+                          <span>Top Spec</span>
+                        </span>
+                      )}
+                      {isBestValue && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 light:bg-amber-100 border border-amber-500/35 text-amber-300 light:text-amber-800 text-[9px] font-bold uppercase flex items-center gap-0.5">
+                          <Tag className="w-2.5 h-2.5" />
+                          <span>Best Value</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {onRemoveProductFromCompare && comparedList.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveProductFromCompare(product.id)}
+                        className="p-1 text-white/40 light:text-slate-400 hover:text-rose-400 rounded-lg cursor-pointer"
+                        title={`Remove ${product.name} from comparison`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
-                </div>
-              </div>
 
-              <button
-                onClick={() => onSelectProduct(productA)}
-                className={`w-full py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  isASelected
-                    ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20'
-                    : 'border border-white/20 hover:border-emerald-500/50 hover:bg-white/10 text-white'
-                }`}
-              >
-                {isASelected ? (
-                  <>
-                    <Check className="w-4 h-4 stroke-[3]" />
-                    <span>In Your Build</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-4 h-4" />
-                    <span>Select For Build</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Product B Card */}
-            <div
-              className={`p-4 rounded-xl border flex flex-col justify-between space-y-4 ${
-                isBSelected
-                  ? 'bg-emerald-500/10 border-emerald-500/50 ring-1 ring-emerald-500/30'
-                  : 'bg-white/[0.02] border-white/10'
-              }`}
-            >
-              <div className="flex gap-4 items-start">
-                <div className="w-20 h-20 bg-black/40 rounded-lg p-2 border border-white/10 shrink-0 flex items-center justify-center">
-                  <img
-                    src={productB.imageUrl}
-                    alt={productB.name}
-                    referrerPolicy="no-referrer"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black/60 text-emerald-400 rounded border border-white/10">
-                    {productB.brand}
-                  </span>
-                  <h3 className="font-bold text-sm text-white leading-snug line-clamp-2">
-                    {productB.name}
-                  </h3>
-                  <div className="text-lg font-bold font-mono text-emerald-400">
-                    ${productB.price}
+                  {/* Thumbnail & Name */}
+                  <div className="flex flex-col items-center text-center gap-2.5 pt-1">
+                    <div className="w-24 h-20 bg-white rounded-xl p-2 border border-white/15 light:border-slate-200 flex items-center justify-center shrink-0">
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        referrerPolicy="no-referrer"
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </div>
+                    <div className="space-y-1 min-w-0 w-full">
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 light:text-emerald-700">
+                        {product.brand}
+                      </div>
+                      <h3 className="font-bold text-xs sm:text-sm text-white light:text-slate-900 leading-snug line-clamp-2 min-h-[2.4rem]">
+                        {product.name}
+                      </h3>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="text-base sm:text-lg font-extrabold font-mono text-emerald-400 light:text-emerald-700">
+                          {formatPrice(product.price, currency)}
+                        </span>
+                        {onOpenLivePrice && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLivePrice(product.id)}
+                            className="text-[10px] font-mono text-sky-400 light:text-sky-600 hover:underline flex items-center gap-0.5 cursor-pointer"
+                          >
+                            <span>Stores</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <button
-                onClick={() => onSelectProduct(productB)}
-                className={`w-full py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  isBSelected
-                    ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20'
-                    : 'border border-white/20 hover:border-emerald-500/50 hover:bg-white/10 text-white'
-                }`}
-              >
-                {isBSelected ? (
-                  <>
-                    <Check className="w-4 h-4 stroke-[3]" />
-                    <span>In Your Build</span>
-                  </>
+                  {/* Select CTA */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(product)}
+                    className={`w-full py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20'
+                        : 'bg-white/5 light:bg-white border border-white/15 light:border-slate-300 hover:border-emerald-500/50 hover:bg-emerald-500/15 text-white light:text-slate-800'
+                    }`}
+                  >
+                    {isSelected ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        <span>In Build</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Select Part</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+
+            {/* Smartprix "+ Add Part to Compare" Slot */}
+            {canAddMore && (
+              <div className="p-4 rounded-2xl border border-dashed border-white/20 light:border-slate-300 bg-white/[0.02] light:bg-slate-50/60 flex flex-col justify-between gap-3">
+                {!showAddPicker ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPicker(true)}
+                    className="flex-1 flex flex-col items-center justify-center gap-2 text-center py-6 text-white/60 light:text-slate-500 hover:text-emerald-400 transition-colors cursor-pointer"
+                  >
+                    <div className="w-11 h-11 rounded-full bg-white/5 light:bg-white border border-white/15 light:border-slate-300 flex items-center justify-center">
+                      <Plus className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider">Add Part to Compare</div>
+                    <div className="text-[11px] opacity-75">Compare up to 4 {comparedList[0].category.toUpperCase()}s</div>
+                  </button>
                 ) : (
-                  <>
-                    <Plus className="w-4 h-4" />
-                    <span>Select For Build</span>
-                  </>
+                  <div className="flex flex-col gap-2 h-full">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[10px] font-mono font-bold uppercase text-emerald-400 light:text-emerald-700">
+                        Pick {comparedList[0].category.toUpperCase()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddPicker(false);
+                          setAddSearch('');
+                        }}
+                        className="text-white/40 hover:text-white cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+                      <input
+                        type="text"
+                        placeholder="Search model..."
+                        value={addSearch}
+                        onChange={(e) => setAddSearch(e.target.value)}
+                        className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-white/5 light:bg-white border border-white/15 light:border-slate-300 text-xs focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div className="flex-1 max-h-40 overflow-y-auto space-y-1 pr-1">
+                      {availableToAdd.slice(0, 12).map((cand) => (
+                        <button
+                          key={cand.id}
+                          type="button"
+                          onClick={() => {
+                            onAddProductToCompare?.(cand);
+                            setShowAddPicker(false);
+                            setAddSearch('');
+                          }}
+                          className="w-full text-left p-2 rounded-lg bg-white/5 light:bg-white hover:bg-emerald-500/15 border border-white/10 light:border-slate-200 flex items-center justify-between gap-2 text-[11px] cursor-pointer"
+                        >
+                          <span className="truncate font-medium">{cand.name}</span>
+                          <span className="font-mono font-bold text-emerald-400 light:text-emerald-700 shrink-0">
+                            {formatPrice(cand.price, currency)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 )}
-              </button>
-            </div>
+              </div>
+            )}
           </div>
 
-          {/* Price Difference Summary Banner */}
-          <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-xl flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-400 fill-emerald-400 shrink-0" />
-              <span className="text-white/80 font-light">
-                {priceDiff === 0 ? (
-                  <span>Both components have the exact same price (${productA.price}).</span>
-                ) : priceDiff < 0 ? (
-                  <span>
-                    <strong className="text-emerald-400 font-semibold">{productA.name}</strong> is{' '}
-                    <strong className="text-emerald-400 font-mono font-semibold">${priceDiffAbs} cheaper</strong> than {productB.name}.
-                  </span>
-                ) : (
-                  <span>
-                    <strong className="text-emerald-400 font-semibold">{productB.name}</strong> is{' '}
-                    <strong className="text-emerald-400 font-mono font-semibold">${priceDiffAbs} cheaper</strong> than {productA.name}.
-                  </span>
-                )}
-              </span>
+          {/* Smartprix "Why Pick Each Model" Summary Cards */}
+          {comparedList.length >= 2 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/75 light:text-slate-700">
+                <Sparkles className="w-4 h-4 text-emerald-400" />
+                <span>Key Differences &amp; Advantages</span>
+              </div>
+              <div
+                className="grid gap-3"
+                style={{
+                  gridTemplateColumns: `repeat(${comparedList.length}, minmax(200px, 1fr))`,
+                }}
+              >
+                {comparedList.map((product, idx) => {
+                  const info = matrix.advantagesByProduct[idx];
+                  return (
+                    <div
+                      key={product.id}
+                      className="p-3.5 rounded-2xl bg-emerald-500/[0.06] light:bg-emerald-50/70 border border-emerald-500/25 light:border-emerald-200 space-y-2"
+                    >
+                      <div className="text-xs font-bold text-emerald-300 light:text-emerald-900 truncate">
+                        Why {product.name.split(' ').slice(0, 4).join(' ')}
+                      </div>
+                      <ul className="space-y-1">
+                        {info.advantages.map((adv, aIdx) => (
+                          <li
+                            key={aIdx}
+                            className="text-[11px] text-white/85 light:text-slate-700 flex items-start gap-1.5 leading-snug"
+                          >
+                            <Check className="w-3.5 h-3.5 text-emerald-400 light:text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{adv}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Detailed Spec Comparison Table */}
-          <div className="border border-white/10 rounded-xl overflow-x-auto bg-black/40 max-w-full">
-            <table className="w-full text-left min-w-[500px]">
-              <thead className="bg-white/5 border-b border-white/10 text-white/50 text-[10px] font-bold uppercase tracking-wider">
-                <tr>
-                  <th className="p-3 w-1/3">Specification</th>
-                  <th className="p-3 w-1/3 text-white">{productA.brand} Model</th>
-                  <th className="p-3 w-1/3 text-white">{productB.brand} Model</th>
-                </tr>
-              </thead>
-              <tbody>
-                {renderRow('Price', `$${productA.price}`, `$${productB.price}`, productA.price < productB.price ? 'a-better' : productB.price < productA.price ? 'b-better' : 'same')}
-                {renderRow('Brand', productA.brand, productB.brand, productA.brand !== productB.brand ? 'different' : 'same')}
-                {renderCategorySpecs()}
-                {renderRow('Description / Notes', productA.description, productB.description)}
-              </tbody>
-            </table>
+          {/* Grouped Spec Comparison Tables */}
+          <div className="space-y-5">
+            {matrix.sections.map((section) => {
+              const visibleRows = diffOnly
+                ? section.rows.filter((r) => r.isDifferent)
+                : section.rows;
+              if (visibleRows.length === 0) return null;
+
+              return (
+                <div
+                  key={section.title}
+                  className="rounded-2xl border border-white/10 light:border-slate-200 overflow-x-auto bg-black/30 light:bg-white"
+                >
+                  <div className="px-4 py-2.5 bg-white/[0.04] light:bg-slate-100 border-b border-white/10 light:border-slate-200 text-xs font-bold uppercase tracking-wider text-emerald-400 light:text-emerald-800">
+                    {section.title}
+                  </div>
+                  <table className="w-full text-left min-w-[560px]">
+                    <thead className="border-b border-white/10 light:border-slate-200 text-[10px] font-mono uppercase tracking-wider text-white/45 light:text-slate-500">
+                      <tr>
+                        <th className="py-2.5 px-4 w-44">Specification</th>
+                        {comparedList.map((p) => (
+                          <th key={p.id} className="py-2.5 px-4 text-white/80 light:text-slate-800">
+                            {p.name.split(' ').slice(0, 4).join(' ')}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8 light:divide-slate-200 text-xs">
+                      {visibleRows.map((row) => (
+                        <tr
+                          key={row.id}
+                          className={
+                            row.isDifferent
+                              ? 'bg-white/[0.015] light:bg-slate-50/40'
+                              : 'hover:bg-white/[0.02] light:hover:bg-slate-50'
+                          }
+                        >
+                          <td className="py-3 px-4 font-mono font-semibold text-[11px] uppercase tracking-wider text-white/60 light:text-slate-600 align-top">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{row.label}</span>
+                              {row.isDifferent && !diffOnly && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-500/12 light:bg-amber-100 text-amber-300 light:text-amber-800 text-[9px] font-normal">
+                                  Diff
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          {row.values.map((val, colIdx) => {
+                            const isWinner = row.winningIndices.includes(colIdx);
+                            return (
+                              <td
+                                key={colIdx}
+                                className={`py-3 px-4 align-top ${
+                                  isWinner
+                                    ? 'bg-emerald-500/10 light:bg-emerald-50 text-emerald-300 light:text-emerald-900 font-bold border-l-2 border-emerald-500'
+                                    : 'text-white/85 light:text-slate-800'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="leading-relaxed">{val}</span>
+                                  {isWinner && (
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 light:bg-emerald-200/80 text-emerald-300 light:text-emerald-900 text-[9px] font-mono font-bold uppercase shrink-0 flex items-center gap-0.5">
+                                      <Check className="w-2.5 h-2.5" />
+                                      <span>Best</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
