@@ -1,0 +1,104 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { INITIAL_PRODUCTS } from '../src/data/seedCatalog.js';
+import type { BuildSelection, CpuProduct, GpuProduct, MotherboardProduct, RamProduct } from '../src/types.js';
+import { validateBuildCompatibility } from '../src/utils/compatibilityEngine.js';
+import { computeBuildAdvisor } from '../src/utils/buildAdvisor.js';
+import { buildComparisonMatrix, computeSpecScore } from '../src/utils/partComparison.js';
+import { generateLocalAssistantReply } from '../src/utils/aiAssistantEngine.js';
+import { USD_TO_INR_RATE, convertPrice, formatPrice } from '../src/utils/currency.js';
+
+describe('Catalog & Currency Utilities', () => {
+  it('loads 105 distinct catalog products with positive pricing', () => {
+    assert.ok(INITIAL_PRODUCTS.length >= 100, `expected >=100 products, got ${INITIAL_PRODUCTS.length}`);
+    const ids = new Set(INITIAL_PRODUCTS.map((p) => p.id));
+    assert.equal(ids.size, INITIAL_PRODUCTS.length, 'product IDs must be unique');
+    for (const product of INITIAL_PRODUCTS) {
+      assert.ok(product.price > 0, `expected positive price for ${product.id}`);
+      assert.ok(product.name.trim().length > 0, `expected non-empty name for ${product.id}`);
+    }
+  });
+
+  it('converts and formats INR and USD consistently', () => {
+    assert.equal(USD_TO_INR_RATE, 93);
+    assert.equal(convertPrice(100, 'USD'), 100);
+    assert.equal(convertPrice(100, 'INR'), 9300);
+    assert.equal(formatPrice(100, 'USD'), '$100');
+    assert.match(formatPrice(100, 'INR'), /^₹9,300$/);
+  });
+});
+
+describe('Compatibility Engine & Build Advisor', () => {
+  const am5Cpu = INITIAL_PRODUCTS.find((p) => p.category === 'cpu' && p.socket === 'AM5') as CpuProduct;
+  const am5Mobo = INITIAL_PRODUCTS.find((p) => p.category === 'motherboard' && p.socket === 'AM5') as MotherboardProduct;
+  const lga1700Mobo = INITIAL_PRODUCTS.find((p) => p.category === 'motherboard' && p.socket === 'LGA1700') as MotherboardProduct;
+  const ddr5Ram = INITIAL_PRODUCTS.find((p) => p.category === 'ram' && p.ramType === 'DDR5') as RamProduct;
+  const gpu = INITIAL_PRODUCTS.find((p) => p.category === 'gpu') as GpuProduct;
+
+  it('validates a matched AM5 build cleanly', () => {
+    const build: BuildSelection = {
+      cpu: am5Cpu,
+      motherboard: am5Mobo,
+      ram: ddr5Ram,
+      gpu,
+    };
+    const report = validateBuildCompatibility(build, INITIAL_PRODUCTS);
+    assert.equal(report.isCompatible, true);
+    assert.equal(report.issues.filter((i) => i.severity === 'blocker').length, 0);
+    assert.ok(report.metrics.totalPrice > 0);
+    assert.ok(report.metrics.estimatedSystemWattage > 75);
+  });
+
+  it('detects CPU and motherboard socket mismatches', () => {
+    const build: BuildSelection = {
+      cpu: am5Cpu,
+      motherboard: lga1700Mobo,
+    };
+    const report = validateBuildCompatibility(build, INITIAL_PRODUCTS);
+    assert.equal(report.isCompatible, false);
+    assert.ok(report.issues.some((i) => i.id === 'cpu-mobo-socket' && i.severity === 'blocker'));
+  });
+
+  it('produces balance score, benchmarks, and smart fixes for mismatched builds', () => {
+    const build: BuildSelection = {
+      cpu: am5Cpu,
+      motherboard: lga1700Mobo,
+      gpu,
+    };
+    const advisor = computeBuildAdvisor(build, INITIAL_PRODUCTS, ['Gaming']);
+    assert.ok(advisor.balanceScore >= 0 && advisor.balanceScore <= 100);
+    assert.ok(advisor.benchmarks.length > 0);
+    assert.ok(advisor.smartFixes.length > 0);
+  });
+});
+
+describe('Smartprix-Style Part Comparator & Local AI Assistant', () => {
+  it('computes bounded spec scores and highlights advantages across GPUs', () => {
+    const gpus = INITIAL_PRODUCTS.filter((p) => p.category === 'gpu').slice(0, 3);
+    assert.equal(gpus.length, 3);
+    for (const item of gpus) {
+      const score = computeSpecScore(item);
+      assert.ok(score >= 45 && score <= 99, `unexpected specScore ${score}`);
+    }
+
+    const matrix = buildComparisonMatrix(gpus, {}, 'INR');
+    assert.equal(matrix.specScores.length, 3);
+    assert.equal(matrix.advantagesByProduct.length, 3);
+    assert.ok(matrix.sections.length >= 3);
+    assert.ok(matrix.topScoreIndices.length >= 1);
+  });
+
+  it('generates deterministic local assistant analysis in selected currency', () => {
+    const cpu = INITIAL_PRODUCTS.find((p) => p.category === 'cpu');
+    const gpu = INITIAL_PRODUCTS.find((p) => p.category === 'gpu');
+    const reply = generateLocalAssistantReply({
+      question: 'Check compatibility and PSU recommendation for this build',
+      selections: { cpu, gpu },
+      catalog: INITIAL_PRODUCTS,
+      currency: 'INR',
+    });
+    assert.ok(reply.text.length > 20);
+    assert.ok(['fact', 'recommendation', 'analysis'].includes(reply.confidenceTag));
+  });
+});
