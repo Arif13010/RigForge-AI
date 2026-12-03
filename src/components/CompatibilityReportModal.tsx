@@ -22,14 +22,15 @@ export const CompatibilityReportModal: React.FC<CompatibilityReportModalProps> =
   const warnings = issues.filter((i) => i.severity === 'warning');
 
   // List of standard compatibility checks to display as passed if no issue exists
-  const standardChecks = [
-    { name: 'CPU ↔ Motherboard Socket Alignment', issueId: 'cpu-mobo-socket' },
-    { name: 'RAM Type & Generation Compatibility', issueId: 'ram-mobo-type' },
-    { name: 'Motherboard ↔ Case Form Factor Support', issueId: 'mobo-case-formfactor' },
-    { name: 'Graphics Card Physical Length Clearance', issueId: 'gpu-case-clearance' },
-    { name: 'CPU Cooler Height & Socket Mount', issueId: 'cooler-cpu-socket' },
-    { name: 'Power Supply Peak Load Headroom', issueId: 'psu-wattage-underpowered' },
-    { name: 'Motherboard M.2 NVMe Storage Slots', issueId: 'storage-m2-slots' },
+  const standardChecks: { name: string; issueIds: string[] }[] = [
+    { name: 'CPU ↔ Motherboard Socket Alignment', issueIds: ['cpu-mobo-socket'] },
+    { name: 'RAM Generation, Slots & Capacity', issueIds: ['ram-mobo-type', 'ram-mobo-slots', 'ram-mobo-capacity'] },
+    { name: 'Motherboard ↔ Case Form Factor Support', issueIds: ['mobo-case-formfactor'] },
+    { name: 'Graphics Card Physical Length Clearance', issueIds: ['gpu-case-clearance'] },
+    { name: 'CPU Cooler Socket, Height & TDP Rating', issueIds: ['cooler-cpu-socket', 'cooler-case-height', 'cooler-tdp-insufficient'] },
+    { name: 'Power Supply Peak Load Headroom', issueIds: ['psu-wattage-underpowered'] },
+    { name: 'Motherboard M.2 NVMe Storage Slots', issueIds: ['storage-m2-slots'] },
+    { name: 'Video Display Output & PCIe Link', issueIds: ['cpu-no-igpu-display'] },
   ];
 
   return (
@@ -193,18 +194,24 @@ export const CompatibilityReportModal: React.FC<CompatibilityReportModalProps> =
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {standardChecks.map((check) => {
-                const isFailed = issues.some((i) => i.id === check.issueId);
+                const matched = issues.find((i) => check.issueIds.includes(i.id));
+                const isBlocker = matched?.severity === 'blocker';
+                const isWarning = matched?.severity === 'warning';
                 return (
                   <div
-                    key={check.issueId}
+                    key={check.name}
                     className={`p-2.5 rounded-lg border flex items-center gap-2 ${
-                      isFailed
+                      isBlocker
                         ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                        : isWarning
+                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                         : 'bg-white/[0.03] border-white/10 text-white/80'
                     }`}
                   >
-                    {isFailed ? (
+                    {isBlocker ? (
                       <X className="w-4 h-4 text-rose-400 shrink-0" />
+                    ) : isWarning ? (
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
                     ) : (
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     )}

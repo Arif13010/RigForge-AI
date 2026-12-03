@@ -27,24 +27,34 @@ import {
   Fan,
   ClipboardCheck,
   Gauge,
+  Pin,
+  Wrench,
+  Activity,
 } from 'lucide-react';
-import { BuildSelection, CategoryType, CompatibilityReport, ExplanationTone } from '../types';
-import { CurrencyCode, formatPrice } from '../utils/currency';
+import { BuildSelection, CategoryType, CompatibilityReport, ExplanationTone, Product } from '../types';
+import { CurrencyCode, convertPrice, formatPrice } from '../utils/currency';
 import { calculateEstimatedPerformance } from '../utils/performanceEstimator';
 import { buildMarkdownTable } from '../utils/autoCompleteBuild';
+import { computeBuildAdvisor } from '../utils/buildAdvisor';
 import { BudgetD3Chart } from './BudgetD3Chart';
 import { FutureProofWidget } from './FutureProofWidget';
 
 interface SystemBuilderViewProps {
   selections: BuildSelection;
+  catalog: Product[];
   compatibilityReport: CompatibilityReport;
   currency: CurrencyCode;
   targetBudget?: number;
+  primaryUseCases?: string[];
   tone: ExplanationTone;
+  hasPinnedSnapshot: boolean;
   onChooseCategory: (category: CategoryType) => void;
   onRemovePart: (category: CategoryType) => void;
+  onApplyProductFix: (product: Product) => void;
   onAutoComplete: () => void;
   onResetBuild: () => void;
+  onPinBuildA: () => void;
+  onOpenBuildCompare: () => void;
   onOpenAiRecommend: () => void;
   onOpenAiExplanation: () => void;
   onOpenCompatibilityReport: () => void;
@@ -74,14 +84,20 @@ const SLOTS: {
 
 export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
   selections,
+  catalog,
   compatibilityReport,
   currency,
   targetBudget,
+  primaryUseCases = [],
   tone,
+  hasPinnedSnapshot,
   onChooseCategory,
   onRemovePart,
+  onApplyProductFix,
   onAutoComplete,
   onResetBuild,
+  onPinBuildA,
+  onOpenBuildCompare,
   onOpenAiRecommend,
   onOpenAiExplanation,
   onOpenCompatibilityReport,
@@ -94,10 +110,12 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
 }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
+  const [justPinned, setJustPinned] = useState(false);
 
   const { isCompatible, hasWarnings, issues, metrics } = compatibilityReport;
   const filledCount = SLOTS.filter((s) => !!selections[s.id]).length;
   const perf = calculateEstimatedPerformance(selections);
+  const advisor = computeBuildAdvisor(selections, catalog, primaryUseCases);
 
   const psuProduct = selections.psu?.category === 'psu' ? selections.psu : undefined;
   const psuCapacity = psuProduct?.wattage || metrics.recommendedPsuWattage;
@@ -293,6 +311,32 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
             )}
             <span>{copiedMarkdown ? 'Copied Table!' : 'Reddit MD'}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onPinBuildA();
+              setJustPinned(true);
+              setTimeout(() => setJustPinned(false), 1800);
+            }}
+            disabled={filledCount === 0}
+            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 light:bg-slate-100 light:hover:bg-slate-200 disabled:opacity-40 border border-white/10 light:border-slate-200 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Save a snapshot of this build as Build A to compare against alternatives"
+          >
+            {justPinned ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Pin className="w-3.5 h-3.5 text-sky-400" />}
+            <span>{justPinned ? 'Pinned A!' : hasPinnedSnapshot ? 'Update A' : 'Pin Build A'}</span>
+          </button>
+
+          {hasPinnedSnapshot && (
+            <button
+              type="button"
+              onClick={onOpenBuildCompare}
+              className="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 light:text-sky-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span>Compare A vs B</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -532,6 +576,162 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
           />
         </div>
       </div>
+
+      {/* Build Intelligence: Bottleneck Balance, Game Benchmarks & 1-Click Smart Fixes */}
+      {filledCount > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* CPU/GPU Balance & Benchmark Suite */}
+          <div
+            className={`${
+              advisor.smartFixes.length > 0 ? 'lg:col-span-6' : 'lg:col-span-12'
+            } p-5 rounded-2xl studio-surface space-y-4`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-white light:text-slate-900">
+                <Activity className="w-4 h-4 text-sky-400" />
+                <span>Bottleneck &amp; Title Benchmarks</span>
+              </h3>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                  advisor.bottleneckStatus === 'Balanced'
+                    ? 'bg-emerald-500/15 text-emerald-300 light:text-emerald-700 border-emerald-500/35'
+                    : advisor.bottleneckStatus === 'Incomplete'
+                    ? 'bg-white/10 text-white/60 border-white/15'
+                    : 'bg-amber-500/15 text-amber-300 light:text-amber-700 border-amber-500/35'
+                }`}
+              >
+                {advisor.bottleneckStatus === 'Incomplete'
+                  ? 'Pending CPU + GPU'
+                  : `${advisor.bottleneckStatus} · ${advisor.balanceScore}/100`}
+              </span>
+            </div>
+
+            <p className="text-xs text-white/65 light:text-slate-600 leading-relaxed">
+              {advisor.bottleneckSummary}
+            </p>
+
+            {advisor.bottleneckStatus !== 'Incomplete' && (
+              <div className="grid grid-cols-2 gap-3 text-[11px] font-mono">
+                <div className="p-3 rounded-xl bg-white/[0.03] light:bg-slate-50 border border-white/10 light:border-slate-200 space-y-1.5">
+                  <div className="flex justify-between">
+                    <span className="text-white/55 light:text-slate-500">CPU Load Index</span>
+                    <span className="font-bold text-sky-400">{advisor.cpuLoadPct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/10 light:bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-sky-400 rounded-full" style={{ width: `${advisor.cpuLoadPct}%` }} />
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.03] light:bg-slate-50 border border-white/10 light:border-slate-200 space-y-1.5">
+                  <div className="flex justify-between">
+                    <span className="text-white/55 light:text-slate-500">GPU Load Index</span>
+                    <span className="font-bold text-emerald-400">{advisor.gpuLoadPct}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/10 light:bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${advisor.gpuLoadPct}%` }} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {advisor.benchmarks.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {advisor.benchmarks.map((b) => (
+                  <div
+                    key={b.title}
+                    className="p-3 rounded-xl bg-white/[0.03] light:bg-slate-50 border border-white/10 light:border-slate-200"
+                  >
+                    <div className="text-[11px] font-bold text-white light:text-slate-900 truncate">{b.title}</div>
+                    <div className="text-[10px] text-white/45 light:text-slate-500">{b.subtitle}</div>
+                    <div className="text-sm font-extrabold font-mono text-emerald-400 light:text-emerald-700 mt-1">
+                      {b.metric}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 1-Click Smart Fix & Optimization Cards */}
+          {advisor.smartFixes.length > 0 && (
+            <div className="lg:col-span-6 p-5 rounded-2xl studio-surface space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-white light:text-slate-900">
+                  <Wrench className="w-4 h-4 text-amber-400" />
+                  <span>Smart Fix &amp; Optimization Advisor ({advisor.smartFixes.length})</span>
+                </h3>
+                <span className="text-[10px] font-mono uppercase text-white/45 light:text-slate-500">
+                  1-Click Apply
+                </span>
+              </div>
+
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                {advisor.smartFixes.map((fix) => {
+                  const delta = fix.priceDelta ?? 0;
+                  const convertedDelta = convertPrice(Math.abs(delta), currency);
+                  const deltaSymbol = currency === 'INR' ? '₹' : '$';
+                  const deltaLocale = currency === 'INR' ? 'en-IN' : 'en-US';
+                  const deltaLabel =
+                    delta === 0
+                      ? 'Same Cost'
+                      : `${delta > 0 ? '+' : '-'}${deltaSymbol}${convertedDelta.toLocaleString(deltaLocale)}`;
+
+                  return (
+                    <div
+                      key={fix.id}
+                      className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        fix.severity === 'blocker'
+                          ? 'bg-rose-500/10 border-rose-500/35'
+                          : fix.severity === 'warning'
+                          ? 'bg-amber-500/10 border-amber-500/35'
+                          : 'bg-white/[0.03] light:bg-slate-50 border-white/10 light:border-slate-200'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-xs font-bold text-white light:text-slate-900 flex items-center gap-2">
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase ${
+                              fix.severity === 'blocker'
+                                ? 'bg-rose-500/25 text-rose-300 light:text-rose-800'
+                                : fix.severity === 'warning'
+                                ? 'bg-amber-500/25 text-amber-300 light:text-amber-800'
+                                : 'bg-sky-500/20 text-sky-300 light:text-sky-700'
+                            }`}
+                          >
+                            {fix.severity}
+                          </span>
+                          <span className="truncate">{fix.title}</span>
+                        </div>
+                        <p className="text-[11px] text-white/65 light:text-slate-600 leading-snug">
+                          {fix.description}
+                        </p>
+                      </div>
+
+                      {fix.replacementProduct ? (
+                        <button
+                          type="button"
+                          onClick={() => onApplyProductFix(fix.replacementProduct!)}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-[11px] shrink-0 transition-colors cursor-pointer text-left sm:text-center"
+                        >
+                          <div>Use {fix.replacementProduct.name.split(' ').slice(0, 3).join(' ')}</div>
+                          <div className="text-[10px] font-mono opacity-80">{deltaLabel}</div>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onChooseCategory(fix.targetCategory)}
+                          className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold shrink-0 cursor-pointer"
+                        >
+                          Browse {fix.targetCategory.toUpperCase()}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -36,6 +36,7 @@ import { StressTestModal } from './components/StressTestModal';
 import { PrePurchaseCheckpointModal } from './components/PrePurchaseCheckpointModal';
 import { Footer } from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BuildCompareModal, BuildSnapshot } from './components/BuildCompareModal';
 
 const CORE_CATEGORIES: CategoryType[] = [
   'cpu',
@@ -133,6 +134,19 @@ export default function App() {
   const [isPrePurchaseCheckpointOpen, setIsPrePurchaseCheckpointOpen] = useState(false);
   const [isCommunityGalleryOpen, setIsCommunityGalleryOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
+  const [isBuildCompareOpen, setIsBuildCompareOpen] = useState(false);
+  const [pinnedSnapshotRaw, setPinnedSnapshotRaw] = useState<{
+    label: string;
+    savedAt: string;
+    partIds: Partial<Record<CategoryType, string>>;
+  } | null>(() => {
+    try {
+      const saved = localStorage.getItem('rigforge_pinned_build_a');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   // Price Alerts State
   const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
@@ -313,6 +327,49 @@ export default function App() {
   const compatibilityReport: CompatibilityReport = useMemo(() => {
     return validateBuildCompatibility(activeSelections, catalog);
   }, [activeSelections, catalog]);
+
+  const pinnedSnapshot: BuildSnapshot | null = useMemo(() => {
+    if (!pinnedSnapshotRaw) return null;
+    const catalogMap = new Map<string, Product>(catalog.map((p) => [p.id, p]));
+    const resolved: BuildSelection = {};
+    (Object.entries(pinnedSnapshotRaw.partIds) as [CategoryType, string | undefined][]).forEach(([cat, id]) => {
+      if (!id) return;
+      const found = catalogMap.get(id);
+      if (found) resolved[cat] = found;
+    });
+    if (Object.keys(resolved).length === 0) return null;
+    return {
+      label: pinnedSnapshotRaw.label,
+      savedAt: pinnedSnapshotRaw.savedAt,
+      selections: resolved,
+    };
+  }, [pinnedSnapshotRaw, catalog]);
+
+  const handlePinBuildA = () => {
+    const partIds: Partial<Record<CategoryType, string>> = {};
+    (Object.entries(activeSelections) as [CategoryType, Product | undefined][]).forEach(([cat, p]) => {
+      if (p) partIds[cat] = p.id;
+    });
+    if (Object.keys(partIds).length === 0) return;
+    const next = {
+      label: 'Build A',
+      savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      partIds,
+    };
+    setPinnedSnapshotRaw(next);
+    try {
+      localStorage.setItem('rigforge_pinned_build_a', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleApplyProductFix = (product: Product) => {
+    setSelections((prev) => ({
+      ...prev,
+      [product.category]: product,
+    }));
+  };
 
   const handleSelectProduct = (product: Product) => {
     setSelections((prev) => {
@@ -537,17 +594,23 @@ export default function App() {
           <ErrorBoundary fallbackMessage="Unable to render System Builder">
             <SystemBuilderView
               selections={activeSelections}
+              catalog={catalog}
               compatibilityReport={compatibilityReport}
               currency={currency}
               targetBudget={targetBudget}
+              primaryUseCases={primaryUseCases}
               tone={tone}
+              hasPinnedSnapshot={!!pinnedSnapshot}
               onChooseCategory={(cat) => {
                 setActiveCategory(cat);
                 setActiveView('catalog');
               }}
               onRemovePart={handleRemovePart}
+              onApplyProductFix={handleApplyProductFix}
               onAutoComplete={handleAutoComplete}
               onResetBuild={() => handleResetBuild(false)}
+              onPinBuildA={handlePinBuildA}
+              onOpenBuildCompare={() => setIsBuildCompareOpen(true)}
               onOpenAiRecommend={() => setIsAiRecommendOpen(true)}
               onOpenAiExplanation={() => setIsAiExplanationOpen(true)}
               onOpenCompatibilityReport={() => setIsCompatibilityReportOpen(true)}
@@ -662,6 +725,7 @@ export default function App() {
       <AiRecommendModal
         isOpen={isAiRecommendOpen}
         onClose={() => setIsAiRecommendOpen(false)}
+        currency={currency}
         onApplyRecommendation={handleApplyAiRecommendation}
       />
 
@@ -687,6 +751,7 @@ export default function App() {
         selections={activeSelections}
         compatibilityReport={compatibilityReport}
         tone={tone}
+        currency={currency}
       />
 
       <AdminPanelModal
@@ -707,9 +772,22 @@ export default function App() {
         onClose={() => setIsExportBuildOpen(false)}
         selections={activeSelections}
         compatibilityReport={compatibilityReport}
+        currency={currency}
         targetBudget={targetBudget}
         onOpenStressTest={() => setIsStressTestOpen(true)}
         onOpenPrePurchaseCheckpoint={() => setIsPrePurchaseCheckpointOpen(true)}
+      />
+
+      <BuildCompareModal
+        isOpen={isBuildCompareOpen}
+        onClose={() => setIsBuildCompareOpen(false)}
+        snapshotA={pinnedSnapshot}
+        currentBuild={activeSelections}
+        currency={currency}
+        onRestoreSnapshotA={() => {
+          if (pinnedSnapshot) setSelections(pinnedSnapshot.selections);
+        }}
+        onUpdateSnapshotToCurrent={handlePinBuildA}
       />
 
       <PrePurchaseCheckpointModal
@@ -764,9 +842,18 @@ export default function App() {
 
       <PersistentAiChat
         selections={activeSelections}
+        catalog={catalog}
+        compatibilityReport={compatibilityReport}
         primaryUseCases={primaryUseCases}
         totalBudget={targetBudget}
         tone={tone}
+        currency={currency}
+        onToggleTone={handleToggleTone}
+        onApplyProductFix={handleApplyProductFix}
+        onAutoComplete={handleAutoComplete}
+        onOpenCompatibilityReport={() => setIsCompatibilityReportOpen(true)}
+        onOpenStressTest={() => setIsStressTestOpen(true)}
+        onOpenAiRecommend={() => setIsAiRecommendOpen(true)}
       />
       </div>
     </div>

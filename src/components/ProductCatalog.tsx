@@ -140,7 +140,16 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [selectedSocket, setSelectedSocket] = useState('all');
   const [selectedRamType, setSelectedRamType] = useState('all');
   const [selectedFormFactor, setSelectedFormFactor] = useState('all');
-  const [maxPrice, setMaxPrice] = useState<number>(2000);
+  const catalogMaxPrice = useMemo(() => {
+    const highest = products.reduce((max, p) => Math.max(max, Number(p.price) || 0), 0);
+    return Math.max(2000, Math.ceil(highest / 100) * 100);
+  }, [products]);
+
+  const [maxPrice, setMaxPrice] = useState<number>(catalogMaxPrice);
+
+  useEffect(() => {
+    setMaxPrice(catalogMaxPrice);
+  }, [category, catalogMaxPrice]);
   const [compatibleOnly, setCompatibleOnly] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [sortBy, setSortBy] = useState<
@@ -222,10 +231,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     return Object.entries(activeSelections).some(([cat, val]) => cat !== category && !!val);
   }, [activeSelections, category]);
 
-  const compatibilityMap = useMemo(() => {
-    const map = new Map<string, boolean>();
+  const compatibilityStatusMap = useMemo(() => {
+    const map = new Map<string, { compatible: boolean; reason?: string }>();
     if (!hasOtherSelections) {
-      products.forEach((p) => map.set(p.id, true));
+      products.forEach((p) => map.set(p.id, { compatible: true }));
       return map;
     }
     products.forEach((p) => {
@@ -234,20 +243,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         [p.category]: p,
       };
       const report = validateBuildCompatibility(candidateBuild);
-      map.set(p.id, report.isCompatible);
+      const blocker = report.issues.find((i) => i.severity === 'blocker');
+      map.set(p.id, { compatible: report.isCompatible, reason: blocker?.title });
     });
     return map;
   }, [products, activeSelections, hasOtherSelections]);
 
   const hiddenByCompatCount = useMemo(() => {
     if (!compatibleOnly || !hasOtherSelections) return 0;
-    return products.filter((p) => compatibilityMap.get(p.id) === false).length;
-  }, [products, compatibilityMap, compatibleOnly, hasOtherSelections]);
+    return products.filter((p) => compatibilityStatusMap.get(p.id)?.compatible === false).length;
+  }, [products, compatibilityStatusMap, compatibleOnly, hasOtherSelections]);
 
   const filteredProducts = useMemo(() => {
     return products
       .filter((p) => {
-        if (compatibleOnly && hasOtherSelections && compatibilityMap.get(p.id) === false) {
+        if (compatibleOnly && hasOtherSelections && compatibilityStatusMap.get(p.id)?.compatible === false) {
           return false;
         }
 
@@ -299,6 +309,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     maxPrice,
     sortBy,
     compatibleOnly,
+    hasOtherSelections,
+    compatibilityStatusMap,
   ]);
 
   // Pagination calculation
@@ -318,7 +330,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     setSelectedSocket('all');
     setSelectedRamType('all');
     setSelectedFormFactor('all');
-    setMaxPrice(2000);
+    setMaxPrice(catalogMaxPrice);
     setSortBy('popular');
     setCurrentPage(1);
   };
@@ -542,9 +554,9 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             <input
               type="range"
               min={30}
-              max={2000}
+              max={catalogMaxPrice}
               step={10}
-              value={maxPrice}
+              value={Math.min(maxPrice, catalogMaxPrice)}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-emerald-500 cursor-pointer"
             />
@@ -573,6 +585,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                 isSelected={selectedProduct?.id === product.id}
                 isComparing={compareList.some((p) => p.id === product.id)}
                 hasPriceAlert={alerts.some((a) => a.productId === product.id)}
+                incompatibilityReason={compatibilityStatusMap.get(product.id)?.reason}
                 onToggleCompare={handleToggleCompare}
                 onOpenPriceAlert={onOpenPriceAlert}
                 onSelectProduct={onSelectProduct}

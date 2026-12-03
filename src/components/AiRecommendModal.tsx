@@ -3,6 +3,7 @@ import {
   X,
   Sparkles,
   DollarSign,
+  IndianRupee,
   Gamepad2,
   Video,
   Radio,
@@ -115,9 +116,12 @@ export const USE_CASE_OPTIONS = [
   },
 ];
 
+import { CurrencyCode, formatCompactPrice, formatPrice } from '../utils/currency';
+
 interface AiRecommendModalProps {
   isOpen: boolean;
   onClose: () => void;
+  currency?: CurrencyCode;
   onApplyRecommendation: (
     selections: Record<string, string>,
     targetBudget: number,
@@ -128,6 +132,7 @@ interface AiRecommendModalProps {
 export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
   isOpen,
   onClose,
+  currency = 'INR',
   onApplyRecommendation,
 }) => {
   const [budget, setBudget] = useState<number>(1500);
@@ -258,11 +263,15 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
             <div className="lg:col-span-7 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-white/70 light:text-slate-700 flex items-center gap-1.5">
-                  <DollarSign className="w-4 h-4 text-emerald-400 light:text-emerald-600" />
-                  <span>Target Budget (USD)</span>
+                  {currency === 'INR' ? (
+                    <IndianRupee className="w-4 h-4 text-emerald-400 light:text-emerald-600" />
+                  ) : (
+                    <DollarSign className="w-4 h-4 text-emerald-400 light:text-emerald-600" />
+                  )}
+                  <span>Target Budget ({currency})</span>
                 </label>
                 <span className="text-xl font-bold font-mono text-emerald-400 light:text-emerald-700">
-                  ${budget.toLocaleString()}
+                  {formatPrice(budget, currency)}
                 </span>
               </div>
 
@@ -280,9 +289,9 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
               />
 
               <div className="flex justify-between items-center text-[11px] font-mono text-white/45 light:text-slate-500">
-                <span>$500 Budget</span>
-                <span>$1,500 Sweetspot</span>
-                <span>$4,500 Ultimate</span>
+                <span>{formatCompactPrice(500, currency)} Budget</span>
+                <span>{formatCompactPrice(1500, currency)} Sweetspot</span>
+                <span>{formatCompactPrice(4500, currency)} Ultimate</span>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
@@ -300,7 +309,7 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
                         : 'border-white/12 light:border-slate-200 bg-white/[0.03] light:bg-white text-white/70 light:text-slate-700 hover:bg-white/10 light:hover:bg-slate-100'
                     }`}
                   >
-                    ${preset.toLocaleString()}
+                    {formatCompactPrice(preset, currency)}
                   </button>
                 ))}
               </div>
@@ -453,7 +462,7 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
                   }}
                   className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
                 >
-                  Increase Budget to ${budgetWarning.minRecommendedBudget.toLocaleString()} &amp; Build
+                  Increase Budget to {formatPrice(budgetWarning.minRecommendedBudget, currency)} &amp; Build
                 </button>
                 <button
                   type="button"
@@ -478,7 +487,7 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
         {/* Sticky Bottom Footer */}
         <div className="px-6 py-4 bg-[#121621] light:bg-slate-50 border-t border-white/10 light:border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-white/60 light:text-slate-600 font-mono text-center sm:text-left">
-            Target: <strong className="text-emerald-400 light:text-emerald-700">${budget.toLocaleString()}</strong> ·{' '}
+            Target: <strong className="text-emerald-400 light:text-emerald-700">{formatPrice(budget, currency)}</strong> ·{' '}
             {selectedUseCases.length} workload{selectedUseCases.length > 1 ? 's' : ''}
           </div>
 

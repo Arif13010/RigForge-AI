@@ -5,12 +5,21 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { BuildSelection, CompatibilityReport, Product, CpuProduct, MotherboardProduct, RamProduct, GpuProduct, PsuProduct, CaseProduct, BaseProduct } from '../types';
 import { calculateFutureProofScore } from '../utils/futureProofEngine';
+import { CurrencyCode, convertPrice, formatPrice } from '../utils/currency';
+
+function formatPdfPrice(usdPrice: number, currency: CurrencyCode): string {
+  const val = convertPrice(usdPrice, currency);
+  return currency === 'INR'
+    ? `INR ${val.toLocaleString('en-IN')}`
+    : `$${val.toLocaleString('en-US')}`;
+}
 
 interface ExportBuildModalProps {
   isOpen: boolean;
   onClose: () => void;
   selections: BuildSelection;
   compatibilityReport: CompatibilityReport;
+  currency?: CurrencyCode;
   targetBudget?: number;
   onOpenStressTest?: () => void;
   onOpenPrePurchaseCheckpoint?: () => void;
@@ -61,6 +70,7 @@ export const ExportBuildModal: React.FC<ExportBuildModalProps> = ({
   onClose,
   selections,
   compatibilityReport,
+  currency = 'INR',
   targetBudget,
   onOpenStressTest,
   onOpenPrePurchaseCheckpoint,
@@ -96,9 +106,9 @@ export const ExportBuildModal: React.FC<ExportBuildModalProps> = ({
 
   const markdownText = `
 ### ${customBuildName} (RigForge AI Specification)
-${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.name} ($${p.price.toLocaleString()})`).join('\n')}
+${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.name} (${formatPrice(p.price, currency)})`).join('\n')}
 
-**Total Price**: $${compatibilityReport.metrics.totalPrice.toLocaleString()} ${targetBudget ? `(Target Budget: $${targetBudget.toLocaleString()})` : ''}
+**Total Price**: ${formatPrice(compatibilityReport.metrics.totalPrice, currency)} ${targetBudget ? `(Target Budget: ${formatPrice(targetBudget, currency)})` : ''}
 **Estimated Power Draw**: ~${compatibilityReport.metrics.estimatedSystemWattage}W
 **Compatibility Status**: ${compatibilityReport.isCompatible ? '100% Compatible (No Physical or Electrical Conflicts)' : 'Conflicts Detected'}
 **Future-Proof Rating**: ${fpResult.score}/100 (~${fpResult.estimatedYears} Years Lifespan)
@@ -159,15 +169,19 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
 
       doc.setFontSize(15);
       doc.setTextColor(5, 150, 105);
-      doc.text(`$${compatibilityReport.metrics.totalPrice.toLocaleString()}`, 196, 21, { align: 'right' });
+      doc.text(formatPdfPrice(compatibilityReport.metrics.totalPrice, currency), 196, 21, { align: 'right' });
 
       if (targetBudget) {
-        const diff = compatibilityReport.metrics.totalPrice - targetBudget;
+        const diff = convertPrice(compatibilityReport.metrics.totalPrice, currency) - convertPrice(targetBudget, currency);
         const isOver = diff > 0;
+        const diffStr =
+          currency === 'INR'
+            ? `INR ${Math.abs(diff).toLocaleString('en-IN')}`
+            : `$${Math.abs(diff).toLocaleString('en-US')}`;
         doc.setFontSize(8);
         doc.setTextColor(isOver ? 225 : 100, isOver ? 29 : 116, isOver ? 72 : 139);
         doc.text(
-          `Budget: $${targetBudget.toLocaleString()} (${isOver ? `+$${diff.toLocaleString()} Over` : `$${Math.abs(diff).toLocaleString()} Under`})`,
+          `Budget: ${formatPdfPrice(targetBudget, currency)} (${isOver ? `+${diffStr} Over` : `${diffStr} Under`})`,
           196,
           26,
           { align: 'right' }
@@ -233,7 +247,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
         category.toUpperCase(),
         `${p.brand} ${p.name}`,
         getProductKeySpecs(p),
-        `$${p.price.toLocaleString()}`,
+        formatPdfPrice(p.price, currency),
       ]);
 
       autoTable(doc, {
@@ -243,7 +257,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
         foot: [
           [
             { content: 'TOTAL ESTIMATED SYSTEM COST:', colSpan: 3, styles: { halign: 'right', fontStyle: 'bold' } },
-            { content: `$${compatibilityReport.metrics.totalPrice.toLocaleString()}`, styles: { fontStyle: 'bold', textColor: [5, 150, 105] } },
+            { content: formatPdfPrice(compatibilityReport.metrics.totalPrice, currency), styles: { fontStyle: 'bold', textColor: [5, 150, 105] } },
           ],
         ],
         theme: 'grid',
@@ -370,11 +384,11 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
         <div className="text-right">
           <div className="text-xs uppercase font-bold text-slate-500">Total System Cost</div>
           <div className="text-3xl font-extrabold font-mono text-emerald-700">
-            ${compatibilityReport.metrics.totalPrice.toLocaleString()}
+            {formatPrice(compatibilityReport.metrics.totalPrice, currency)}
           </div>
           {targetBudget && (
             <div className="text-xs text-slate-600 font-mono mt-0.5">
-              Target Budget: ${targetBudget.toLocaleString()} ({totalPriceDiff(compatibilityReport.metrics.totalPrice, targetBudget)})
+              Target Budget: {formatPrice(targetBudget, currency)} ({totalPriceDiff(compatibilityReport.metrics.totalPrice, targetBudget, currency)})
             </div>
           )}
         </div>
@@ -445,7 +459,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                   <div className="text-[10px] text-slate-500 mt-0.5">{getProductKeySpecs(p)}</div>
                 </td>
                 <td className="p-2.5 text-right font-mono font-bold text-slate-900">
-                  ${p.price.toLocaleString()}
+                  {formatPrice(p.price, currency)}
                 </td>
               </tr>
             ))}
@@ -456,7 +470,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                 Estimated Total Build Price:
               </td>
               <td className="p-2.5 text-right font-mono text-sm text-emerald-800 font-black">
-                ${compatibilityReport.metrics.totalPrice.toLocaleString()}
+                {formatPrice(compatibilityReport.metrics.totalPrice, currency)}
               </td>
             </tr>
           </tfoot>
@@ -568,7 +582,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                 <div className="p-4 bg-white/[0.03] border border-white/10 rounded-xl space-y-3">
                   <div className="font-bold text-white border-b border-white/10 pb-2 text-sm flex justify-between items-center uppercase tracking-wider">
                     <span>Parts Summary ({selectedList.length} Selected)</span>
-                    <span className="text-emerald-400 font-mono font-bold">${compatibilityReport.metrics.totalPrice.toLocaleString()}</span>
+                    <span className="text-emerald-400 font-mono font-bold">{formatPrice(compatibilityReport.metrics.totalPrice, currency)}</span>
                   </div>
 
                   <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -578,7 +592,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                           {cat}:
                         </span>
                         <span className="font-light text-white/90 flex-1 truncate">{p.brand} {p.name}</span>
-                        <span className="font-bold font-mono text-emerald-400 shrink-0">${p.price.toLocaleString()}</span>
+                        <span className="font-bold font-mono text-emerald-400 shrink-0">{formatPrice(p.price, currency)}</span>
                       </div>
                     ))}
                   </div>
@@ -715,7 +729,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
 
                     <div className="text-right">
                       <div className="font-extrabold text-sm text-emerald-700 font-mono">
-                        ${compatibilityReport.metrics.totalPrice.toLocaleString()}
+                        {formatPrice(compatibilityReport.metrics.totalPrice, currency)}
                       </div>
                       <div className="text-[10px] font-medium text-slate-600">
                         {compatibilityReport.isCompatible ? '✓ 100% Compatible' : '⚠️ Potential Conflicts'}
@@ -727,7 +741,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                   <div className="grid grid-cols-3 gap-2 text-[10px]">
                     <div className="bg-slate-100 p-2 rounded border border-slate-200">
                       <span className="block text-slate-500 uppercase font-semibold">Total Cost</span>
-                      <strong className="text-slate-900 font-mono">${compatibilityReport.metrics.totalPrice.toLocaleString()}</strong>
+                      <strong className="text-slate-900 font-mono">{formatPrice(compatibilityReport.metrics.totalPrice, currency)}</strong>
                     </div>
 
                     <div className="bg-slate-100 p-2 rounded border border-slate-200">
@@ -755,7 +769,7 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
                         <tr key={cat}>
                           <td className="py-1 uppercase font-bold text-slate-600 text-[9px] font-mono">{cat}</td>
                           <td className="py-1 text-slate-800 font-medium">{p.brand} {p.name}</td>
-                          <td className="py-1 text-right font-mono font-bold text-slate-900">${p.price.toLocaleString()}</td>
+                          <td className="py-1 text-right font-mono font-bold text-slate-900">{formatPrice(p.price, currency)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -804,9 +818,13 @@ ${selectedList.map(([cat, p]) => `- **${cat.toUpperCase()}**: ${p.brand} ${p.nam
 };
 
 // Helper for price difference string
-function totalPriceDiff(total: number, budget: number): string {
-  const diff = total - budget;
-  if (diff > 0) return `+$${diff.toLocaleString()} Over`;
-  if (diff < 0) return `$${Math.abs(diff).toLocaleString()} Under`;
+function totalPriceDiff(total: number, budget: number, currency: CurrencyCode): string {
+  const diff = convertPrice(total, currency) - convertPrice(budget, currency);
+  const absFormatted =
+    currency === 'INR'
+      ? `₹${Math.abs(diff).toLocaleString('en-IN')}`
+      : `$${Math.abs(diff).toLocaleString('en-US')}`;
+  if (diff > 0) return `+${absFormatted} Over`;
+  if (diff < 0) return `${absFormatted} Under`;
   return 'Exact Budget';
 }

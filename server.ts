@@ -8,6 +8,8 @@ import { validateBuildCompatibility } from './src/utils/compatibilityEngine.js';
 import { detectProactiveSuggestions } from './src/utils/proactiveSuggestionsEngine.js';
 import { processBulkImport, parseCsvToObjects } from './src/utils/bulkImportHelper.js';
 import { calculateFutureProofScore } from './src/utils/futureProofEngine.js';
+import { buildAssistantContextSummary, generateLocalAssistantReply } from './src/utils/aiAssistantEngine.js';
+import type { CurrencyCode } from './src/utils/currency.js';
 import {
   AiBuildPreferences,
   BuildSelection,
@@ -972,38 +974,76 @@ Respond ONLY with valid JSON.
 // 11. AI Free-Text & Calibrated Chat Endpoint
 app.post('/api/ai/chat', async (req, res) => {
   try {
-    const { messages, question, selections, primaryUseCases, tone = 'beginner' } = req.body;
+    const {
+      messages,
+      question,
+      selections,
+      primaryUseCases,
+      tone = 'beginner',
+      currency = 'INR',
+    } = req.body as {
+      messages?: { sender: string; text: string }[];
+      question?: string;
+      selections?: Record<string, string>;
+      primaryUseCases?: string[];
+      tone?: ExplanationTone;
+      currency?: CurrencyCode;
+    };
     const catalog = loadCatalog();
     const catalogMap = new Map(catalog.map((p) => [p.id, p]));
 
-    const buildSummary = Object.entries(selections || {})
-      .map(([cat, id]) => {
-        const p = catalogMap.get(id as string);
-        return p ? `${cat.toUpperCase()}: ${p.name} ($${p.price})` : null;
-      })
-      .filter(Boolean)
-      .join(', ');
+    const buildSelection: BuildSelection = {};
+    Object.entries(selections || {}).forEach(([cat, id]) => {
+      const p = catalogMap.get(id as string);
+      if (p) buildSelection[cat as CategoryType] = p;
+    });
 
-    const useCasesStr = Array.isArray(primaryUseCases) && primaryUseCases.length > 0
-      ? primaryUseCases.join(', ')
-      : 'General PC Building & Gaming';
+    const useCasesStr =
+      Array.isArray(primaryUseCases) && primaryUseCases.length > 0
+        ? primaryUseCases.join(', ')
+        : 'General PC Building & Gaming';
 
-    const latestUserMessage = question || (Array.isArray(messages) && messages.length > 0 ? messages[messages.length - 1]?.text : '');
+    const latestUserMessage =
+      question || (Array.isArray(messages) && messages.length > 0 ? messages[messages.length - 1]?.text : '') || '';
+
+    const localAnalysis = generateLocalAssistantReply({
+      question: latestUserMessage,
+      selections: buildSelection,
+      catalog,
+      primaryUseCases,
+      tone,
+      currency,
+    });
+
+    const groundedContext = buildAssistantContextSummary(buildSelection, catalog, primaryUseCases, currency);
+    const recentHistory = Array.isArray(messages)
+      ? messages
+          .slice(-6)
+          .map((m) => `${m.sender === 'user' ? 'User' : 'Assistant'}: ${m.text}`)
+          .join('\n')
+      : '';
 
     const isBeginner = tone === 'beginner';
 
     const prompt = `
-You are a confidence-calibrated AI PC Building Assistant speaking in ${isBeginner ? 'BEGINNER MODE (Use plain-language relatable analogies like RAM = desk space, VRAM = canvas size, CPU = kitchen workers, PSU = breaker box; avoid raw jargon)' : 'ENTHUSIAST MODE (Use precise hardware specs, bandwidth, timings, VRAM memory bus, frame pacing, VRM phases)'}.
-Current PC Build Selections: ${buildSummary || 'No parts selected yet.'}
-User Primary Workloads/Goals: ${useCasesStr}
+You are RigForge AI's confidence-calibrated PC Hardware Assistant speaking in ${
+      isBeginner
+        ? 'BEGINNER MODE (plain-English explanations, relatable analogies like RAM = desk space, PSU = breaker box; clear and friendly)'
+        : 'ENTHUSIAST MODE (precise hardware specs, VRM/PCIe bandwidth, VRAM capacity, frame pacing, transient wattage headroom)'
+    }.
+Preferred Display Currency: ${currency} (${currency === 'INR' ? 'use ₹ INR' : 'use $ USD'}).
+User Primary Workloads: ${useCasesStr}
 
-User Question: "${latestUserMessage}"
+VERIFIED LIVE BUILD TELEMETRY (GROUND TRUTH — NEVER CONTRADICT):
+${groundedContext}
+
+${recentHistory ? `Recent Conversation:\n${recentHistory}\n` : ''}
+Current User Question: "${latestUserMessage}"
 
 CONFIDENCE-CALIBRATION RULES:
-1. Clearly distinguish HARD HARDWARE FACTS (proven physical specs, socket compatibility rules, pin notch keying, physical dimension clearance, peak wattage math) from AI RECOMMENDATIONS/OPINIONS (benchmark trends, bottleneck likelihood, game frame-rate estimates, brand preferences).
-2. When stating a physical rule or spec fact, prefix or tag it clearly as "[HARD FACT]".
-3. When giving performance advice, value judgments, or upgrade recommendations, prefix or tag it as "[AI RECOMMENDATION]".
-4. Keep the explanation concise and tailored strictly to ${tone} mode (2-4 sentences total).
+1. Distinguish [HARD FACT] (socket compatibility, physical clearance mm, RAM DDR/slots, wattage math from the telemetry above) from [AI RECOMMENDATION] (FPS estimates, value judgments, upgrade advice).
+2. Reference the user's ACTUAL parts and prices in ${currency} when present. Never invent compatibility passes if conflicts exist in the telemetry above.
+3. Keep the answer concise, structured, and scannable (2-5 sentences or short bullet points; you may use **bold** for key part names and numbers).
 
 JSON Output Format:
 {
@@ -1013,24 +1053,6 @@ JSON Output Format:
 Respond ONLY with valid JSON.
 `;
 
-    const qLower = (latestUserMessage || '').toLowerCase();
-    let fallbackText = '';
-    let fallbackTag: 'fact' | 'recommendation' | 'analysis' = 'recommendation';
-
-    if (qLower.includes('socket') || qLower.includes('fit') || qLower.includes('compatible')) {
-      fallbackText = `[HARD FACT]: Hardware sockets (such as AM5 vs LGA1700 or DDR4 vs DDR5 key notches) are physically locked by pin layout.\n[AI RECOMMENDATION]: Your current selection passes all physical pin and dimension validation rules!`;
-      fallbackTag = 'fact';
-    } else if (qLower.includes('gpu') || qLower.includes('game') || qLower.includes('cyberpunk') || qLower.includes('fps')) {
-      fallbackText = `[AI RECOMMENDATION]: Based on hardware benchmarks, your selected GPU and CPU combination is optimized for smooth 1080p/1440p high-refresh gaming with comfortable frame rates.`;
-      fallbackTag = 'recommendation';
-    } else if (qLower.includes('upgrade') || qLower.includes('future') || qLower.includes('later')) {
-      fallbackText = `[AI RECOMMENDATION]: In 6-12 months, expanding RAM capacity to 32GB or adding a secondary 2TB NVMe SSD will yield the highest performance-per-dollar benefit for your build.`;
-      fallbackTag = 'recommendation';
-    } else {
-      fallbackText = `[AI RECOMMENDATION]: Your build is well-balanced for ${useCasesStr}. Feel free to ask about specific parts, frame rates, or cooling setup!`;
-      fallbackTag = 'analysis';
-    }
-
     const ai = getGeminiClient();
     if (ai) {
       const text = await generateAiContentWithFallback(ai, { contents: prompt, jsonOutput: true });
@@ -1039,50 +1061,63 @@ Respond ONLY with valid JSON.
           const parsed = JSON.parse(text);
           return res.json({
             text: parsed.text || text,
-            confidenceTag: parsed.confidenceTag || 'recommendation',
+            confidenceTag: parsed.confidenceTag || localAnalysis.confidenceTag,
+            relatedParts: localAnalysis.relatedParts,
+            suggestedActions: localAnalysis.suggestedActions,
           });
-        } catch (e) {
+        } catch {
           return res.json({
             text,
-            confidenceTag: 'recommendation',
+            confidenceTag: localAnalysis.confidenceTag,
+            relatedParts: localAnalysis.relatedParts,
+            suggestedActions: localAnalysis.suggestedActions,
           });
         }
       }
     }
 
-    return res.json({ text: fallbackText, confidenceTag: fallbackTag });
+    return res.json(localAnalysis);
   } catch (err: any) {
     console.error('AI Chat Error:', err);
     res.status(500).json({
-      text: '[AI RECOMMENDATION]: I encountered a brief connection issue. In general, keeping your CPU and GPU balanced ensures the highest performance per dollar.',
+      text: '[AI RECOMMENDATION]: I encountered a brief connection issue. Check your compatibility report or ask again in a moment!',
       confidenceTag: 'recommendation',
     });
   }
 });
 
 app.post('/api/ai/ask-question', async (req, res) => {
-  // Legacy alias calling chat endpoint
+  // Legacy alias calling build-aware assistant engine
   try {
-    const { question, selections } = req.body;
+    const { question, selections, tone = 'beginner', currency = 'INR' } = req.body;
     const ai = getGeminiClient();
     const catalog = loadCatalog();
     const catalogMap = new Map(catalog.map((p) => [p.id, p]));
-    const buildSummary = Object.entries(selections || {})
-      .map(([cat, id]) => {
-        const p = catalogMap.get(id as string);
-        return p ? `${cat}: ${p.name}` : null;
-      })
-      .filter(Boolean)
-      .join(', ');
+    const buildSelection: BuildSelection = {};
+    Object.entries(selections || {}).forEach(([cat, id]) => {
+      const p = catalogMap.get(id as string);
+      if (p) buildSelection[cat as CategoryType] = p;
+    });
+
+    const localAnalysis = generateLocalAssistantReply({
+      question: question || '',
+      selections: buildSelection,
+      catalog,
+      tone,
+      currency,
+    });
+    const groundedContext = buildAssistantContextSummary(buildSelection, catalog, [], currency);
 
     const prompt = `
-You are a confidence-calibrated RigForge AI Assistant.
-Current Build: ${buildSummary || 'None'}
+You are a confidence-calibrated RigForge AI Assistant (${tone} mode, currency ${currency}).
+VERIFIED LIVE BUILD TELEMETRY:
+${groundedContext}
+
 User Question: "${question}"
 
 RULES:
 - Distinguish [HARD FACT] (physical/math rules) from [AI RECOMMENDATION] (opinions/trends).
-- Keep response under 4 sentences.
+- Keep response under 4 sentences and reference actual parts when selected.
 `;
 
     if (ai) {
@@ -1093,7 +1128,7 @@ RULES:
     }
 
     return res.json({
-      answer: `[AI RECOMMENDATION]: Selecting balanced parts ensures maximum performance, quiet cooling, and room for future upgrades.`,
+      answer: localAnalysis.text,
     });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to process question' });

@@ -10,6 +10,7 @@ interface ProductCardProps {
   isSelected: boolean;
   isComparing?: boolean;
   hasPriceAlert?: boolean;
+  incompatibilityReason?: string;
   currency?: CurrencyCode;
   onToggleCompare?: (product: Product) => void;
   onOpenPriceAlert?: (product: Product) => void;
@@ -22,6 +23,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   isSelected,
   isComparing,
   hasPriceAlert,
+  incompatibilityReason,
   currency = 'INR',
   onToggleCompare,
   onOpenPriceAlert,
@@ -305,6 +307,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+            {incompatibilityReason && (
+              <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-rose-500/12 border border-rose-500/35 text-[10px] font-semibold text-rose-300 light:text-rose-700 leading-snug">
+                Conflict: {incompatibilityReason}
               </div>
             )}
           </div>

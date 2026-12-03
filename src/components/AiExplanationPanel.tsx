@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Sparkles, CheckSquare, Square, MessageSquare, Send, BookOpen, Layers, HelpCircle } from 'lucide-react';
 import { BuildSelection, CompatibilityReport, CategoryType, Product, ExplanationTone } from '../types';
+import { CurrencyCode } from '../utils/currency';
 
 interface AiExplanationPanelProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface AiExplanationPanelProps {
   selections: BuildSelection;
   compatibilityReport: CompatibilityReport;
   tone?: ExplanationTone;
+  currency?: CurrencyCode;
 }
 
 export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
@@ -16,6 +18,7 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
   selections,
   compatibilityReport,
   tone = 'beginner',
+  currency = 'INR',
 }) => {
   const [activeTab, setActiveTab] = useState<'explanation' | 'assembly' | 'qa'>('explanation');
   const [loading, setLoading] = useState(false);
@@ -61,16 +64,16 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
         console.error('Failed to load AI explanation:', err);
         setLoading(false);
       });
-  }, [isOpen, selections, compatibilityReport]);
+  }, [isOpen, selections, compatibilityReport, tone]);
 
   if (!isOpen) return null;
 
-  const handleSendQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!question.trim()) return;
+  const handleSendQuestion = async (e?: React.FormEvent, presetQuestion?: string) => {
+    if (e) e.preventDefault();
+    const userQ = (presetQuestion ?? question).trim();
+    if (!userQ) return;
 
-    const userQ = question.trim();
-    setQuestion('');
+    if (!presetQuestion) setQuestion('');
     setQaLoading(true);
 
     const selectionsPayload: Record<string, string> = {};
@@ -85,12 +88,14 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
         body: JSON.stringify({
           question: userQ,
           selections: selectionsPayload,
+          tone,
+          currency,
         }),
       });
 
       const data = await res.json();
       setQaHistory((prev) => [...prev, { q: userQ, a: data.answer }]);
-    } catch (err) {
+    } catch {
       setQaHistory((prev) => [
         ...prev,
         { q: userQ, a: 'Sorry, I had trouble processing that question right now.' },
@@ -106,23 +111,28 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="bg-[#0a0a0a] text-white w-full max-w-3xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden flex flex-col h-[85vh]">
+      <div className="bg-[#0b0d14] light:bg-white text-white light:text-slate-900 w-full max-w-3xl rounded-2xl shadow-2xl border border-white/12 light:border-slate-200 overflow-hidden flex flex-col h-[85vh]">
         {/* Header */}
-        <div className="p-6 bg-black/60 border-b border-white/10 text-white flex items-center justify-between">
+        <div className="p-6 bg-[#111420] light:bg-slate-50 border-b border-white/10 light:border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 light:bg-emerald-100 border border-emerald-500/35 light:border-emerald-300 flex items-center justify-center text-emerald-400 light:text-emerald-700">
               <Sparkles className="w-5 h-5 fill-emerald-400" />
             </div>
             <div>
-              <h2 className="text-lg font-bold tracking-tight uppercase">Beginner's AI Build Companion</h2>
-              <p className="text-xs text-white/50">
-                Plain-English explanations, assembly order guide, and interactive Q&A
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold tracking-tight uppercase">AI Build Companion</h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/15 light:bg-emerald-100 text-emerald-300 light:text-emerald-800 border border-emerald-500/30">
+                  {tone === 'beginner' ? 'Beginner Mode' : 'Enthusiast Mode'}
+                </span>
+              </div>
+              <p className="text-xs text-white/55 light:text-slate-600">
+                Component synergy breakdown, step-by-step assembly checklist, and live Q&amp;A
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-white/40 hover:text-white rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-white/45 light:text-slate-500 hover:text-white light:hover:text-slate-900 rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -280,40 +290,57 @@ export const AiExplanationPanel: React.FC<AiExplanationPanelProps> = ({
               {/* TAB 3: ASK AI ASSISTANT */}
               {activeTab === 'qa' && (
                 <div className="flex flex-col h-full justify-between space-y-4 animate-fade-in">
-                  <div className="space-y-3 max-h-[350px] overflow-y-auto p-1">
-                    <div className="p-3.5 bg-white/[0.03] border border-white/10 rounded-xl text-xs text-white/60 flex items-start gap-2 font-light">
-                      <HelpCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>
-                        Ask anything about this build! E.g. <em>"Why did you pick 32GB RAM instead of 16GB?"</em> or <em>"Do I need to buy extra thermal paste?"</em>
-                      </span>
+                  <div className="space-y-3 max-h-[380px] overflow-y-auto p-1">
+                    <div className="p-3.5 bg-white/[0.03] light:bg-slate-50 border border-white/10 light:border-slate-200 rounded-xl text-xs text-white/70 light:text-slate-600 space-y-2">
+                      <div className="flex items-start gap-2">
+                        <HelpCircle className="w-4 h-4 text-emerald-400 light:text-emerald-600 shrink-0 mt-0.5" />
+                        <span>Ask anything about this build, or tap a quick prompt:</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pl-6">
+                        {[
+                          'Is my CPU and GPU balanced?',
+                          'Is my PSU wattage safe?',
+                          'Do I need extra thermal paste?',
+                          'What should I upgrade first?',
+                        ].map((q) => (
+                          <button
+                            key={q}
+                            type="button"
+                            onClick={() => handleSendQuestion(undefined, q)}
+                            className="px-2.5 py-1 rounded-lg bg-white/5 light:bg-white hover:bg-emerald-500/15 border border-white/10 light:border-slate-200 text-[11px] font-medium text-white/85 light:text-slate-700 cursor-pointer transition-colors"
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {qaHistory.map((item, idx) => (
                       <div key={idx} className="space-y-2 text-xs">
-                        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold p-3 rounded-xl ml-8">
+                        <div className="bg-emerald-500/15 light:bg-emerald-50 border border-emerald-500/30 light:border-emerald-200 text-emerald-300 light:text-emerald-900 font-semibold p-3 rounded-xl ml-8">
                           {item.q}
                         </div>
-                        <div className="bg-white/[0.03] border border-white/10 text-white/90 p-3.5 rounded-xl mr-8 font-light leading-relaxed">
+                        <div className="bg-white/[0.03] light:bg-slate-50 border border-white/10 light:border-slate-200 text-white/90 light:text-slate-800 p-3.5 rounded-xl mr-8 leading-relaxed whitespace-pre-wrap">
                           {item.a}
                         </div>
                       </div>
                     ))}
 
                     {qaLoading && (
-                      <div className="p-3 bg-white/5 rounded-xl text-xs text-white/40 animate-pulse">
-                        AI Assistant is thinking...
+                      <div className="p-3 bg-white/5 light:bg-slate-100 rounded-xl text-xs text-white/55 light:text-slate-500 animate-pulse">
+                        AI Assistant is analyzing your build...
                       </div>
                     )}
                   </div>
 
                   {/* Input Form */}
-                  <form onSubmit={handleSendQuestion} className="flex gap-2 pt-2 border-t border-white/10">
+                  <form onSubmit={(e) => handleSendQuestion(e)} className="flex gap-2 pt-2 border-t border-white/10 light:border-slate-200">
                     <input
                       type="text"
                       placeholder="Ask a question about your build..."
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
-                      className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-xs font-medium text-white placeholder-white/30 focus:outline-none focus:border-emerald-500"
+                      className="flex-1 px-4 py-2.5 bg-white/5 light:bg-white border border-white/10 light:border-slate-300 rounded-xl text-xs font-medium text-white light:text-slate-900 placeholder-white/35 light:placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                     />
                     <button
                       type="submit"

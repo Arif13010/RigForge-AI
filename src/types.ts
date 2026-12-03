@@ -247,6 +247,13 @@ export interface CommunityBuild {
   notes?: string;
 }
 
+export interface ChatSuggestedAction {
+  type: 'apply_part' | 'auto_complete' | 'open_compat' | 'open_stress' | 'open_ai_generator';
+  label: string;
+  productId?: string;
+  product?: Product;
+}
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'ai';
@@ -254,5 +261,6 @@ export interface ChatMessage {
   timestamp: string;
   confidenceTag?: 'fact' | 'recommendation' | 'analysis';
   relatedParts?: string[];
+  suggestedActions?: ChatSuggestedAction[];
 }
 

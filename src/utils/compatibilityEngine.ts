@@ -92,6 +92,18 @@ export function validateBuildCompatibility(build: BuildSelection, catalog?: Prod
         suggestion: `Choose a RAM kit with ${motherboard.maxRamGb}GB or less.`,
       });
     }
+
+    if (ram.moduleCount > motherboard.maxRamSlots) {
+      issues.push({
+        id: 'ram-mobo-slots',
+        category: 'ram',
+        severity: 'blocker',
+        title: 'Too Many RAM Sticks for Motherboard Slots',
+        description: `Selected RAM kit includes ${ram.moduleCount} modules, but ${motherboard.name} only has ${motherboard.maxRamSlots} DIMM slots.`,
+        affectedCategories: ['ram', 'motherboard'],
+        suggestion: `Pick a ${motherboard.maxRamSlots}-stick or fewer RAM kit, or a motherboard with ${ram.moduleCount}+ DIMM slots.`,
+      });
+    }
   }
 
   // 3. Motherboard Form Factor ↔ Case Supported Form Factors
@@ -141,6 +153,28 @@ export function validateBuildCompatibility(build: BuildSelection, catalog?: Prod
           suggestion: `Select a CPU cooler that explicitly lists ${cpu.socket} bracket support.`,
         });
       }
+
+      if (cpu.tdpWatts > cooler.maxTdpWatts + 25) {
+        issues.push({
+          id: 'cooler-tdp-insufficient',
+          category: 'cooler',
+          severity: 'blocker',
+          title: 'Cooler Thermal Capacity Insufficient for CPU',
+          description: `${cpu.name} (${cpu.tdpWatts}W TDP) exceeds ${cooler.name}'s ${cooler.maxTdpWatts}W cooling rating, which will trigger severe thermal throttling under sustained load.`,
+          affectedCategories: ['cooler', 'cpu'],
+          suggestion: `Upgrade to a dual-tower air cooler or 240mm/360mm AIO rated for ${cpu.tdpWatts}W+ TDP.`,
+        });
+      } else if (cpu.tdpWatts > cooler.maxTdpWatts) {
+        issues.push({
+          id: 'cooler-tdp-warning',
+          category: 'cooler',
+          severity: 'warning',
+          title: 'Tight CPU Cooler Thermal Headroom',
+          description: `${cpu.name} (${cpu.tdpWatts}W TDP) sits slightly above ${cooler.name}'s ${cooler.maxTdpWatts}W rating. Peak boost clocks may run warm under all-core renders.`,
+          affectedCategories: ['cooler', 'cpu'],
+          suggestion: `Consider a higher-capacity cooler rated for ${cpu.tdpWatts + 30}W+ TDP for quieter fan curves.`,
+        });
+      }
     }
 
     if (pcCase) {
@@ -157,16 +191,16 @@ export function validateBuildCompatibility(build: BuildSelection, catalog?: Prod
           });
         }
       } else {
-        // AIO Radiator Check warning
-        if (cooler.heightOrRadiatorMm > 240 && pcCase.supportedFormFactors.includes('ITX')) {
+        // AIO Radiator Check warning only for compact non-ATX cases
+        if (cooler.heightOrRadiatorMm > 240 && !pcCase.supportedFormFactors.includes('ATX')) {
           issues.push({
             id: 'cooler-case-radiator',
             category: 'cooler',
             severity: 'warning',
             title: 'AIO Radiator Fit Warning',
-            description: `A ${cooler.heightOrRadiatorMm}mm liquid cooler radiator may require top or front fan bracket removal in compact cases. Check case mounting specs.`,
+            description: `A ${cooler.heightOrRadiatorMm}mm liquid cooler radiator may not fit inside compact ${pcCase.supportedFormFactors.join('/')} chassis (${pcCase.name}). Check top/front radiator clearance.`,
             affectedCategories: ['cooler', 'case'],
-            suggestion: `Verify radiator mount location specs on the case manufacturer's guide.`,
+            suggestion: `Switch to a 240mm AIO or verify ${cooler.heightOrRadiatorMm}mm radiator clearance in ${pcCase.name}.`,
           });
         }
       }
@@ -211,6 +245,32 @@ export function validateBuildCompatibility(build: BuildSelection, catalog?: Prod
         suggestion: `Choose a motherboard with at least 1 M.2 slot or switch to a SATA 2.5" SSD.`,
       });
     }
+  }
+
+  // 8. Display Output Check (CPU without iGPU needs discrete GPU)
+  if (cpu && !gpu && !cpu.integratedGraphics) {
+    issues.push({
+      id: 'cpu-no-igpu-display',
+      category: 'gpu',
+      severity: 'warning',
+      title: 'No Display Output Without a Graphics Card',
+      description: `${cpu.name} does not include integrated graphics. The PC will not output video to a monitor until a dedicated GPU is installed.`,
+      affectedCategories: ['gpu', 'cpu'],
+      suggestion: 'Select a discrete graphics card in the GPU slot or switch to a CPU with integrated graphics.',
+    });
+  }
+
+  // 9. PCIe 5.0 GPU on PCIe 4.0 Motherboard Advisory
+  if (gpu && motherboard && gpu.pcieVersion === '5.0' && motherboard.pcieVersion === '4.0') {
+    issues.push({
+      id: 'gpu-mobo-pcie-gen',
+      category: 'motherboard',
+      severity: 'warning',
+      title: 'PCIe 5.0 GPU Running at PCIe 4.0 Speeds',
+      description: `${gpu.name} supports PCIe 5.0 x16, while ${motherboard.name} runs PCIe 4.0. It is fully backward compatible with minimal (~1-2%) bandwidth impact.`,
+      affectedCategories: ['motherboard', 'gpu'],
+      suggestion: 'Optional: pick a PCIe 5.0 motherboard if you want full next-gen slot bandwidth.',
+    });
   }
 
   const hasBlockers = issues.some((i) => i.severity === 'blocker');
