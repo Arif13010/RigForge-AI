@@ -1,4 +1,4 @@
-import {
+import type {
   BuildSelection,
   CategoryType,
   CompatibilityIssue,
@@ -8,9 +8,9 @@ import {
   PsuProduct,
   RamProduct,
   StorageProduct,
-} from '../types';
-import { validateBuildCompatibility } from './compatibilityEngine';
-import { detectProactiveSuggestions } from './proactiveSuggestionsEngine';
+} from '../types.js';
+import { validateBuildCompatibility } from './compatibilityEngine.js';
+import { detectProactiveSuggestions } from './proactiveSuggestionsEngine.js';
 
 export interface SmartFixSuggestion {
   id: string;

@@ -1,15 +1,15 @@
-import {
+import type {
   BuildSelection,
   CategoryType,
   ChatSuggestedAction,
   ExplanationTone,
   Product,
-} from '../types';
-import { validateBuildCompatibility } from './compatibilityEngine';
-import { computeBuildAdvisor } from './buildAdvisor';
-import { calculateEstimatedPerformance } from './performanceEstimator';
-import { calculateFutureProofScore } from './futureProofEngine';
-import { CurrencyCode, formatPrice } from './currency';
+} from '../types.js';
+import { validateBuildCompatibility } from './compatibilityEngine.js';
+import { computeBuildAdvisor } from './buildAdvisor.js';
+import { calculateEstimatedPerformance } from './performanceEstimator.js';
+import { calculateFutureProofScore } from './futureProofEngine.js';
+import { CurrencyCode, formatPrice } from './currency.js';
 
 const ALL_SLOTS: CategoryType[] = [
   'cpu',

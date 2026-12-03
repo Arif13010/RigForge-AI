@@ -11,6 +11,7 @@ import {
 import { validateBuildCompatibility } from './utils/compatibilityEngine';
 import { autoCompleteRemainingBuild } from './utils/autoCompleteBuild';
 import { CurrencyCode, formatPrice } from './utils/currency';
+import { INITIAL_PRODUCTS } from './data/seedCatalog';
 import { StarterBuildGuide } from './data/starterBuilds';
 import { Header, WorkspaceView } from './components/Header';
 import { Background3DHardware } from './components/Background3DHardware';
@@ -156,13 +157,21 @@ export default function App() {
 
   const fetchCatalog = () => {
     fetch('/api/products')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
-        setCatalog(data);
+        if (Array.isArray(data) && data.length > 0) {
+          setCatalog(data);
+        } else {
+          setCatalog(INITIAL_PRODUCTS);
+        }
         setLoadingCatalog(false);
       })
       .catch((err) => {
-        console.error('Failed to load catalog:', err);
+        console.error('Failed to load catalog from API, falling back to bundled seed catalog:', err);
+        setCatalog(INITIAL_PRODUCTS);
         setLoadingCatalog(false);
       });
   };
