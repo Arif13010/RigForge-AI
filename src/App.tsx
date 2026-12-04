@@ -525,14 +525,37 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#05060b] light:bg-slate-100 flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden transition-colors duration-300">
-      {/* Studio Ambient Glows */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-emerald-500/12 light:bg-emerald-400/18 blur-[130px]" />
-        <div className="absolute top-1/3 -right-24 w-[520px] h-[520px] rounded-full bg-sky-500/12 light:bg-sky-400/18 blur-[140px]" />
-        <div className="absolute -bottom-32 left-1/3 w-[440px] h-[440px] rounded-full bg-purple-500/10 light:bg-indigo-400/12 blur-[140px]" />
+      {/* Studio CAD Blueprint Atmosphere */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        {/* Disciplined top-down architectural key light */}
+        <div
+          className="absolute inset-0 transition-opacity duration-500 light:opacity-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%), radial-gradient(ellipse 60% 45% at 85% 95%, rgba(56, 189, 248, 0.07), transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-0 transition-opacity duration-500 light:opacity-100"
+          style={{
+            background:
+              'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(5, 150, 105, 0.10), transparent 72%), radial-gradient(ellipse 55% 45% at 85% 95%, rgba(2, 132, 199, 0.07), transparent 70%)',
+          }}
+        />
+        {/* Dual-tier drafting grid & calibrated micro-dot plane */}
+        <div className="absolute inset-0 configurator-grid opacity-80 light:opacity-90" />
+        <div className="absolute inset-0 rigforge-dot-matrix opacity-45 light:opacity-55" />
+        {/* Edge contrast vignette for crisp foreground legibility */}
+        <div
+          className="absolute inset-0 light:hidden"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, transparent 42%, rgba(5, 6, 11, 0.72) 100%)',
+          }}
+        />
       </div>
 
-      {/* Live 3D Hardware Background Scene */}
+      {/* Interactive 3D Silicon Die & Bus Telemetry Backdrop */}
       <Background3DHardware theme={theme} />
 
       <div className="relative z-10 min-h-screen flex flex-col">

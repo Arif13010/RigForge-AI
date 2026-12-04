@@ -45,18 +45,35 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
-  /* Configurator studio grid background */
+  /* Configurator studio CAD blueprint grid background */
   .configurator-grid {
-    background-size: 24px 24px;
-    background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(to right, rgba(16, 185, 129, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 185, 129, 0.07) 1px, transparent 1px);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 35%, transparent 100%);
   }
 
   .light .configurator-grid {
-    background-image: 
-      linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+      linear-gradient(to right, rgba(5, 150, 105, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(5, 150, 105, 0.09) 1px, transparent 1px);
+  }
+
+  .rigforge-dot-matrix {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 100%);
+  }
+
+  .light .rigforge-dot-matrix {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
   }
 
   .serif-italic {
