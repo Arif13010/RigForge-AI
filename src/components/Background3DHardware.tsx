@@ -5,16 +5,13 @@ interface Background3DHardwareProps {
   theme: 'dark' | 'light';
 }
 
-interface BusPulse {
-  points: [number, number, number][];
-  speed: number;
-  offset: number;
-}
-
 /**
- * Architectural 3D Silicon CAD & Signal-Bus Backdrop.
- * Renders a tilted PCB trace plane, chamfered socket reticle, concentric calibration rings,
- * traveling data-bus pulses, and a calm harmonic pin-grid wave that adapts to Dark & Light themes.
+ * Rich Interactive 3D PC Hardware Studio Backdrop.
+ * Left stage: Precision Motherboard VRM/DIMM/Liquid-Pump assembly with braided coolant tubes.
+ * Right stage: Beveled Triple-Fan Flagship GPU with 28-fin heatsink stack & copper heatpipes.
+ * Deep stage: Counter-rotating CNC telemetry rings & flowing thermal/data-bus particles.
+ * Tuned with high-contrast anodized graphite, brushed aluminum, and copper/emerald materials
+ * so every silhouette and specular edge pops in both Dark and Light themes.
  */
 export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ theme }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -26,17 +23,16 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
     if (!container) return;
 
     const scene = new THREE.Scene();
-    const fog = new THREE.FogExp2(themeRef.current === 'light' ? 0xf1f5f9 : 0x05060b, 0.055);
+    const fog = new THREE.FogExp2(themeRef.current === 'light' ? 0xeef2f7 : 0x05060b, 0.026);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(
-      42,
+      44,
       window.innerWidth / Math.max(window.innerHeight, 1),
       0.1,
-      80
+      100
     );
-    camera.position.set(0, 3.8, 9.6);
-    camera.lookAt(0, -0.4, 0);
+    camera.position.set(0, 0.35, 9.8);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -45,15 +41,11 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
-
-    // Master stage slightly angled like a precision CAD workstation plane
-    const stage = new THREE.Group();
-    stage.position.set(0, -0.7, -1.2);
-    stage.rotation.x = -0.14;
-    scene.add(stage);
 
     const disposables: { dispose: () => void }[] = [];
     const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -61,231 +53,350 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
       return item;
     };
 
-    // 1. Subtle Architectural Perspective Grid
-    const gridSize = 26;
-    const gridDivisions = 26;
-    const gridPositions: number[] = [];
-    const half = gridSize / 2;
-    const step = gridSize / gridDivisions;
-    for (let i = 0; i <= gridDivisions; i++) {
-      const p = -half + i * step;
-      gridPositions.push(-half, 0, p, half, 0, p);
-      gridPositions.push(p, 0, -half, p, 0, half);
-    }
-    const gridGeo = track(new THREE.BufferGeometry());
-    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPositions, 3));
-    const gridMat = track(
-      new THREE.LineBasicMaterial({
-        color: 0x334155,
-        transparent: true,
-        opacity: 0.24,
+    // Studio Lighting Rig (Key, Rim, Hemisphere Fill)
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 1.05);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(6, 8, 7);
+    const emeraldRim = new THREE.DirectionalLight(0x10b981, 2.4);
+    emeraldRim.position.set(-7, 3, 5);
+    const skyRim = new THREE.DirectionalLight(0x38bdf8, 1.9);
+    skyRim.position.set(5, -5, 4);
+    const corePoint = new THREE.PointLight(0x10b981, 3.0, 20);
+    corePoint.position.set(0, 0.5, 4);
+    scene.add(hemiLight, keyLight, emeraldRim, skyRim, corePoint);
+
+    // High-contrast Hardware Materials
+    const shroudMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x181c26,
+        metalness: 0.72,
+        roughness: 0.28,
       })
     );
-    const gridLines = new THREE.LineSegments(gridGeo, gridMat);
-    stage.add(gridLines);
+    const pcbMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        metalness: 0.35,
+        roughness: 0.52,
+      })
+    );
+    const brushedMetalMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        metalness: 0.88,
+        roughness: 0.24,
+      })
+    );
+    const finMetalMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        metalness: 0.9,
+        roughness: 0.18,
+      })
+    );
+    const copperMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xd97706,
+        metalness: 0.88,
+        roughness: 0.22,
+      })
+    );
+    const goldMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        metalness: 0.92,
+        roughness: 0.2,
+      })
+    );
+    const emeraldLedMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x10b981,
+        emissiveIntensity: 1.4,
+        roughness: 0.2,
+      })
+    );
+    const skyLedMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 1.25,
+        roughness: 0.2,
+      })
+    );
+    const rgbLedMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x34d399,
+        emissiveIntensity: 1.35,
+        roughness: 0.18,
+      })
+    );
 
-    // 2. Central Chamfered CPU Socket / Silicon Die CAD Reticle
-    const reticleGroup = new THREE.Group();
-    reticleGroup.position.y = 0.04;
-    stage.add(reticleGroup);
+    // Helper: Chamfered rectangular shape for sculpted shrouds/heatsinks
+    const makeChamferRectGeo = (w: number, h: number, depth: number, chamfer: number, bevel = 0.04) => {
+      const hw = w / 2;
+      const hh = h / 2;
+      const s = new THREE.Shape();
+      s.moveTo(-hw + chamfer, -hh);
+      s.lineTo(hw - chamfer, -hh);
+      s.lineTo(hw, -hh + chamfer);
+      s.lineTo(hw, hh - chamfer);
+      s.lineTo(hw - chamfer, hh);
+      s.lineTo(-hw + chamfer, hh);
+      s.lineTo(-hw, hh - chamfer);
+      s.lineTo(-hw, -hh + chamfer);
+      s.closePath();
 
-    const createChamferedOctagon = (radius: number, chamfer: number) => {
-      const c = radius - chamfer;
-      const pts = [
-        new THREE.Vector3(-c, 0, -radius),
-        new THREE.Vector3(c, 0, -radius),
-        new THREE.Vector3(radius, 0, -c),
-        new THREE.Vector3(radius, 0, c),
-        new THREE.Vector3(c, 0, radius),
-        new THREE.Vector3(-c, 0, radius),
-        new THREE.Vector3(-radius, 0, c),
-        new THREE.Vector3(-radius, 0, -c),
-      ];
-      return track(new THREE.BufferGeometry().setFromPoints(pts));
+      const geo = new THREE.ExtrudeGeometry(s, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 2,
+      });
+      geo.center();
+      return track(geo);
     };
 
-    const socketOuterMat = track(
-      new THREE.LineBasicMaterial({
+    // =========================================================================
+    // 1. RIGHT STAGE: Flagship Sculpted GPU + 28-Fin Heatsink + Copper Heatpipes
+    // =========================================================================
+    const gpuGroup = new THREE.Group();
+
+    // Chamfered main shroud
+    const gpuShroud = new THREE.Mesh(makeChamferRectGeo(4.3, 1.52, 0.42, 0.22, 0.05), shroudMat);
+    gpuGroup.add(gpuShroud);
+
+    // Brushed aluminum backplate with accent rail
+    const gpuBackplate = new THREE.Mesh(makeChamferRectGeo(4.34, 1.54, 0.04, 0.22, 0.015), brushedMetalMat);
+    gpuBackplate.position.z = -0.25;
+    gpuGroup.add(gpuBackplate);
+
+    // 28-fin radiator / heatsink stack peeking above & below the shroud
+    const finGeo = track(new THREE.BoxGeometry(0.032, 1.62, 0.34));
+    for (let i = 0; i < 28; i++) {
+      const fin = new THREE.Mesh(finGeo, finMetalMat);
+      fin.position.set(-1.75 + i * 0.13, 0, -0.04);
+      gpuGroup.add(fin);
+    }
+
+    // Twin curved copper heatpipes wrapping out of the fin stack
+    const makeHeatpipe = (yOff: number) => {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.9, yOff, -0.05),
+        new THREE.Vector3(-0.7, yOff * 1.15, 0.08),
+        new THREE.Vector3(0.8, yOff * 1.15, 0.08),
+        new THREE.Vector3(2.05, yOff * 0.7, -0.06),
+      ]);
+      return track(new THREE.TubeGeometry(curve, 28, 0.045, 10, false));
+    };
+    gpuGroup.add(new THREE.Mesh(makeHeatpipe(0.76), copperMat));
+    gpuGroup.add(new THREE.Mesh(makeHeatpipe(-0.76), copperMat));
+
+    // Top edge illuminated lightbar & PCIe gold connector
+    const gpuLightbar = new THREE.Mesh(track(new THREE.BoxGeometry(2.5, 0.06, 0.09)), emeraldLedMat);
+    gpuLightbar.position.set(0.25, 0.79, 0.16);
+    gpuGroup.add(gpuLightbar);
+
+    const pcieEdge = new THREE.Mesh(track(new THREE.BoxGeometry(1.35, 0.13, 0.05)), goldMat);
+    pcieEdge.position.set(-0.75, -0.84, -0.05);
+    gpuGroup.add(pcieEdge);
+
+    // Triple Axial Fans with 9 curved blades + precision rings
+    const gpuRotors: THREE.Group[] = [];
+    const fanRingGeo = track(new THREE.TorusGeometry(0.49, 0.032, 12, 36));
+    const fanInnerRingGeo = track(new THREE.TorusGeometry(0.45, 0.015, 8, 32));
+    const fanHubGeo = track(new THREE.CylinderGeometry(0.14, 0.14, 0.07, 20));
+    const bladeGeo = track(new THREE.BoxGeometry(0.36, 0.085, 0.018));
+
+    [-1.26, 0, 1.26].forEach((fx, idx) => {
+      const outerRing = new THREE.Mesh(fanRingGeo, idx === 1 ? emeraldLedMat : skyLedMat);
+      outerRing.position.set(fx, 0, 0.25);
+      gpuGroup.add(outerRing);
+
+      const innerRing = new THREE.Mesh(fanInnerRingGeo, brushedMetalMat);
+      innerRing.position.set(fx, 0, 0.23);
+      gpuGroup.add(innerRing);
+
+      const rotor = new THREE.Group();
+      rotor.position.set(fx, 0, 0.23);
+      const hub = new THREE.Mesh(fanHubGeo, shroudMat);
+      hub.rotation.x = Math.PI / 2;
+      const hubCap = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 16)), brushedMetalMat);
+      hubCap.rotation.x = Math.PI / 2;
+      rotor.add(hub, hubCap);
+
+      for (let b = 0; b < 9; b++) {
+        const blade = new THREE.Mesh(bladeGeo, finMetalMat);
+        const angle = (b / 9) * Math.PI * 2;
+        blade.position.set(Math.cos(angle) * 0.24, Math.sin(angle) * 0.24, 0);
+        blade.rotation.z = angle + 0.42;
+        blade.rotation.x = 0.26;
+        rotor.add(blade);
+      }
+      gpuRotors.push(rotor);
+      gpuGroup.add(rotor);
+    });
+
+    gpuGroup.position.set(4.15, 0.9, -1.0);
+    gpuGroup.rotation.set(0.24, -0.58, -0.14);
+    scene.add(gpuGroup);
+
+    // =========================================================================
+    // 2. LEFT STAGE: Motherboard VRM, 4x RGB DIMMs & Liquid AIO Pump Assembly
+    // =========================================================================
+    const moboGroup = new THREE.Group();
+
+    const pcbBoard = new THREE.Mesh(makeChamferRectGeo(3.1, 3.6, 0.09, 0.16, 0.02), pcbMat);
+    moboGroup.add(pcbBoard);
+
+    // Stepped VRM Heatsink Monoblock (Left & Top)
+    const vrmLeft = new THREE.Mesh(makeChamferRectGeo(0.46, 2.2, 0.34, 0.08, 0.025), shroudMat);
+    vrmLeft.position.set(-1.12, 0.25, 0.2);
+    const vrmTop = new THREE.Mesh(makeChamferRectGeo(1.75, 0.42, 0.32, 0.08, 0.025), shroudMat);
+    vrmTop.position.set(-0.2, 1.38, 0.19);
+    const vrmAccent = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 1.65, 0.08)), emeraldLedMat);
+    vrmAccent.position.set(-1.12, 0.25, 0.39);
+    moboGroup.add(vrmLeft, vrmTop, vrmAccent);
+
+    // VRM Chokes & Gold Capacitors
+    const chokeGeo = track(new THREE.BoxGeometry(0.16, 0.16, 0.14));
+    const capGeo = track(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 12));
+    for (let i = 0; i < 6; i++) {
+      const choke = new THREE.Mesh(chokeGeo, brushedMetalMat);
+      choke.position.set(-0.74, -0.45 + i * 0.28, 0.12);
+      const cap = new THREE.Mesh(capGeo, goldMat);
+      cap.rotation.x = Math.PI / 2;
+      cap.position.set(-0.54, -0.45 + i * 0.28, 0.12);
+      moboGroup.add(choke, cap);
+    }
+
+    // 4x Sculpted DDR5 Memory Sticks with RGB Top Diffusers
+    const ramStickGeo = track(new THREE.BoxGeometry(0.11, 1.48, 0.44));
+    const ramBarGeo = track(new THREE.BoxGeometry(0.06, 1.44, 0.08));
+    for (let s = 0; s < 4; s++) {
+      const xPos = 0.68 + s * 0.2;
+      const stick = new THREE.Mesh(ramStickGeo, shroudMat);
+      stick.position.set(xPos, 0.32, 0.27);
+      const bar = new THREE.Mesh(ramBarGeo, rgbLedMat);
+      bar.position.set(xPos, 0.32, 0.51);
+      moboGroup.add(stick, bar);
+    }
+
+    // Precision Circular AIO Pump Head + Copper Ring
+    const pumpBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.56, 0.62, 0.32, 32)), shroudMat);
+    pumpBase.rotation.x = Math.PI / 2;
+    pumpBase.position.set(-0.08, 0.25, 0.22);
+    const pumpCopperRim = new THREE.Mesh(track(new THREE.TorusGeometry(0.52, 0.025, 12, 36)), copperMat);
+    pumpCopperRim.position.set(-0.08, 0.25, 0.37);
+    const pumpLedRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.36, 0.024, 12, 36)), skyLedMat);
+    pumpLedRing.position.set(-0.08, 0.25, 0.39);
+    const pumpCore = new THREE.Mesh(track(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 24)), brushedMetalMat);
+    pumpCore.rotation.x = Math.PI / 2;
+    pumpCore.position.set(-0.08, 0.25, 0.38);
+    moboGroup.add(pumpBase, pumpCopperRim, pumpLedRing, pumpCore);
+
+    // Braided Coolant Tubes sweeping cleanly downward
+    const makeCoolantTube = (xStart: number, xEnd: number, zCurve: number) => {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(xStart, -0.22, 0.3),
+        new THREE.Vector3(xStart - 0.15, -1.1, zCurve),
+        new THREE.Vector3(xEnd, -1.85, zCurve * 0.8),
+        new THREE.Vector3(xEnd + 0.5, -2.55, 0.1),
+      ]);
+      return track(new THREE.TubeGeometry(curve, 24, 0.065, 12, false));
+    };
+    moboGroup.add(new THREE.Mesh(makeCoolantTube(-0.22, -0.85, 0.85), shroudMat));
+    moboGroup.add(new THREE.Mesh(makeCoolantTube(0.06, -0.45, 0.95), shroudMat));
+
+    // M.2 Heatsink Armor Plate at lower half of PCB
+    const m2Plate = new THREE.Mesh(makeChamferRectGeo(1.75, 0.52, 0.14, 0.08, 0.02), brushedMetalMat);
+    m2Plate.position.set(0.05, -0.95, 0.12);
+    const pcieSlot = new THREE.Mesh(track(new THREE.BoxGeometry(1.85, 0.12, 0.14)), finMetalMat);
+    pcieSlot.position.set(0.05, -0.52, 0.12);
+    moboGroup.add(m2Plate, pcieSlot);
+
+    moboGroup.position.set(-4.35, -0.15, -1.3);
+    moboGroup.rotation.set(0.2, 0.52, 0.12);
+    scene.add(moboGroup);
+
+    // =========================================================================
+    // 3. DEEP ARCHITECTURAL CAD STAGE: Precision Rings, Grid & Telemetry Flow
+    // =========================================================================
+    const cadStage = new THREE.Group();
+    cadStage.position.set(0, -1.8, -3.4);
+    cadStage.rotation.x = -0.28;
+    scene.add(cadStage);
+
+    const cadRingOuterMat = track(
+      new THREE.MeshBasicMaterial({
         color: 0x10b981,
-        transparent: true,
-        opacity: 0.42,
-      })
-    );
-    const socketInnerMat = track(
-      new THREE.LineBasicMaterial({
-        color: 0x38bdf8,
         transparent: true,
         opacity: 0.28,
-      })
-    );
-
-    const outerOct = new THREE.LineLoop(createChamferedOctagon(2.35, 0.55), socketOuterMat);
-    const innerOct = new THREE.LineLoop(createChamferedOctagon(1.38, 0.32), socketInnerMat);
-    reticleGroup.add(outerOct, innerOct);
-
-    // Segmented radial calibration arcs around the socket
-    const arcGeoPositions: number[] = [];
-    const arcRadius = 3.15;
-    const segments = 48;
-    for (let i = 0; i < segments; i++) {
-      if (i % 3 === 2) continue; // dashed precision cadence
-      const a0 = (i / segments) * Math.PI * 2;
-      const a1 = ((i + 0.8) / segments) * Math.PI * 2;
-      arcGeoPositions.push(
-        Math.cos(a0) * arcRadius,
-        0,
-        Math.sin(a0) * arcRadius,
-        Math.cos(a1) * arcRadius,
-        0,
-        Math.sin(a1) * arcRadius
-      );
-    }
-    const arcGeo = track(new THREE.BufferGeometry());
-    arcGeo.setAttribute('position', new THREE.Float32BufferAttribute(arcGeoPositions, 3));
-    const arcMat = track(
-      new THREE.LineBasicMaterial({
-        color: 0x10b981,
-        transparent: true,
-        opacity: 0.34,
-      })
-    );
-    const calibrationRing = new THREE.LineSegments(arcGeo, arcMat);
-    reticleGroup.add(calibrationRing);
-
-    // Outer subtle telemetry ring
-    const outerRingGeo = track(new THREE.RingGeometry(4.35, 4.38, 96));
-    outerRingGeo.rotateX(-Math.PI / 2);
-    const outerRingMat = track(
-      new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.16,
         side: THREE.DoubleSide,
       })
     );
-    const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-    reticleGroup.add(outerRing);
+    const cadRingInnerMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0x0284c7,
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+      })
+    );
 
-    // 3. Orthogonal + 45-degree Chamfered PCB Bus Traces
-    const busPaths: BusPulse[] = [
-      // PCIe / GPU Lanes (Right)
-      {
-        points: [[2.35, 0.02, -0.35], [4.1, 0.02, -0.35], [5.2, 0.02, -1.45], [10.5, 0.02, -1.45]],
-        speed: 0.22,
-        offset: 0.1,
-      },
-      {
-        points: [[2.35, 0.02, 0.0], [4.4, 0.02, 0.0], [5.5, 0.02, -1.1], [10.5, 0.02, -1.1]],
-        speed: 0.26,
-        offset: 0.45,
-      },
-      {
-        points: [[2.35, 0.02, 0.35], [4.0, 0.02, 0.35], [5.1, 0.02, 1.45], [10.5, 0.02, 1.45]],
-        speed: 0.19,
-        offset: 0.78,
-      },
-      // DDR5 Memory Channels (Left)
-      {
-        points: [[-2.35, 0.02, -0.35], [-4.1, 0.02, -0.35], [-5.2, 0.02, -1.45], [-10.5, 0.02, -1.45]],
-        speed: 0.24,
-        offset: 0.25,
-      },
-      {
-        points: [[-2.35, 0.02, 0.0], [-4.5, 0.02, 0.0], [-5.5, 0.02, 1.0], [-10.5, 0.02, 1.0]],
-        speed: 0.21,
-        offset: 0.62,
-      },
-      {
-        points: [[-2.35, 0.02, 0.35], [-3.9, 0.02, 0.35], [-4.9, 0.02, 1.35], [-10.5, 0.02, 1.35]],
-        speed: 0.27,
-        offset: 0.9,
-      },
-      // VRM / North-South Power & Chipset Lanes
-      {
-        points: [[-0.4, 0.02, -2.35], [-0.4, 0.02, -4.2], [-1.6, 0.02, -5.4], [-1.6, 0.02, -10.5]],
-        speed: 0.18,
-        offset: 0.35,
-      },
-      {
-        points: [[0.4, 0.02, -2.35], [0.4, 0.02, -4.2], [1.6, 0.02, -5.4], [1.6, 0.02, -10.5]],
-        speed: 0.2,
-        offset: 0.7,
-      },
-      {
-        points: [[-0.35, 0.02, 2.35], [-0.35, 0.02, 4.1], [-1.5, 0.02, 5.25], [-1.5, 0.02, 10.5]],
-        speed: 0.23,
-        offset: 0.15,
-      },
-      {
-        points: [[0.35, 0.02, 2.35], [0.35, 0.02, 4.1], [1.5, 0.02, 5.25], [1.5, 0.02, 10.5]],
-        speed: 0.25,
-        offset: 0.55,
-      },
-    ];
+    const cadRing1Geo = track(new THREE.RingGeometry(3.8, 3.85, 96));
+    cadRing1Geo.rotateX(-Math.PI / 2);
+    const cadRing1 = new THREE.Mesh(cadRing1Geo, cadRingOuterMat);
 
-    const traceVerts: number[] = [];
-    busPaths.forEach((bus) => {
-      for (let i = 0; i < bus.points.length - 1; i++) {
-        traceVerts.push(...bus.points[i], ...bus.points[i + 1]);
-      }
-    });
-    const traceGeo = track(new THREE.BufferGeometry());
-    traceGeo.setAttribute('position', new THREE.Float32BufferAttribute(traceVerts, 3));
-    const traceMat = track(
+    const cadRing2Geo = track(new THREE.RingGeometry(2.75, 2.79, 80));
+    cadRing2Geo.rotateX(-Math.PI / 2);
+    const cadRing2 = new THREE.Mesh(cadRing2Geo, cadRingInnerMat);
+
+    // Segmented arc ticks
+    const tickVerts: number[] = [];
+    for (let i = 0; i < 48; i++) {
+      if (i % 2 === 1) continue;
+      const a0 = (i / 48) * Math.PI * 2;
+      const a1 = ((i + 0.65) / 48) * Math.PI * 2;
+      tickVerts.push(
+        Math.cos(a0) * 3.3, 0, Math.sin(a0) * 3.3,
+        Math.cos(a1) * 3.3, 0, Math.sin(a1) * 3.3
+      );
+    }
+    const tickGeo = track(new THREE.BufferGeometry());
+    tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickVerts, 3));
+    const tickMat = track(
       new THREE.LineBasicMaterial({
         color: 0x10b981,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.35,
       })
     );
-    const traceLines = new THREE.LineSegments(traceGeo, traceMat);
-    stage.add(traceLines);
+    const tickRing = new THREE.LineSegments(tickGeo, tickMat);
+    cadStage.add(cadRing1, cadRing2, tickRing);
 
-    // Traveling Data-Bus Pulse Packets
-    const pulsePositions = new Float32Array(busPaths.length * 3);
-    const pulseGeo = track(new THREE.BufferGeometry());
-    pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulsePositions, 3));
-    const pulseMat = track(
-      new THREE.PointsMaterial({
-        color: 0x34d399,
-        size: 0.14,
-        transparent: true,
-        opacity: 0.9,
-      })
-    );
-    const pulsePoints = new THREE.Points(pulseGeo, pulseMat);
-    stage.add(pulsePoints);
-
-    // 4. Harmonic Calibration Pin-Matrix Field
-    const cols = 22;
-    const rows = 14;
-    const pinCount = cols * rows;
-    const pinPositions = new Float32Array(pinCount * 3);
-    const pinBaseXZ: [number, number][] = [];
-    let pIdx = 0;
-    for (let ix = 0; ix < cols; ix++) {
-      for (let iz = 0; iz < rows; iz++) {
-        const x = (ix - (cols - 1) / 2) * 1.1;
-        const z = (iz - (rows - 1) / 2) * 1.1;
-        pinBaseXZ.push([x, z]);
-        pinPositions[pIdx * 3] = x;
-        pinPositions[pIdx * 3 + 1] = -0.15;
-        pinPositions[pIdx * 3 + 2] = z;
-        pIdx++;
-      }
+    // Telemetry Particle Matrix
+    const particleCount = 190;
+    const pPositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      pPositions[i * 3] = (Math.random() - 0.5) * 18;
+      pPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      pPositions[i * 3 + 2] = -0.5 - Math.random() * 6;
     }
-    const pinGeo = track(new THREE.BufferGeometry());
-    pinGeo.setAttribute('position', new THREE.BufferAttribute(pinPositions, 3));
-    const pinMat = track(
+    const pGeo = track(new THREE.BufferGeometry());
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    const pMat = track(
       new THREE.PointsMaterial({
-        color: 0x64748b,
-        size: 0.05,
+        color: 0x10b981,
+        size: 0.065,
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.55,
       })
     );
-    const pinMatrix = new THREE.Points(pinGeo, pinMat);
-    stage.add(pinMatrix);
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
 
     // Pointer & Resize Listeners
     const pointer = { x: 0, y: 0 };
@@ -302,20 +413,6 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
     };
     window.addEventListener('resize', onResize);
 
-    const samplePolyline = (pts: [number, number, number][], u: number): [number, number, number] => {
-      const segCount = pts.length - 1;
-      const scaled = Math.max(0, Math.min(0.9999, u)) * segCount;
-      const idx = Math.floor(scaled);
-      const frac = scaled - idx;
-      const a = pts[idx];
-      const b = pts[idx + 1];
-      return [
-        a[0] + (b[0] - a[0]) * frac,
-        a[1] + (b[1] - a[1]) * frac,
-        a[2] + (b[2] - a[2]) * frac,
-      ];
-    };
-
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clock = new THREE.Clock();
     let frameId = 0;
@@ -325,51 +422,49 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
       const t = prefersReducedMotion ? 0 : clock.getElapsedTime();
       const isLight = themeRef.current === 'light';
 
-      // Theme-synchronized palette
-      fog.color.setHex(isLight ? 0xf1f5f9 : 0x05060b);
-      gridMat.color.setHex(isLight ? 0xcbd5e1 : 0x1e293b);
-      gridMat.opacity = isLight ? 0.52 : 0.34;
-      socketOuterMat.color.setHex(isLight ? 0x059669 : 0x10b981);
-      socketOuterMat.opacity = isLight ? 0.45 : 0.42;
-      socketInnerMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      socketInnerMat.opacity = isLight ? 0.35 : 0.28;
-      arcMat.color.setHex(isLight ? 0x059669 : 0x10b981);
-      arcMat.opacity = isLight ? 0.38 : 0.34;
-      outerRingMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      outerRingMat.opacity = isLight ? 0.18 : 0.15;
-      traceMat.color.setHex(isLight ? 0x059669 : 0x10b981);
-      traceMat.opacity = isLight ? 0.28 : 0.24;
-      pulseMat.color.setHex(isLight ? 0x059669 : 0x34d399);
-      pulseMat.opacity = isLight ? 0.85 : 0.92;
-      pinMat.color.setHex(isLight ? 0x64748b : 0x475569);
-      pinMat.opacity = isLight ? 0.35 : 0.48;
+      // Theme-calibrated studio lighting & contrast materials
+      fog.color.setHex(isLight ? 0xeef2f7 : 0x05060b);
+      fog.density = isLight ? 0.018 : 0.026;
+      hemiLight.intensity = isLight ? 1.4 : 0.95;
+      keyLight.intensity = isLight ? 2.6 : 2.1;
 
-      // Calm CAD rotation & harmonic wave
-      calibrationRing.rotation.y = t * 0.06;
-      innerOct.rotation.y = -t * 0.04;
-      outerOct.rotation.y = t * 0.02;
+      shroudMat.color.setHex(isLight ? 0x1e293b : 0x151923);
+      pcbMat.color.setHex(isLight ? 0x334155 : 0x0d1320);
+      brushedMetalMat.color.setHex(isLight ? 0x64748b : 0x94a3b8);
+      finMetalMat.color.setHex(isLight ? 0x94a3b8 : 0xcbd5e1);
 
-      const pAttr = pulseGeo.getAttribute('position') as THREE.BufferAttribute;
-      busPaths.forEach((bus, i) => {
-        const progress = (t * bus.speed + bus.offset) % 1;
-        const [x, y, z] = samplePolyline(bus.points, progress);
-        pAttr.setXYZ(i, x, y + 0.03, z);
+      cadRingOuterMat.color.setHex(isLight ? 0x059669 : 0x10b981);
+      cadRingOuterMat.opacity = isLight ? 0.36 : 0.28;
+      cadRingInnerMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
+      cadRingInnerMat.opacity = isLight ? 0.32 : 0.22;
+      tickMat.color.setHex(isLight ? 0x059669 : 0x10b981);
+      tickMat.opacity = isLight ? 0.42 : 0.34;
+      pMat.color.setHex(isLight ? 0x0284c7 : 0x34d399);
+      pMat.opacity = isLight ? 0.48 : 0.55;
+
+      // Smooth RGB RAM cycle
+      rgbLedMat.emissive.setHSL((t * 0.07) % 1, 0.85, isLight ? 0.45 : 0.55);
+
+      // Spin Triple GPU Fans
+      gpuRotors.forEach((rotor, idx) => {
+        rotor.rotation.z = t * (4.4 + idx * 0.35);
       });
-      pAttr.needsUpdate = true;
 
-      const pinAttr = pinGeo.getAttribute('position') as THREE.BufferAttribute;
-      for (let i = 0; i < pinCount; i++) {
-        const [bx, bz] = pinBaseXZ[i];
-        const dist = Math.hypot(bx, bz);
-        const wave = Math.sin(dist * 0.65 - t * 1.1) * 0.08;
-        pinAttr.setY(i, -0.18 + wave);
-      }
-      pinAttr.needsUpdate = true;
+      // Gentle 3D sculptural float & pointer parallax
+      gpuGroup.position.y = 0.85 + Math.sin(t * 0.65) * 0.15;
+      gpuGroup.rotation.y = -0.58 + Math.sin(t * 0.32) * 0.1 + pointer.x * 0.14;
+      gpuGroup.rotation.x = 0.24 + pointer.y * 0.09;
 
-      // Smooth pointer parallax
-      camera.position.x += (pointer.x * 0.65 - camera.position.x) * 0.035;
-      camera.position.y += (3.8 + pointer.y * 0.35 - camera.position.y) * 0.035;
-      camera.lookAt(0, -0.4, 0);
+      moboGroup.position.y = -0.15 + Math.cos(t * 0.7) * 0.14;
+      moboGroup.rotation.y = 0.52 + Math.cos(t * 0.36) * 0.1 + pointer.x * 0.12;
+      moboGroup.rotation.x = 0.2 - pointer.y * 0.08;
+
+      tickRing.rotation.y = t * 0.08;
+      particles.rotation.y = t * 0.018;
+
+      camera.position.x += (pointer.x * 0.45 - camera.position.x) * 0.04;
+      camera.position.y += (0.35 + pointer.y * 0.25 - camera.position.y) * 0.04;
+      camera.lookAt(0, 0, -0.8);
 
       renderer.render(scene, camera);
     };
@@ -393,7 +488,7 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
       ref={containerRef}
       aria-hidden="true"
       className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
-        theme === 'light' ? 'opacity-70' : 'opacity-85'
+        theme === 'light' ? 'opacity-90' : 'opacity-95'
       }`}
     />
   );
