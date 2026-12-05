@@ -361,7 +361,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 embedded
               />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/55 light:text-slate-500 pointer-events-none">
-                <span>Interactive 3D Silicon Stage · Move Cursor &amp; Scroll</span>
+                <span>Kinetic 3D Studio · Move Cursor &amp; Scroll</span>
                 <span className="text-emerald-400 light:text-emerald-700 font-bold">
                   Stage {currentStage.code} / 04
                 </span>
