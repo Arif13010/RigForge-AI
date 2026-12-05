@@ -21,6 +21,7 @@ import {
 import { Product } from '../types';
 import { STARTER_BUILD_GUIDES, StarterBuildGuide } from '../data/starterBuilds';
 import { CurrencyCode, formatPrice } from '../utils/currency';
+import { Background3DHardware } from './Background3DHardware';
 
 interface LandingPageProps {
   hasActiveBuild: boolean;
@@ -32,6 +33,7 @@ interface LandingPageProps {
   };
   catalog: Product[];
   currency: CurrencyCode;
+  theme?: 'dark' | 'light';
   onContinueBuild: () => void;
   onOpenSystemBuilder: () => void;
   onStartSelfPick: () => void;
@@ -124,6 +126,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   activeBuildSummary,
   catalog,
   currency,
+  theme = 'dark',
   onContinueBuild,
   onOpenSystemBuilder,
   onStartSelfPick,
@@ -342,18 +345,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </motion.div>
 
-          {/* Compact Telemetry Strip + Scroll Prompt */}
-          <div className="pt-4 flex flex-col items-center gap-4">
+          {/* Compact Telemetry Strip + Dedicated Framed 3D Showcase Viewport */}
+          <div className="pt-4 flex flex-col items-center gap-6">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-mono text-white/65 light:text-slate-600">
               <span className="px-3 py-1 rounded-lg studio-surface">{skuCount} VERIFIED SKUS</span>
               <span className="px-3 py-1 rounded-lg studio-surface">8 CLEARANCE GATES</span>
               <span className="px-3 py-1 rounded-lg studio-surface">INDIA ₹ &amp; GLOBAL $</span>
             </div>
 
+            <div className="w-full h-[300px] sm:h-[360px] rounded-3xl studio-surface relative overflow-hidden">
+              <Background3DHardware
+                theme={theme}
+                scrollInteractive
+                activeStage={activeStage}
+                embedded
+              />
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/55 light:text-slate-500 pointer-events-none">
+                <span>Interactive 3D Silicon Stage · Move Cursor &amp; Scroll</span>
+                <span className="text-emerald-400 light:text-emerald-700 font-bold">
+                  Stage {currentStage.code} / 04
+                </span>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => scrollToRef(stageSectionRef)}
-              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400/90 light:text-emerald-700 hover:text-emerald-300 cursor-pointer pt-1"
+              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400/90 light:text-emerald-700 hover:text-emerald-300 cursor-pointer"
             >
               <span>Scroll 3D Inspection</span>
               <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
@@ -718,10 +736,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="p-8 sm:p-12 rounded-3xl studio-surface border border-emerald-500/35 relative overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-35 pointer-events-none configurator-grid"
-            />
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-400 light:text-emerald-700">

@@ -4,6 +4,8 @@ import * as THREE from 'three';
 interface Background3DHardwareProps {
   theme: 'dark' | 'light';
   scrollInteractive?: boolean;
+  activeStage?: number;
+  embedded?: boolean;
 }
 
 /**
@@ -17,12 +19,16 @@ interface Background3DHardwareProps {
 export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
   theme,
   scrollInteractive = false,
+  activeStage = 0,
+  embedded = true,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef(theme);
   themeRef.current = theme;
   const scrollInteractiveRef = useRef(scrollInteractive);
   scrollInteractiveRef.current = scrollInteractive;
+  const activeStageRef = useRef(activeStage);
+  activeStageRef.current = activeStage;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -32,13 +38,19 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
     const fog = new THREE.FogExp2(themeRef.current === 'light' ? 0xeef2f7 : 0x05060b, 0.026);
     scene.fog = fog;
 
+    const getViewportSize = () => ({
+      width: Math.max(embedded ? container.clientWidth : window.innerWidth, 320),
+      height: Math.max(embedded ? container.clientHeight : window.innerHeight, 240),
+    });
+    const initialSize = getViewportSize();
+
     const camera = new THREE.PerspectiveCamera(
-      44,
-      window.innerWidth / Math.max(window.innerHeight, 1),
+      40,
+      initialSize.width / Math.max(initialSize.height, 1),
       0.1,
       100
     );
-    camera.position.set(0, 0.35, 9.8);
+    camera.position.set(0, 0.35, 9.2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -46,7 +58,7 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initialSize.width, initialSize.height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.domElement.style.width = '100%';
@@ -414,11 +426,19 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
-      camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      const sz = getViewportSize();
+      camera.aspect = sz.width / Math.max(sz.height, 1);
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(sz.width, sz.height);
     };
     window.addEventListener('resize', onResize);
+    const resizeObserver =
+      embedded && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => onResize())
+        : null;
+    if (resizeObserver) {
+      resizeObserver.observe(container);
+    }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clock = new THREE.Clock();
@@ -434,10 +454,14 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
         document.documentElement.scrollHeight - window.innerHeight,
         1
       );
+      const stageTarget = activeStageRef.current / 3;
       const rawScroll =
         scrollInteractiveRef.current && !prefersReducedMotion
-          ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1)
-          : 0;
+          ? Math.max(
+              Math.min(Math.max(window.scrollY / maxScroll, 0), 1),
+              stageTarget * 0.75
+            )
+          : stageTarget;
       smoothScroll += (rawScroll - smoothScroll) * 0.08;
       const sp = smoothScroll;
 
@@ -510,6 +534,7 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
       cancelAnimationFrame(frameId);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -522,9 +547,13 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
-        theme === 'light' ? 'opacity-90' : 'opacity-95'
-      }`}
+      className={
+        embedded
+          ? 'w-full h-full relative'
+          : `fixed inset-0 pointer-events-none z-0 transition-opacity duration-500 ${
+              theme === 'light' ? 'opacity-90' : 'opacity-95'
+            }`
+      }
     />
   );
 };

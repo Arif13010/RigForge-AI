@@ -14,7 +14,6 @@ import { CurrencyCode, formatPrice } from './utils/currency';
 import { INITIAL_PRODUCTS } from './data/seedCatalog';
 import { StarterBuildGuide } from './data/starterBuilds';
 import { Header, WorkspaceView } from './components/Header';
-import { Background3DHardware } from './components/Background3DHardware';
 import { LandingPage } from './components/LandingPage';
 import { SystemBuilderView } from './components/SystemBuilderView';
 import { CategoryTabs } from './components/CategoryTabs';
@@ -524,39 +523,24 @@ export default function App() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[#05060b] light:bg-[#eef2f7] flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden transition-colors duration-300">
-      {/* Studio CAD Blueprint Atmosphere */}
+    <div className="relative min-h-screen bg-[#07090f] light:bg-[#f6f8fb] flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden transition-colors duration-300">
+      {/* Subtle Clean Studio Glow (zero distracting grid/3D overlap behind text) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-        {/* Disciplined top-down architectural key light */}
         <div
           className="absolute inset-0 transition-opacity duration-500 light:opacity-0"
           style={{
             background:
-              'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%), radial-gradient(ellipse 60% 45% at 85% 95%, rgba(56, 189, 248, 0.08), transparent 70%)',
+              'radial-gradient(ellipse 75% 45% at 50% -12%, rgba(16, 185, 129, 0.10), transparent 72%)',
           }}
         />
         <div
           className="absolute inset-0 opacity-0 transition-opacity duration-500 light:opacity-100"
           style={{
             background:
-              'radial-gradient(ellipse 85% 55% at 50% -8%, rgba(5, 150, 105, 0.14), transparent 72%), radial-gradient(ellipse 65% 50% at 12% 85%, rgba(14, 165, 233, 0.10), transparent 70%), radial-gradient(ellipse 60% 50% at 88% 20%, rgba(15, 23, 42, 0.05), transparent 70%)',
-          }}
-        />
-        {/* Dual-tier drafting grid & calibrated micro-dot plane */}
-        <div className="absolute inset-0 configurator-grid opacity-80 light:opacity-100" />
-        <div className="absolute inset-0 rigforge-dot-matrix opacity-45 light:opacity-65" />
-        {/* Edge contrast vignette for dark mode */}
-        <div
-          className="absolute inset-0 light:hidden"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 42%, transparent 42%, rgba(5, 6, 11, 0.72) 100%)',
+              'radial-gradient(ellipse 75% 45% at 50% -10%, rgba(5, 150, 105, 0.07), transparent 72%)',
           }}
         />
       </div>
-
-      {/* Interactive 3D Hardware Studio Backdrop */}
-      <Background3DHardware theme={theme} scrollInteractive={activeView === 'home'} />
 
       <div className="relative z-10 min-h-screen flex flex-col">
       <PriceDropToast
@@ -611,6 +595,7 @@ export default function App() {
             }}
             catalog={catalog}
             currency={currency}
+            theme={theme}
             onContinueBuild={() => setActiveView('builder')}
             onOpenSystemBuilder={() => setActiveView('builder')}
             onStartSelfPick={() => setActiveView('catalog')}
