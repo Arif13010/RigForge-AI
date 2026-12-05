@@ -160,6 +160,31 @@
     border-color: rgba(5, 150, 105, 0.3);
     color: #059669;
   }
+
+  .rigforge-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: rigforge-marquee 32s linear infinite;
+  }
+
+  .rigforge-marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes rigforge-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rigforge-marquee-track {
+      animation: none;
+    }
+  }
 }
 
 /* Custom Scrollbars */

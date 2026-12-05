@@ -556,7 +556,7 @@ export default function App() {
       </div>
 
       {/* Interactive 3D Hardware Studio Backdrop */}
-      <Background3DHardware theme={theme} />
+      <Background3DHardware theme={theme} scrollInteractive={activeView === 'home'} />
 
       <div className="relative z-10 min-h-screen flex flex-col">
       <PriceDropToast

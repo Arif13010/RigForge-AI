@@ -3,6 +3,7 @@ import * as THREE from 'three';
 
 interface Background3DHardwareProps {
   theme: 'dark' | 'light';
+  scrollInteractive?: boolean;
 }
 
 /**
@@ -13,10 +14,15 @@ interface Background3DHardwareProps {
  * Tuned with high-contrast anodized graphite, brushed aluminum, and copper/emerald materials
  * so every silhouette and specular edge pops in both Dark and Light themes.
  */
-export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ theme }) => {
+export const Background3DHardware: React.FC<Background3DHardwareProps> = ({
+  theme,
+  scrollInteractive = false,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const scrollInteractiveRef = useRef(scrollInteractive);
+  scrollInteractiveRef.current = scrollInteractive;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -398,8 +404,9 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
     const particles = new THREE.Points(pGeo, pMat);
     scene.add(particles);
 
-    // Pointer & Resize Listeners
+    // Pointer, Scroll & Resize Listeners
     const pointer = { x: 0, y: 0 };
+    let smoothScroll = 0;
     const onPointerMove = (e: PointerEvent) => {
       pointer.x = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
       pointer.y = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
@@ -422,6 +429,18 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
       const t = prefersReducedMotion ? 0 : clock.getElapsedTime();
       const isLight = themeRef.current === 'light';
 
+      // Normalized scroll progress (0..1) on the Overview landing view
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      const rawScroll =
+        scrollInteractiveRef.current && !prefersReducedMotion
+          ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1)
+          : 0;
+      smoothScroll += (rawScroll - smoothScroll) * 0.08;
+      const sp = smoothScroll;
+
       // Theme-calibrated studio lighting & contrast materials
       fog.color.setHex(isLight ? 0xeef2f7 : 0x05060b);
       fog.density = isLight ? 0.018 : 0.026;
@@ -434,37 +453,53 @@ export const Background3DHardware: React.FC<Background3DHardwareProps> = ({ them
       finMetalMat.color.setHex(isLight ? 0x94a3b8 : 0xcbd5e1);
 
       cadRingOuterMat.color.setHex(isLight ? 0x059669 : 0x10b981);
-      cadRingOuterMat.opacity = isLight ? 0.36 : 0.28;
+      cadRingOuterMat.opacity = (isLight ? 0.36 : 0.28) + sp * 0.14;
       cadRingInnerMat.color.setHex(isLight ? 0x0284c7 : 0x38bdf8);
-      cadRingInnerMat.opacity = isLight ? 0.32 : 0.22;
+      cadRingInnerMat.opacity = (isLight ? 0.32 : 0.22) + sp * 0.14;
       tickMat.color.setHex(isLight ? 0x059669 : 0x10b981);
-      tickMat.opacity = isLight ? 0.42 : 0.34;
+      tickMat.opacity = (isLight ? 0.42 : 0.34) + sp * 0.16;
       pMat.color.setHex(isLight ? 0x0284c7 : 0x34d399);
       pMat.opacity = isLight ? 0.48 : 0.55;
 
       // Smooth RGB RAM cycle
-      rgbLedMat.emissive.setHSL((t * 0.07) % 1, 0.85, isLight ? 0.45 : 0.55);
+      rgbLedMat.emissive.setHSL((t * 0.07 + sp * 0.35) % 1, 0.85, isLight ? 0.45 : 0.55);
 
-      // Spin Triple GPU Fans
+      // Spin Triple GPU Fans (accelerates subtly as scroll enters thermal inspection)
+      const fanSpeedBoost = 1 + sp * 1.4;
       gpuRotors.forEach((rotor, idx) => {
-        rotor.rotation.z = t * (4.4 + idx * 0.35);
+        rotor.rotation.z = t * (4.4 + idx * 0.35) * fanSpeedBoost;
       });
 
-      // Gentle 3D sculptural float & pointer parallax
-      gpuGroup.position.y = 0.85 + Math.sin(t * 0.65) * 0.15;
-      gpuGroup.rotation.y = -0.58 + Math.sin(t * 0.32) * 0.1 + pointer.x * 0.14;
-      gpuGroup.rotation.x = 0.24 + pointer.y * 0.09;
+      // Scroll-choreographed 3D hardware staging:
+      // Stage A (0..0.35): Hero framing -> Stage B (0.35..0.7): Close-up GPU/VRM orbit -> Stage C (0.7..1.0): CAD blueprint elevation
+      const archWave = Math.sin(sp * Math.PI);
+      gpuGroup.position.x = 4.15 - archWave * 1.35 + sp * 0.3;
+      gpuGroup.position.y = 0.85 + Math.sin(t * 0.65) * 0.15 - sp * 0.45;
+      gpuGroup.position.z = -1.0 + archWave * 1.55;
+      gpuGroup.rotation.y = -0.58 + sp * 2.15 + Math.sin(t * 0.32) * 0.1 + pointer.x * 0.14;
+      gpuGroup.rotation.x = 0.24 + archWave * 0.22 + pointer.y * 0.09;
 
-      moboGroup.position.y = -0.15 + Math.cos(t * 0.7) * 0.14;
-      moboGroup.rotation.y = 0.52 + Math.cos(t * 0.36) * 0.1 + pointer.x * 0.12;
-      moboGroup.rotation.x = 0.2 - pointer.y * 0.08;
+      moboGroup.position.x = -4.35 + archWave * 1.15 - sp * 0.2;
+      moboGroup.position.y = -0.15 + Math.cos(t * 0.7) * 0.14 + sp * 0.5;
+      moboGroup.position.z = -1.3 - sp * 0.6 + Math.cos(sp * Math.PI) * 0.4;
+      moboGroup.rotation.y = 0.52 - sp * 1.65 + Math.cos(t * 0.36) * 0.1 + pointer.x * 0.12;
+      moboGroup.rotation.x = 0.2 + sp * 0.25 - pointer.y * 0.08;
 
-      tickRing.rotation.y = t * 0.08;
-      particles.rotation.y = t * 0.018;
+      cadStage.position.y = -1.8 + sp * 0.85;
+      cadStage.rotation.x = -0.28 - sp * 0.32;
+      const ringScale = 1 + sp * 0.24;
+      cadStage.scale.set(ringScale, ringScale, ringScale);
 
-      camera.position.x += (pointer.x * 0.45 - camera.position.x) * 0.04;
-      camera.position.y += (0.35 + pointer.y * 0.25 - camera.position.y) * 0.04;
-      camera.lookAt(0, 0, -0.8);
+      tickRing.rotation.y = t * 0.08 + sp * 1.4;
+      particles.rotation.y = t * 0.018 + sp * 0.4;
+
+      const targetCamX = pointer.x * 0.45 + Math.sin(sp * Math.PI * 2) * 0.75;
+      const targetCamY = 0.35 + pointer.y * 0.25 + sp * 0.65;
+      const targetCamZ = 9.8 - archWave * 2.1 + sp * 0.8;
+      camera.position.x += (targetCamX - camera.position.x) * 0.05;
+      camera.position.y += (targetCamY - camera.position.y) * 0.05;
+      camera.position.z += (targetCamZ - camera.position.z) * 0.05;
+      camera.lookAt(0, sp * 0.15, -0.8);
 
       renderer.render(scene, camera);
     };
