@@ -21,7 +21,6 @@ import {
 import { Product } from '../types';
 import { STARTER_BUILD_GUIDES, StarterBuildGuide } from '../data/starterBuilds';
 import { CurrencyCode, formatPrice } from '../utils/currency';
-import { Background3DHardware } from './Background3DHardware';
 
 interface LandingPageProps {
   hasActiveBuild: boolean;
@@ -33,7 +32,6 @@ interface LandingPageProps {
   };
   catalog: Product[];
   currency: CurrencyCode;
-  theme?: 'dark' | 'light';
   onContinueBuild: () => void;
   onOpenSystemBuilder: () => void;
   onStartSelfPick: () => void;
@@ -126,7 +124,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   activeBuildSummary,
   catalog,
   currency,
-  theme = 'dark',
   onContinueBuild,
   onOpenSystemBuilder,
   onStartSelfPick,
@@ -281,7 +278,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full studio-surface text-emerald-400 light:text-emerald-700 text-[11px] font-mono font-bold uppercase tracking-[0.18em]"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>RigForge AI · 3D Precision Hardware Architecture</span>
+            <span>RigForge AI · Precision Hardware Studio</span>
           </motion.div>
 
           <motion.h1
@@ -307,8 +304,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             transition={{ duration: 0.55, delay: 0.12 }}
             className="text-sm sm:text-base md:text-lg text-white/70 light:text-slate-600 leading-relaxed max-w-2xl mx-auto"
           >
-            Scroll to inspect the 3D hardware studio. Every socket rule, millimeter clearance,
-            PSU transient spike simulation, and India ₹ / Global $ retailer link—verified in real time.
+            Every socket rule, millimeter clearance, PSU transient spike simulation,
+            and India ₹ / Global $ retailer link—verified in real time.
           </motion.p>
 
           <motion.div
@@ -345,27 +342,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </motion.div>
 
-          {/* Compact Telemetry Strip + Dedicated Framed 3D Showcase Viewport */}
-          <div className="pt-4 flex flex-col items-center gap-6">
+          {/* Compact Telemetry Strip + Scroll Prompt */}
+          <div className="pt-4 flex flex-col items-center gap-4">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-mono text-white/65 light:text-slate-600">
               <span className="px-3 py-1 rounded-lg studio-surface">{skuCount} VERIFIED SKUS</span>
               <span className="px-3 py-1 rounded-lg studio-surface">8 CLEARANCE GATES</span>
               <span className="px-3 py-1 rounded-lg studio-surface">INDIA ₹ &amp; GLOBAL $</span>
-            </div>
-
-            <div className="w-full h-[300px] sm:h-[360px] rounded-3xl studio-surface relative overflow-hidden">
-              <Background3DHardware
-                theme={theme}
-                scrollInteractive
-                activeStage={activeStage}
-                embedded
-              />
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/55 light:text-slate-500 pointer-events-none">
-                <span>Kinetic 3D Studio · Move Cursor &amp; Scroll</span>
-                <span className="text-emerald-400 light:text-emerald-700 font-bold">
-                  Stage {currentStage.code} / 04
-                </span>
-              </div>
             </div>
 
             <button
@@ -373,7 +355,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToRef(stageSectionRef)}
               className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400/90 light:text-emerald-700 hover:text-emerald-300 cursor-pointer"
             >
-              <span>Scroll 3D Inspection</span>
+              <span>Explore Build Architecture</span>
               <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
             </button>
           </div>
@@ -569,9 +551,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white/[0.03] light:bg-slate-900/[0.04]">
-                  <div className="text-[10px] font-mono text-white/50 light:text-slate-500">3D INSPECTOR</div>
+                  <div className="text-[10px] font-mono text-white/50 light:text-slate-500">CLEARANCE CHECK</div>
                   <div className="text-sm font-extrabold font-mono text-sky-400 light:text-sky-700 mt-0.5">
-                    SCROLL SYNCED
+                    MILLIMETER EXACT
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white/[0.03] light:bg-slate-900/[0.04]">

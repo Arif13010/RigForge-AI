@@ -595,7 +595,6 @@ export default function App() {
             }}
             catalog={catalog}
             currency={currency}
-            theme={theme}
             onContinueBuild={() => setActiveView('builder')}
             onOpenSystemBuilder={() => setActiveView('builder')}
             onStartSelfPick={() => setActiveView('catalog')}
