@@ -1,32 +1,38 @@
 @import "tailwindcss";
 @custom-variant light (&:where(.light, .light *));
 
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
   :root {
-    --bg-canvas: #05060b;
-    --bg-panel: #0b0d14;
-    --bg-card: #11131d;
-    --bg-hover: #181b28;
-    --border-subtle: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --text-heading: #f8fafc;
-    --text-body: #cbd5e1;
-    --text-muted: #64748b;
+    --bg-canvas: #09090b;
+    --bg-panel: #121215;
+    --bg-card: #121215;
+    --bg-hover: #18181b;
+    --border-subtle: rgba(244, 244, 245, 0.12);
+    --border-strong: rgba(244, 244, 245, 0.22);
+    --text-heading: #f4f4f5;
+    --text-body: rgba(244, 244, 245, 0.72);
+    --text-muted: rgba(244, 244, 245, 0.54);
     --accent: #10b981;
-    --accent-glow: rgba(16, 185, 129, 0.18);
+    --accent-glow: rgba(16, 185, 129, 0.14);
     color-scheme: dark;
   }
 
   .light {
-    --bg-canvas: #eef2f7;
+    --bg-canvas: #fafafa;
     --bg-panel: #ffffff;
     --bg-card: #ffffff;
-    --bg-hover: #e2e8f0;
-    --border-subtle: rgba(15, 23, 42, 0.1);
-    --border-strong: rgba(15, 23, 42, 0.2);
-    --text-heading: #0f172a;
-    --text-body: #334155;
-    --text-muted: #64748b;
+    --bg-hover: #f4f4f5;
+    --border-subtle: rgba(9, 9, 11, 0.12);
+    --border-strong: rgba(9, 9, 11, 0.22);
+    --text-heading: #09090b;
+    --text-body: rgba(9, 9, 11, 0.72);
+    --text-muted: rgba(9, 9, 11, 0.56);
     --accent: #059669;
     --accent-glow: rgba(5, 150, 105, 0.12);
     color-scheme: light;
@@ -35,66 +41,35 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-body);
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: var(--font-sans);
+    transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
 @layer utilities {
   .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  }
-
-  /* Configurator studio CAD blueprint grid background */
-  .configurator-grid {
-    background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-      linear-gradient(to right, rgba(16, 185, 129, 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(16, 185, 129, 0.07) 1px, transparent 1px);
-    mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 35%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 35%, transparent 100%);
-  }
-
-  .light .configurator-grid {
-    background-image:
-      linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
-      linear-gradient(to right, rgba(5, 150, 105, 0.12) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(5, 150, 105, 0.12) 1px, transparent 1px);
-  }
-
-  .rigforge-dot-matrix {
-    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-    background-size: 20px 20px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 100%);
-  }
-
-  .light .rigforge-dot-matrix {
-    background-image: radial-gradient(rgba(15, 23, 42, 0.16) 1px, transparent 1px);
+    font-family: var(--font-sans);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
   }
 
   .serif-italic {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-serif);
     font-style: italic;
   }
 
-  .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-subtle);
+  .rf-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
   }
 
-  .light .glass {
-    background: rgba(255, 255, 255, 0.85);
+  .glass {
+    background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
   }
 
   .glass-card {
     background: var(--bg-card);
-    backdrop-filter: blur(12px);
     border: 1px solid var(--border-subtle);
   }
 
@@ -104,25 +79,17 @@
   }
 
   .card-interactive {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .card-interactive:hover {
-    transform: translateY(-3px);
-    border-color: rgba(16, 185, 129, 0.5);
-    box-shadow: 0 18px 40px -12px rgba(16, 185, 129, 0.2), 0 0 0 1px rgba(16, 185, 129, 0.15);
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover);
   }
 
   .studio-surface {
-    background: #0d1018;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.75);
-  }
-
-  .light .studio-surface {
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.09);
-    box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.12);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
   }
 
   /* Key Spec Tag Badge */
@@ -130,58 +97,22 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.375rem;
-    font-size: 0.6875rem; /* 11px */
-    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
     line-height: 1;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    border: 1px solid var(--border-subtle);
     color: var(--text-body);
     white-space: nowrap;
   }
 
-  .light .spec-tag {
-    background: rgba(0, 0, 0, 0.04);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: var(--text-body);
-  }
-
   .spec-tag-accent {
-    background: rgba(16, 185, 129, 0.12);
-    border-color: rgba(16, 185, 129, 0.3);
-    color: #10b981;
-  }
-
-  .light .spec-tag-accent {
-    background: rgba(5, 150, 105, 0.12);
-    border-color: rgba(5, 150, 105, 0.3);
-    color: #059669;
-  }
-
-  .rigforge-marquee-track {
-    display: flex;
-    width: max-content;
-    animation: rigforge-marquee 32s linear infinite;
-  }
-
-  .rigforge-marquee-track:hover {
-    animation-play-state: paused;
-  }
-
-  @keyframes rigforge-marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rigforge-marquee-track {
-      animation: none;
-    }
+    background: var(--accent-glow);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: var(--accent);
   }
 }
 
@@ -192,17 +123,15 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 9999px;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
+  background: var(--border-strong);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(16, 185, 129, 0.6);
+  background: var(--accent);
 }
 
 /* Completely Hide Horizontal Scrollbars across Header & App Navigation Rows */
@@ -223,22 +152,6 @@
   height: 0 !important;
 }
 
-.header-scrollbar::-webkit-scrollbar-track,
-.custom-scrollbar::-webkit-scrollbar-track,
-.no-scrollbar::-webkit-scrollbar-track,
-.scrollbar-none::-webkit-scrollbar-track {
-  display: none !important;
-  background: transparent !important;
-}
-
-.header-scrollbar::-webkit-scrollbar-thumb,
-.custom-scrollbar::-webkit-scrollbar-thumb,
-.no-scrollbar::-webkit-scrollbar-thumb,
-.scrollbar-none::-webkit-scrollbar-thumb {
-  display: none !important;
-  background: transparent !important;
-}
-
 /* Print to PDF Document Styles */
 @media print {
   @page {
@@ -248,19 +161,17 @@
 
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #09090b !important;
     font-family: system-ui, -apple-system, sans-serif !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Hide app root and any modal overlay element during browser print */
   #root,
   .no-print {
     display: none !important;
   }
 
-  /* Standalone top-level portal for print spec sheet */
   #printable-spec-sheet {
     display: block !important;
     position: absolute !important;
@@ -270,8 +181,7 @@
     margin: 0 !important;
     padding: 24px !important;
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #09090b !important;
     box-sizing: border-box !important;
   }
 }
-

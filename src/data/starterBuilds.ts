@@ -52,7 +52,7 @@ export const STARTER_BUILD_GUIDES: StarterBuildGuide[] = [
   },
   {
     id: 'creator-workstation',
-    title: '4K Gaming & AI Creator Beast',
+    title: '4K Gaming & Creator Workstation',
     badge: 'Creator / AI',
     tagline: '20-core Intel compute + RTX 4080 Super 16GB + 64GB DDR5 for Blender & 4K.',
     targetResolution: '4K Ultra · 90+ FPS',

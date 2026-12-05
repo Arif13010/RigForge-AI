@@ -523,24 +523,9 @@ export default function App() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[#07090f] light:bg-[#f6f8fb] flex flex-col text-[#E5E5E5] light:text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden transition-colors duration-300">
-      {/* Subtle Clean Studio Glow (zero distracting grid/3D overlap behind text) */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute inset-0 transition-opacity duration-500 light:opacity-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 75% 45% at 50% -12%, rgba(16, 185, 129, 0.10), transparent 72%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-0 transition-opacity duration-500 light:opacity-100"
-          style={{
-            background:
-              'radial-gradient(ellipse 75% 45% at 50% -10%, rgba(5, 150, 105, 0.07), transparent 72%)',
-          }}
-        />
-      </div>
+    <div className="relative min-h-screen bg-[#09090B] light:bg-[#FAFAFA] flex flex-col text-[#F4F4F5] light:text-[#09090B] font-sans antialiased selection:bg-[#10B981] selection:text-[#09090B] overflow-x-hidden transition-colors duration-200">
+      {/* Subtle Architectural Noise Overlay (opacity: 0.035) */}
+      <div className="fixed inset-0 pointer-events-none z-0 rf-grain" aria-hidden="true" />
 
       <div className="relative z-10 min-h-screen flex flex-col">
       <PriceDropToast
