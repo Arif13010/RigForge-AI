@@ -284,6 +284,10 @@ export function calculateFutureProofScore(
   } else {
     const wattage = psu.wattage || 600;
     const headroom = wattage / (estimatedSystemWattage || 350);
+    const gpuNeeds12Vhpwr = Boolean(
+      gpu && gpu.category === 'gpu' && /12vhpwr|16-pin/i.test(gpu.powerConnectors || '')
+    );
+    const psuHasAtx3 = /atx\s*3|pcie\s*5|12vhpwr/i.test(`${psu.name} ${psu.description}`);
     if (headroom < 1.15) {
       scores.push({
         category: 'psu',
@@ -291,7 +295,16 @@ export function calculateFutureProofScore(
         score: 45,
         reasonBeginner: 'Power supply is close to its limit like a full electrical breaker — future upgrade parts won’t fit.',
         reasonEnthusiast: `Wattage capacity (${wattage}W) provides less than 15% transient power spike headroom over system draw (${estimatedSystemWattage}W).`,
-        suggestedUpgrade: 'Upgrade PSU to a 750W or 850W 80+ Gold power supply for safe GPU upgrade room.',
+        suggestedUpgrade: 'Upgrade PSU to an 850W 80+ Gold ATX 3.0 modular power supply for safe GPU upgrade room.',
+      });
+    } else if (gpuNeeds12Vhpwr && (!psu.modular || !psuHasAtx3)) {
+      scores.push({
+        category: 'psu',
+        name: psu.name,
+        score: 68,
+        reasonBeginner: 'Your graphics card uses a newer 16-pin power plug, while this power supply is older/non-modular and relies on adapters.',
+        reasonEnthusiast: `${psu.name} lacks native ATX 3.0 / 12VHPWR cabling for ${gpu?.name} and is non-modular, limiting transient spike resilience and clean cable routing.`,
+        suggestedUpgrade: 'Step up to an 850W 80+ Gold ATX 3.0 modular PSU with native 12VHPWR (e.g., MSI MAG A850GL or Corsair RM850e).',
       });
     } else if (headroom < 1.35) {
       scores.push({
@@ -325,15 +338,25 @@ export function calculateFutureProofScore(
   // Map 0-100 score to estimated years (1.0 to 5.5 years)
   const estimatedYears = Math.min(5.5, Math.max(1.0, Math.round((0.8 + (overallScore / 100) * 4.7) * 10) / 10));
 
-  const explanation = tone === 'beginner' ? weakest.reasonBeginner : weakest.reasonEnthusiast;
+  const explanation =
+    weakest.score >= 95
+      ? tone === 'beginner'
+        ? 'All core parts meet modern longevity standards with no immediate bottleneck for 5+ years.'
+        : 'Every scored subsystem (VRAM, DDR5 capacity, core count, NVMe, platform, PSU headroom) clears current 5-year longevity baselines.'
+      : tone === 'beginner'
+      ? weakest.reasonBeginner
+      : weakest.reasonEnthusiast;
 
   return {
     score: overallScore,
     estimatedYears,
     limitingComponent: weakest.category,
-    limitingComponentName: weakest.name,
+    limitingComponentName: weakest.score >= 95 ? 'None (All Balanced)' : weakest.name,
     limitingComponentReason: explanation,
-    suggestedUpgrade: weakest.suggestedUpgrade,
+    suggestedUpgrade:
+      weakest.score >= 95
+        ? 'No urgent upgrade needed — monitor GPU and PSU headroom only if moving to a flagship next-gen card.'
+        : weakest.suggestedUpgrade,
     explanation,
   };
 }

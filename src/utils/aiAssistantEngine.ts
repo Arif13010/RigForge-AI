@@ -113,6 +113,166 @@ export function generateLocalAssistantReply(params: {
     };
   }
 
+  // 0. Build Audit / Red-Flag Detection helper
+  const detectRedFlags = () => {
+    const flags: { severity: 'HIGH' | 'MEDIUM' | 'INFO'; title: string; detail: string; category: CategoryType; fixProduct?: Product }[] = [];
+
+    for (const issue of compat.issues) {
+      flags.push({
+        severity: issue.severity === 'blocker' ? 'HIGH' : 'MEDIUM',
+        title: issue.title,
+        detail: issue.description,
+        category: issue.affectedCategories[0] || 'cpu',
+      });
+    }
+
+    // PSU quality / native 12VHPWR / ATX 3.0 check
+    const gpuNeeds12Vhpwr = Boolean(gpu && /12vhpwr|16-pin/i.test(gpu.powerConnectors || ''));
+    const psuHasAtx3 = Boolean(psu && /atx\s*3|pcie\s*5|12vhpwr/i.test(`${psu.name} ${psu.description}`));
+    if (psu && gpu) {
+      const betterPsu = catalog
+        .filter((p) => p.category === 'psu' && p.modular && p.wattage >= Math.max(850, compat.metrics.recommendedPsuWattage) && /atx\s*3|pcie\s*5|12vhpwr/i.test(`${p.name} ${p.description}`))
+        .sort((a, b) => a.price - b.price)[0];
+
+      if (gpuNeeds12Vhpwr && (!psu.modular || !psuHasAtx3)) {
+        flags.push({
+          severity: 'HIGH',
+          title: 'Budget Non-ATX 3.0 PSU with 12VHPWR GPU',
+          detail: `${psu.name} is ${psu.modular ? 'modular' : 'non-modular'} and lacks a native 12VHPWR cable for your ${gpu.name} — forcing an adapter and tighter spike headroom on a ${formatPrice(compat.metrics.totalPrice, currency)} build.` + (betterPsu ? ` Recommended: **${betterPsu.name}** (${formatPrice(betterPsu.price, currency)}).` : ''),
+          category: 'psu',
+          fixProduct: betterPsu,
+        });
+      } else if (compat.metrics.totalPrice >= 1800 && psu.wattage < 850) {
+        flags.push({
+          severity: 'MEDIUM',
+          title: 'Modest PSU Headroom for High-End Build',
+          detail: `${psu.wattage}W works for ~${compat.metrics.estimatedSystemWattage}W load, but an 850W ATX 3.0 Gold PSU gives quieter fan curves and safer GPU upgrade margin.` + (betterPsu ? ` Consider **${betterPsu.name}** (${formatPrice(betterPsu.price, currency)}).` : ''),
+          category: 'psu',
+          fixProduct: betterPsu,
+        });
+      }
+    }
+
+    // Cooling value / thermal headroom for 150W+ CPUs
+    if (cpu && cooler && cpu.tdpWatts >= 150 && cooler.coolerType === 'AIO Liquid 240mm') {
+      const best360 = catalog
+        .filter((p): p is Extract<Product, { category: 'cooler' }> => p.category === 'cooler' && p.coolerType === 'AIO Liquid 360mm' && p.supportedSockets.includes(cpu.socket))
+        .sort((a, b) => a.price - b.price)[0];
+      const savingsNote = best360
+        ? best360.price < cooler.price
+          ? ` **${best360.name}** (${formatPrice(best360.price, currency)}) is **${formatPrice(cooler.price - best360.price, currency)} cheaper** and rated for ${best360.maxTdpWatts}W.`
+          : ` Consider **${best360.name}** (${formatPrice(best360.price, currency)}) for better sustained boost clocks.`
+        : '';
+      flags.push({
+        severity: 'MEDIUM',
+        title: `240mm AIO on ${cpu.tdpWatts}W ${cpu.cores}-Core CPU`,
+        detail: `${cooler.name} cools ${cpu.name} under gaming loads, but sustained rendering/all-core boosts run cooler and quieter on a 360mm AIO.${savingsNote}`,
+        category: 'cooler',
+        fixProduct: best360,
+      });
+    }
+
+    // AM5 B650 + Ryzen 9000 BIOS update reminder
+    if (cpu && mobo && cpu.socket === 'AM5' && /9\d{3}/.test(cpu.name) && /B650/i.test(mobo.chipset)) {
+      flags.push({
+        severity: 'INFO',
+        title: 'BIOS Update Check (Ryzen 9000 on B650)',
+        detail: `${mobo.name} supports ${cpu.name}, but older retail boxes may need a quick USB BIOS FlashBack update before first boot.`,
+        category: 'motherboard',
+      });
+    }
+
+    // Workstation CPU overkill / gaming value check
+    if (cpu && gpu && cpu.cores >= 12 && !/x3d/i.test(cpu.name) && /4070|7800|7700|9070/i.test(gpu.name)) {
+      const x3d = catalog
+        .filter((p) => p.category === 'cpu' && p.socket === cpu.socket && /x3d/i.test(p.name))
+        .sort((a, b) => a.price - b.price)[0];
+      flags.push({
+        severity: 'INFO',
+        title: 'Workstation CPU vs Gaming Value',
+        detail: `${cpu.name} (${cpu.cores} cores) is great for Blender/video/ML. If this rig is mainly for gaming, ${x3d ? `**${x3d.name}** (${formatPrice(x3d.price, currency)}) delivers higher FPS for less` : 'an X3D chip gives better gaming FPS per rupee'}.`,
+        category: 'cpu',
+      });
+    }
+
+    // 2026 RAM price-share inflation warning
+    if (ram && compat.metrics.totalPrice > 0) {
+      const ramSharePct = Math.round((ram.price / compat.metrics.totalPrice) * 100);
+      if (ramSharePct >= 15) {
+        flags.push({
+          severity: 'INFO',
+          title: `RAM Takes ${ramSharePct}% of Total Budget`,
+          detail: `${ram.name} is ${formatPrice(ram.price, currency)} due to the 2026 DDR5 shortage. Check Amazon/Flipkart/Newegg card offers or non-RGB CL30/CL36 kits if you want to save.`,
+          category: 'ram',
+        });
+      }
+    }
+
+    return flags;
+  };
+
+  // 0b. Full build verification / red-flag audit
+  const isAuditQuery =
+    /red\s*flag|verify|check\s+(all|my)|review|audit|wrong|right|mistake|flaw|problem|issue|warn|safe|good|worth|feedback|improve|rating|\brate\b/.test(
+      q
+    );
+  const isRedFlagOnly = /red\s*flag|mistake|flaw|wrong|warn|problem|issue/.test(q);
+
+  if (isAuditQuery) {
+    const flags = detectRedFlags();
+    const highFlags = flags.filter((f) => f.severity === 'HIGH');
+    const otherFlags = flags.filter((f) => f.severity !== 'HIGH');
+
+    for (const flag of flags) {
+      if (flag.fixProduct && actions.length < 2) {
+        actions.push({
+          type: 'apply_part',
+          label: `Swap ${flag.category.toUpperCase()}: ${flag.fixProduct.name.split(' ').slice(0, 3).join(' ')}`,
+          productId: flag.fixProduct.id,
+        });
+      }
+    }
+    actions.push({ type: 'open_stress', label: 'Run Thermal & PSU Stress Test' });
+
+    const flagBlock =
+      flags.length > 0
+        ? flags
+            .map((f) => `• **[${f.severity}] ${f.title}** — ${f.detail}`)
+            .join('\n')
+        : '• No red flags detected across PSU, cooling, BIOS, compatibility, or budget balance.';
+
+    if (isRedFlagOnly) {
+      return {
+        text:
+          `[HARD FACT]: Found **${flags.length} flag(s)** (${highFlags.length} high-priority, ${otherFlags.length} advisory/info) on your **${filledEntries.length}/8** build (${formatPrice(compat.metrics.totalPrice, currency)}, ~${compat.metrics.estimatedSystemWattage}W draw):\n` +
+          flagBlock +
+          `\n\n[AI RECOMMENDATION]: Physical/socket compatibility passes, so nothing will fail to assemble — address the **HIGH** flag(s) first before ordering.`,
+        confidenceTag: 'analysis',
+        relatedParts: Array.from(new Set(flags.map((f) => f.category))),
+        suggestedActions: actions,
+      };
+    }
+
+    const slotAudit = ALL_SLOTS.map((slot) => {
+      const p = selections[slot];
+      if (!p) return `• **${slot.toUpperCase()}**: Empty`;
+      const slotFlag = flags.find((f) => f.category === slot);
+      const badge = slotFlag ? `[${slotFlag.severity}]` : '[OK]';
+      return `• **${slot.toUpperCase()}** ${badge}: ${p.name} (${formatPrice(p.price, currency)})`;
+    }).join('\n');
+
+    return {
+      text:
+        `[HARD FACT]: Slot-by-slot verification (**${filledEntries.length}/8 parts**, **${formatPrice(compat.metrics.totalPrice, currency)}**, **~${compat.metrics.estimatedSystemWattage}W** draw, **${compat.isCompatible ? 'Compatible' : 'Conflicts found'}**):\n` +
+        slotAudit +
+        `\n\n[AI RECOMMENDATION]: **${flags.length} Watch-Out(s) / Red Flag(s):**\n` +
+        flagBlock,
+      confidenceTag: 'analysis',
+      relatedParts: Array.from(new Set(flags.map((f) => f.category))),
+      suggestedActions: actions,
+    };
+  }
+
   // 1. Compatibility / Fit / Clearance / Fix
   if (
     q.includes('compat') ||

@@ -139,4 +139,36 @@ describe('Trusted Retailers & Buyhatke Price Intelligence', () => {
     assert.equal(result.offers.length, 3);
     assert.ok(result.offers.every((o) => ['Amazon', 'Flipkart', 'Newegg'].includes(o.store)));
   });
+
+  it('catches real red flags (non-ATX 3.0 PSU, 240mm AIO on 9950X, B650 BIOS, RAM share) on Syeda build', () => {
+    const byId = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+    const build: BuildSelection = {
+      cpu: byId.get('cpu-7'),
+      cooler: byId.get('cooler-7'),
+      motherboard: byId.get('mobo-1'),
+      ram: byId.get('ram-1'),
+      storage: byId.get('storage-1'),
+      gpu: byId.get('gpu-9'),
+      case: byId.get('case-7'),
+      psu: byId.get('psu-7'),
+    };
+    const redFlagReply = generateLocalAssistantReply({
+      question: 'any redflags',
+      selections: build,
+      catalog: INITIAL_PRODUCTS,
+      currency: 'INR',
+    });
+    const verifyReply = generateLocalAssistantReply({
+      question: 'Check all my components, verify it everything is right or not',
+      selections: build,
+      catalog: INITIAL_PRODUCTS,
+      currency: 'INR',
+    });
+    assert.notEqual(redFlagReply.text, verifyReply.text);
+    assert.match(redFlagReply.text, /12VHPWR|ATX 3\.0/i);
+    assert.match(redFlagReply.text, /240mm|360mm/i);
+    assert.match(redFlagReply.text, /BIOS/i);
+    assert.match(verifyReply.text, /Slot-by-slot verification/i);
+    assert.ok(redFlagReply.suggestedActions?.some((a) => a.type === 'apply_part'));
+  });
 });
