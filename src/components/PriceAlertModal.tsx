@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, BellOff, X, Check, Sparkles, TrendingDown, AlertCircle, RefreshCw, Zap } from 'lucide-react';
 import { PriceAlert, Product } from '../types';
+import { CurrencyCode, convertPrice, formatPrice } from '../utils/currency';
 
 interface PriceAlertModalProps {
   isOpen: boolean;
   onClose: () => void;
   product?: Product | null;
   alerts: PriceAlert[];
+  currency?: CurrencyCode;
   onSetAlert: (productId: string, targetPrice: number) => Promise<void>;
   onRemoveAlert: (productId: string) => Promise<void>;
   onSimulateDrop: (productId?: string) => Promise<void>;
@@ -17,12 +19,11 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
   onClose,
   product,
   alerts,
+  currency = 'INR',
   onSetAlert,
   onRemoveAlert,
   onSimulateDrop,
 }) => {
-  if (!isOpen) return null;
-
   const existingAlert = product ? alerts.find((a) => a.productId === product.id) : null;
   const [targetPrice, setTargetPrice] = useState<number>(
     existingAlert
@@ -35,12 +36,20 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
   const [simulating, setSimulating] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen || !product) return;
+    const match = alerts.find((a) => a.productId === product.id);
+    setTargetPrice(match ? match.targetPrice : Math.round(product.price * 0.9));
+  }, [isOpen, product, alerts]);
+
+  if (!isOpen) return null;
+
   const handleSave = async () => {
     if (!product) return;
     setLoading(true);
     try {
       await onSetAlert(product.id, Number(targetPrice));
-      setSuccessMsg(`Price alert saved! We will notify you when ${product.name} drops below $${targetPrice}.`);
+      setSuccessMsg(`Price alert saved! We will notify you when ${product.name} drops below ${formatPrice(Number(targetPrice), currency)}.`);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e) {
       console.error(e);
@@ -128,7 +137,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
                     <h3 className="font-bold text-sm text-white line-clamp-1">{product.name}</h3>
                     <div className="text-white/60">
                       Current Price:{' '}
-                      <strong className="text-white font-mono font-bold">${product.price}</strong>
+                      <strong className="text-white font-mono font-bold">{formatPrice(product.price, currency)}</strong>
                     </div>
                   </div>
                 </div>
@@ -148,7 +157,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
               {/* Threshold Setter */}
               <div className="space-y-2 pt-2 border-t border-white/10">
                 <label className="block font-semibold text-white/80 uppercase tracking-wider text-[11px]">
-                  Target Price Alert Threshold ($):
+                  Target Price Alert Threshold (USD base{currency === 'INR' ? ` · ≈ ${formatPrice(targetPrice, 'INR')}` : ''}):
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
@@ -175,7 +184,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
                 </div>
 
                 {/* Quick Presets */}
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center flex-wrap gap-2 pt-1">
                   <span className="text-white/40 text-[10px]">Quick presets:</span>
                   {[5, 10, 15, 20].map((pct) => {
                     const presetVal = Math.round(product.price * (1 - pct / 100));
@@ -190,7 +199,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
                             : 'bg-white/5 hover:bg-white/10 text-white/60 border-white/10'
                         }`}
                       >
-                        -{pct}% (${presetVal})
+                        -{pct}% ({currency === 'INR' ? `₹${convertPrice(presetVal, 'INR').toLocaleString('en-IN')}` : `$${presetVal}`})
                       </button>
                     );
                   })}
@@ -256,15 +265,15 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({
                         </div>
                         <div className="flex items-center gap-3 text-white/60 font-mono text-[11px]">
                           <span>
-                            Target: <strong className="text-emerald-400">${alert.targetPrice}</strong>
+                            Target: <strong className="text-emerald-400">{formatPrice(alert.targetPrice, currency)}</strong>
                           </span>
                           <span>
-                            Current: <strong className="text-white">${alert.currentPrice}</strong>
+                            Current: <strong className="text-white">{formatPrice(alert.currentPrice, currency)}</strong>
                           </span>
                           {alert.initialPrice > alert.currentPrice && (
                             <span className="text-emerald-400 font-bold flex items-center gap-0.5">
                               <TrendingDown className="w-3 h-3" />
-                              -${alert.initialPrice - alert.currentPrice}
+                              -{formatPrice(alert.initialPrice - alert.currentPrice, currency)}
                             </span>
                           )}
                         </div>

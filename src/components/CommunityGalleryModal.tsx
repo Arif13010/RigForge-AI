@@ -16,11 +16,13 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { CommunityBuild, BuildSelection, Product } from '../types';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface CommunityGalleryModalProps {
   isOpen: boolean;
   onClose: () => void;
   catalogMap: Map<string, Product>;
+  currency?: CurrencyCode;
   onLoadBuildIntoConfigurator: (selections: BuildSelection, targetBudget?: number) => void;
   onOpenPublishModal: () => void;
 }
@@ -40,9 +42,20 @@ export const CommunityGalleryModal: React.FC<CommunityGalleryModalProps> = ({
   isOpen,
   onClose,
   catalogMap,
+  currency = 'INR',
   onLoadBuildIntoConfigurator,
   onOpenPublishModal,
 }) => {
+  const getLiveTotal = (b: CommunityBuild) => {
+    const entries = Object.values(b.selections || {});
+    if (entries.length === 0) return b.totalPrice;
+    const sum = entries.reduce((acc, item) => {
+      const id = typeof item === 'string' ? item : item?.id;
+      const prod = id ? catalogMap.get(id) : undefined;
+      return acc + (prod ? prod.price : 0);
+    }, 0);
+    return sum > 0 ? sum : b.totalPrice;
+  };
   const [builds, setBuilds] = useState<CommunityBuild[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -237,7 +250,7 @@ export const CommunityGalleryModal: React.FC<CommunityGalleryModalProps> = ({
                       {b.title}
                     </h3>
                     <span className="font-mono font-bold text-emerald-400 text-sm shrink-0">
-                      ${b.totalPrice.toLocaleString()}
+                      {formatPrice(getLiveTotal(b), currency)}
                     </span>
                   </div>
 
@@ -308,7 +321,7 @@ export const CommunityGalleryModal: React.FC<CommunityGalleryModalProps> = ({
               <div className="flex items-center gap-2">
                 <span className="font-bold text-white text-sm">{selectedBuild.title}</span>
                 <span className="text-emerald-400 font-mono font-bold text-sm">
-                  ${selectedBuild.totalPrice.toLocaleString()}
+                  {formatPrice(getLiveTotal(selectedBuild), currency)}
                 </span>
                 <span className="text-[10px] text-white/40 font-mono">by {selectedBuild.authorName}</span>
               </div>

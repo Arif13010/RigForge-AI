@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import * as d3 from 'd3';
 import { DollarSign, PieChart, BarChart3, Info, Sparkles, TrendingUp } from 'lucide-react';
 import { BuildSelection, CategoryType, Product } from '../types';
+import { CurrencyCode, formatCompactPrice, formatPrice } from '../utils/currency';
 
 interface BudgetD3ChartProps {
   selections: BuildSelection;
   totalPrice: number;
   targetBudget?: number;
+  currency?: CurrencyCode;
   onSelectCategory?: (category: CategoryType) => void;
 }
 
@@ -44,6 +46,7 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
   selections,
   totalPrice,
   targetBudget = 2000,
+  currency = 'INR',
   onSelectCategory,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -206,7 +209,7 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
           .attr('font-size', '14px')
           .attr('font-weight', 'bold')
           .attr('font-family', 'monospace')
-          .text(`$${hoveredData.price}`);
+          .text(formatCompactPrice(hoveredData.price, currency));
 
         centerG
           .append('text')
@@ -227,17 +230,17 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
           .append('text')
           .attr('dy', '0.5em')
           .attr('fill', '#10b981')
-          .attr('font-size', '16px')
+          .attr('font-size', '15px')
           .attr('font-weight', 'bold')
           .attr('font-family', 'monospace')
-          .text(`$${totalPrice}`);
+          .text(formatCompactPrice(totalPrice, currency));
 
         centerG
           .append('text')
           .attr('dy', '1.8em')
           .attr('fill', budgetUtilizationPct > 100 ? '#f87171' : '#ffffff66')
           .attr('font-size', '9px')
-          .text(`${budgetUtilizationPct}% of $${targetBudget}`);
+          .text(`${budgetUtilizationPct}% of ${formatCompactPrice(targetBudget, currency)}`);
       }
     } else {
       // Horizontal Stacked Bar Layout
@@ -314,7 +317,7 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
           .attr('fill', '#f59e0b')
           .attr('font-size', '9px')
           .attr('font-weight', 'bold')
-          .text(`BUDGET $${targetBudget}`);
+          .text(`BUDGET ${formatCompactPrice(targetBudget, currency)}`);
       }
 
       // Hover status text
@@ -327,7 +330,7 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
           .attr('fill', hoveredData.color)
           .attr('font-size', '11px')
           .attr('font-weight', 'bold')
-          .text(`${hoveredData.label}: $${hoveredData.price} (${hoveredData.percentage.toFixed(1)}%)`);
+          .text(`${hoveredData.label}: ${formatPrice(hoveredData.price, currency)} (${hoveredData.percentage.toFixed(1)}%)`);
       } else {
         g.append('text')
           .attr('x', barWidth / 2)
@@ -335,10 +338,10 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
           .attr('text-anchor', 'middle')
           .attr('fill', '#ffffff80')
           .attr('font-size', '10px')
-          .text(`Spent: $${totalPrice} / Remaining: $${budgetRemaining}`);
+          .text(`Spent: ${formatCompactPrice(totalPrice, currency)} / Left: ${formatCompactPrice(budgetRemaining, currency)}`);
       }
     }
-  }, [chartData, chartType, totalPrice, targetBudget, hoveredData, budgetUtilizationPct, budgetRemaining, onSelectCategory]);
+  }, [chartData, chartType, totalPrice, targetBudget, currency, hoveredData, budgetUtilizationPct, budgetRemaining, onSelectCategory]);
 
   return (
     <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5 space-y-3">
@@ -414,7 +417,7 @@ export const BudgetD3Chart: React.FC<BudgetD3ChartProps> = ({
                   <span className="truncate font-medium">{item.label}</span>
                 </div>
                 <span className="font-mono font-bold text-white shrink-0">
-                  ${item.price}
+                  {formatCompactPrice(item.price, currency)}
                 </span>
               </button>
             ))}

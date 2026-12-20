@@ -186,6 +186,7 @@ export const AiRecommendModal: React.FC<AiRecommendModalProps> = ({
           primaryUseCases: selectedUseCases,
           brandPreference,
           ignoreBudgetWarning: ignoreWarning,
+          currency,
         }),
       });
 

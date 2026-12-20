@@ -9,7 +9,7 @@ import { detectProactiveSuggestions } from './src/utils/proactiveSuggestionsEngi
 import { processBulkImport, parseCsvToObjects } from './src/utils/bulkImportHelper.js';
 import { calculateFutureProofScore } from './src/utils/futureProofEngine.js';
 import { buildAssistantContextSummary, generateLocalAssistantReply } from './src/utils/aiAssistantEngine.js';
-import type { CurrencyCode } from './src/utils/currency.js';
+import { formatPrice, type CurrencyCode } from './src/utils/currency.js';
 import {
   AiBuildPreferences,
   BuildSelection,
@@ -211,6 +211,8 @@ export async function fetchLivePrice(productId: string, region: 'IN' | 'US' = 'I
         },
       ],
       lastChecked: new Date().toISOString(),
+      catalogLastUpdated: product?.lastUpdated,
+      isEstimated: true,
     };
   }
 
@@ -242,6 +244,8 @@ export async function fetchLivePrice(productId: string, region: 'IN' | 'US' = 'I
       },
     ],
     lastChecked: new Date().toISOString(),
+    catalogLastUpdated: product?.lastUpdated,
+    isEstimated: true,
   };
 }
 
@@ -668,7 +672,9 @@ app.post('/api/ai/recommend-build', async (req, res) => {
       useCase: fallbackUseCase,
       brandPreference,
       ignoreBudgetWarning,
+      currency = 'INR',
     } = req.body;
+    const displayCurrency: CurrencyCode = currency === 'USD' ? 'USD' : 'INR';
 
     const budgetVal = Number(budget) || 1500;
     const primaryUseCases: string[] =
@@ -705,7 +711,7 @@ app.post('/api/ai/recommend-build', async (req, res) => {
         budgetWarning: {
           isTooLow: true,
           minRecommendedBudget: combinedMinBudget,
-          message: `Your target budget of $${budgetVal.toLocaleString()} is too low for the combined demands of: ${selectedNamesStr}. To avoid severe performance bottlenecks, we recommend a budget of at least $${combinedMinBudget.toLocaleString()} or deselecting high-end workstation use cases.`,
+          message: `Your target budget of ${formatPrice(budgetVal, displayCurrency)} is too low for the combined demands of: ${selectedNamesStr}. To avoid severe performance bottlenecks, we recommend a budget of at least ${formatPrice(combinedMinBudget, displayCurrency)} or deselecting high-end workstation use cases.`,
         },
       });
     }
@@ -740,23 +746,26 @@ app.post('/api/ai/recommend-build', async (req, res) => {
       const isX3d = name.includes('x3d');
 
       if (isGamingHeavy) {
-        // Gaming prioritizes X3D cache, boost clock, and value per dollar (6-8 fast cores are ideal)
-        const coreBonus = Math.min(cores, 8) * 6;
-        const x3dBonus = isX3d ? 38 : 0;
-        const socketBonus = cpu.socket === 'AM5' ? 10 : 0;
-        const pricePenalty = cpu.price * 0.14;
-        return boost * 14 + coreBonus + x3dBonus + socketBonus - pricePenalty;
+        // Gaming prioritizes 6-8+ fast cores, X3D cache, and strong single-core boost
+        const coreBonus = Math.min(cores, 12) * 8;
+        const lowCorePenalty = cores < 6 ? -85 : 0;
+        const x3dBonus = isX3d ? 55 : 0;
+        const socketBonus = cpu.socket === 'AM5' ? 14 : cpu.socket === 'LGA1851' ? 8 : 0;
+        const pricePenalty = cpu.price * 0.08;
+        return boost * 18 + coreBonus + x3dBonus + socketBonus + lowCorePenalty - pricePenalty;
       }
 
       // Productivity / creator / mixed workloads reward core count + boost clock
-      const coreScore = Math.min(cores, 24) * 5.5;
-      return boost * 10 + coreScore + (isX3d ? 8 : 0) - cpu.price * 0.06;
+      const coreScore = Math.min(cores, 24) * 7.5;
+      const lowCorePenalty = cores < 6 ? -90 : 0;
+      return boost * 12 + coreScore + (isX3d ? 10 : 0) + lowCorePenalty - cpu.price * 0.05;
     };
 
     const scoreGpu = (gpu: any): number => {
       const vram = Number(gpu.vramGb || 8);
-      const vramBonus = vram >= maxVramGb ? 25 : (vram - maxVramGb) * 6;
-      return gpu.price * 0.22 + vramBonus;
+      const vramBonus = vram >= maxVramGb ? 30 : (vram - maxVramGb) * 8;
+      // Use sub-linear price scaling so flagship GPUs don't force an underpowered CPU bottleneck
+      return Math.sqrt(Math.max(gpu.price, 1)) * 6.5 + vramBonus;
     };
 
     let filteredCpus = [...cpus];
@@ -860,25 +869,56 @@ app.post('/api/ai/recommend-build', async (req, res) => {
       }
     }
 
-    const withinBudget = candidates.filter((c) => c.totalPrice <= budgetVal);
-    const pool =
+    const withinBudget = candidates.filter((c) => {
+      if (c.totalPrice > budgetVal) return false;
+      const report = validateBuildCompatibility({
+        cpu: c.cpu,
+        motherboard: c.mobo,
+        ram: c.ram,
+        gpu: c.gpu,
+        storage: c.storage,
+        psu: c.psu,
+        case: c.pcCase,
+        cooler: c.cooler,
+      });
+      return report.isCompatible;
+    });
+    const budgetCompatibleFallback =
       withinBudget.length > 0
         ? withinBudget
+        : candidates.filter((c) => c.totalPrice <= budgetVal);
+    const balancedPool =
+      budgetVal >= 1200
+        ? budgetCompatibleFallback.filter((c) => (c.cpu.cores || 0) >= 6 && c.gpu.price / Math.max(c.cpu.price, 1) <= 4.2)
+        : budgetCompatibleFallback;
+    const pool =
+      balancedPool.length > 0
+        ? balancedPool
+        : budgetCompatibleFallback.length > 0
+        ? budgetCompatibleFallback
         : [...candidates].sort((a, b) => a.totalPrice - b.totalPrice).slice(0, 5);
 
     const scoreCandidate = (c: ReturnType<typeof pickSupportForPlatform>): number => {
-      const cpuWithinCap = c.cpu.price <= budgetVal * maxCpuShare ? 25 : -25;
+      const cpuWithinCap = c.cpu.price <= budgetVal * maxCpuShare ? 20 : -20;
       const gpuWithinCap = c.gpu.price <= budgetVal * (maxGpuShare + 0.08) ? 10 : 0;
+      const balanceRatio = c.gpu.price / Math.max(c.cpu.price, 1);
+      const balancePenalty =
+        isGamingHeavy && balanceRatio > 3.8
+          ? -(balanceRatio - 3.8) * 35
+          : !isGamingHeavy && balanceRatio > 3.2
+          ? -(balanceRatio - 3.2) * 35
+          : 0;
       const budgetUtilization =
-        c.totalPrice <= budgetVal ? (c.totalPrice / budgetVal) * 20 : -(c.totalPrice - budgetVal) * 0.5;
-      const cpuWeight = isGamingHeavy ? 0.85 : 1.25;
-      const gpuWeight = isGamingHeavy ? 1.35 : 0.95;
+        c.totalPrice <= budgetVal ? (c.totalPrice / budgetVal) * 28 : -(c.totalPrice - budgetVal) * 0.5;
+      const cpuWeight = isGamingHeavy ? 1.05 : 1.3;
+      const gpuWeight = isGamingHeavy ? 1.15 : 0.95;
 
       return (
         scoreCpu(c.cpu) * cpuWeight +
         scoreGpu(c.gpu) * gpuWeight +
         cpuWithinCap +
         gpuWithinCap +
+        balancePenalty +
         budgetUtilization
       );
     };
@@ -938,9 +978,10 @@ Respond ONLY with valid JSON.
 `;
 
     const ai = getGeminiClient();
+    const formattedBudget = formatPrice(budgetVal, displayCurrency);
     let aiExplanation = {
-      title: `${selectedUseCaseDefs[0]?.name || 'Custom'} Blended Build ($${budgetVal})`,
-      reasoning: `To satisfy your combined ${selectedNames} workloads within a $${budgetVal} budget, we balanced GPU graphics rendering power with a fast multi-core CPU and ${selectedRam.capacityGb}GB RAM.`,
+      title: `${selectedUseCaseDefs[0]?.name || 'Custom'} Blended Build (${formattedBudget})`,
+      reasoning: `To satisfy your combined ${selectedNames} workloads within a ${formattedBudget} budget, we balanced GPU graphics rendering power with a fast multi-core CPU and ${selectedRam.capacityGb}GB RAM.`,
       componentHighlights: {
         cpu: `Selected ${selectedCpu.name} to deliver responsive single-core and multi-threaded performance for ${selectedNames}.`,
         gpu: `${selectedGpu.name} delivers high graphical throughput and VRAM allocation tailored for your ${selectedNames} requirements.`,

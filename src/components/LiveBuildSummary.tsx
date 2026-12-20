@@ -35,12 +35,14 @@ import { QuickTips } from './QuickTips';
 import { BudgetD3Chart } from './BudgetD3Chart';
 import { calculateEstimatedPerformance } from '../utils/performanceEstimator';
 import { FutureProofWidget } from './FutureProofWidget';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface LiveBuildSummaryProps {
   selections: BuildSelection;
   compatibilityReport: CompatibilityReport;
   targetBudget?: number;
   tone?: ExplanationTone;
+  currency?: CurrencyCode;
   onRemovePart: (category: CategoryType) => void;
   onSelectCategory: (category: CategoryType) => void;
   onOpenCompatibilityReport: () => void;
@@ -101,6 +103,7 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
   compatibilityReport,
   targetBudget,
   tone = 'beginner',
+  currency = 'INR',
   onRemovePart,
   onSelectCategory,
   onOpenCompatibilityReport,
@@ -249,13 +252,13 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
 
           <div>
             <div className={`font-bold text-xs ${isOverBudget ? 'text-rose-400' : 'text-white'}`}>
-              {filledCoreSlots}/8 Core Slots (${metrics.totalPrice.toLocaleString()})
+              {filledCoreSlots}/8 Core Slots ({formatPrice(metrics.totalPrice, currency)})
             </div>
             <div className="text-[11px] text-white/50 flex items-center gap-1.5 flex-wrap">
               <span>{completionPercentage}% Complete • Health: {healthScore}%</span>
               {isOverBudget && targetBudget && (
                 <span className="text-rose-400 font-bold font-mono text-[10px] shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30">
-                  OVER BUDGET (+${(metrics.totalPrice - targetBudget).toLocaleString()})
+                  OVER BUDGET (+{formatPrice(metrics.totalPrice - targetBudget, currency)})
                 </span>
               )}
             </div>
@@ -491,12 +494,12 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
                   isOverBudget ? 'text-rose-400 font-extrabold' : 'text-emerald-400'
                 }`}
               >
-                ${metrics.totalPrice.toLocaleString()}
+                {formatPrice(metrics.totalPrice, currency)}
               </div>
               {isOverBudget && targetBudget && (
                 <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[11px] font-mono font-bold shrink-0 whitespace-nowrap">
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                  <span className="whitespace-nowrap">OVER BUDGET BY ${(metrics.totalPrice - targetBudget).toLocaleString()}</span>
+                  <span className="whitespace-nowrap">OVER BUDGET BY {formatPrice(metrics.totalPrice - targetBudget, currency)}</span>
                 </div>
               )}
             </div>
@@ -504,7 +507,7 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
             {targetBudget && (
               <div className="text-left sm:text-right">
                 <div className="text-[10px] text-white/40 light:text-slate-500 uppercase font-mono">
-                  Target: ${targetBudget.toLocaleString()}
+                  Target: {formatPrice(targetBudget, currency)}
                 </div>
                 <div
                   className={`text-xs font-semibold mt-0.5 ${
@@ -534,7 +537,7 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
                         {item ? item.name : <span className="italic text-white/30 light:text-slate-400">Not selected</span>}
                       </span>
                       <span className={`font-semibold shrink-0 ml-2 ${item ? 'text-emerald-400' : 'text-white/30 light:text-slate-400'}`}>
-                        ${item ? (item.price || 0).toLocaleString() : 0}
+                        {item ? formatPrice(item.price || 0, currency) : formatPrice(0, currency)}
                       </span>
                     </div>
                   );
@@ -542,7 +545,7 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
               </div>
               <div className="pt-2.5 border-t border-white/10 light:border-slate-300 flex items-center justify-between font-bold text-xs">
                 <span className="text-white light:text-slate-900 uppercase">Exact Live Total Sum:</span>
-                <span className="text-emerald-400 text-sm font-mono">${metrics.totalPrice.toLocaleString()}</span>
+                <span className="text-emerald-400 text-sm font-mono">{formatPrice(metrics.totalPrice, currency)}</span>
               </div>
             </div>
           )}
@@ -698,7 +701,7 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
                 {item ? (
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="font-mono font-bold text-emerald-400 text-xs">
-                      ${item.price}
+                      {formatPrice(item.price, currency)}
                     </span>
                     <button
                       type="button"

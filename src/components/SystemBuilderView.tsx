@@ -590,7 +590,13 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
 
         {/* D3 Budget Breakdown */}
         <div className="lg:col-span-4 p-5 rounded-2xl studio-surface">
-          <BudgetD3Chart selections={selections} totalPrice={metrics.totalPrice} />
+          <BudgetD3Chart
+            selections={selections}
+            totalPrice={metrics.totalPrice}
+            targetBudget={targetBudget}
+            currency={currency}
+            onSelectCategory={onChooseCategory}
+          />
         </div>
 
         {/* Future-Proof Longevity */}

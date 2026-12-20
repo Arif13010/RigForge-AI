@@ -119,11 +119,12 @@ export const LivePriceModal: React.FC<LivePriceModalProps> = ({
                 ))}
               </div>
 
-              {/* API Integration Callout */}
+              {/* Pricing Reference Callout */}
               <div className="p-3 bg-white/5 border border-white/10 rounded-xl text-[11px] text-white/60 flex items-start gap-2 mt-4">
                 <RefreshCw className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Live Pricing Integration Stub:</strong> Plug in your licensed pricing API inside <code className="bg-white/10 px-1 py-0.5 rounded text-emerald-400 font-mono text-[10px]">fetchLivePrice(productId)</code> in <code className="bg-white/10 px-1 py-0.5 rounded text-emerald-400 font-mono text-[10px]">server.ts</code>.
+                  <strong>Estimated Market Baseline{data.catalogLastUpdated ? ` (Updated ${new Date(data.catalogLastUpdated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})` : ''}:</strong>{' '}
+                  Retailer prices shown are estimated ranges based on our curated {currency === 'INR' ? 'India (₹)' : 'US ($)'} catalog baseline. Click <em>View Deal</em> to confirm current live stock and checkout pricing at each store.
                 </span>
               </div>
             </div>

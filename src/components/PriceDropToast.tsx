@@ -1,10 +1,12 @@
 import React from 'react';
 import { Sparkles, TrendingDown, X, ArrowRight, Bell } from 'lucide-react';
 import { PriceAlert, Product } from '../types';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 
 interface PriceDropToastProps {
   alerts: PriceAlert[];
   catalog: Product[];
+  currency?: CurrencyCode;
   onDismiss: (alertId: string) => void;
   onSelectProduct?: (product: Product) => void;
 }
@@ -12,6 +14,7 @@ interface PriceDropToastProps {
 export const PriceDropToast: React.FC<PriceDropToastProps> = ({
   alerts,
   catalog,
+  currency = 'INR',
   onDismiss,
   onSelectProduct,
 }) => {
@@ -46,11 +49,11 @@ export const PriceDropToast: React.FC<PriceDropToastProps> = ({
               </h4>
 
               <div className="flex items-center gap-2 font-mono text-xs pt-0.5">
-                <span className="text-white/40 line-through">${alert.initialPrice}</span>
+                <span className="text-white/40 line-through">{formatPrice(alert.initialPrice, currency)}</span>
                 <ArrowRight className="w-3 h-3 text-emerald-400" />
-                <span className="text-emerald-400 font-extrabold text-sm">${alert.currentPrice}</span>
+                <span className="text-emerald-400 font-extrabold text-sm">{formatPrice(alert.currentPrice, currency)}</span>
                 <span className="text-emerald-300/80 text-[11px] font-light">
-                  (Below target ${alert.targetPrice})
+                  (Below target {formatPrice(alert.targetPrice, currency)})
                 </span>
               </div>
 

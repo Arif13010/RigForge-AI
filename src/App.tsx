@@ -531,6 +531,7 @@ export default function App() {
       <PriceDropToast
         alerts={activeToastAlerts}
         catalog={catalog}
+        currency={currency}
         onDismiss={(alertId) => setActiveToastAlerts((prev) => prev.filter((a) => a.id !== alertId))}
         onSelectProduct={(product) => {
           handleSelectProduct(product);
@@ -659,7 +660,7 @@ export default function App() {
             {loadingCatalog ? (
               <div className="py-20 text-center space-y-3">
                 <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs font-semibold text-white/50">Loading 53-part catalog...</p>
+                <p className="text-xs font-semibold text-white/50">Loading {INITIAL_PRODUCTS.length}-part catalog...</p>
               </div>
             ) : (
               <ErrorBoundary fallbackMessage="Unable to render product catalog">
@@ -684,6 +685,7 @@ export default function App() {
               compatibilityReport={compatibilityReport}
               targetBudget={targetBudget}
               tone={tone}
+              currency={currency}
               onRemovePart={handleRemovePart}
               onSelectCategory={(cat) => {
                 setActiveCategory(cat);
@@ -718,6 +720,7 @@ export default function App() {
         }}
         product={alertTargetProduct}
         alerts={priceAlerts}
+        currency={currency}
         onSetAlert={handleSetPriceAlert}
         onRemoveAlert={handleRemovePriceAlert}
         onSimulateDrop={handleSimulatePriceDrop}
@@ -759,6 +762,7 @@ export default function App() {
         isOpen={isAdminPanelOpen}
         onClose={() => setIsAdminPanelOpen(false)}
         products={catalog}
+        currency={currency}
         onRefreshCatalog={fetchCatalog}
       />
 
@@ -814,6 +818,7 @@ export default function App() {
         isOpen={isCommunityGalleryOpen}
         onClose={() => setIsCommunityGalleryOpen(false)}
         catalogMap={new Map(catalog.map((p) => [p.id, p]))}
+        currency={currency}
         onLoadBuildIntoConfigurator={(s, budget) =>
           handleLoadSavedBuild(
             Object.fromEntries(

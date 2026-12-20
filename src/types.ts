@@ -191,6 +191,8 @@ export interface LivePriceData {
     shipping: string;
   }[];
   lastChecked: string;
+  catalogLastUpdated?: string;
+  isEstimated?: boolean;
 }
 
 export interface ProactiveSoftSuggestion {

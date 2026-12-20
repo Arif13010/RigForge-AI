@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CategoryType, Product } from '../types';
+import { CurrencyCode, formatPrice } from '../utils/currency';
 import {
   generateSampleCsvTemplate,
   generateSampleJsonTemplate,
@@ -26,6 +27,7 @@ interface AdminPanelModalProps {
   isOpen: boolean;
   onClose: () => void;
   products: Product[];
+  currency?: CurrencyCode;
   onRefreshCatalog: () => void;
 }
 
@@ -33,6 +35,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   isOpen,
   onClose,
   products,
+  currency = 'INR',
   onRefreshCatalog,
 }) => {
   const [activeTab, setActiveTab] = useState<'manage' | 'add' | 'bulk'>('manage');
@@ -332,7 +335,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                 className="w-20 p-1 bg-black border border-emerald-500 rounded text-xs font-bold text-white font-mono"
                               />
                             ) : (
-                              `$${p.price}`
+                              <span>{formatPrice(p.price, currency)}</span>
                             )}
                           </td>
                           <td className="p-3 text-[11px]">
