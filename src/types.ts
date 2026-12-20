@@ -195,6 +195,19 @@ export interface LivePriceData {
   isEstimated?: boolean;
 }
 
+export interface PricingMeta {
+  usdToInrRate: number;
+  fxSource: string;
+  fxUpdatedAt: string;
+  catalogUpdatedAt: string;
+  catalogCount: number;
+  priceSyncSource: string;
+  priceSyncEnabled: boolean;
+  lastAutoRunAt?: string;
+  lastUpdatedSkuCount?: number;
+  lastRejectedSkuCount?: number;
+}
+
 export interface ProactiveSoftSuggestion {
   id: string;
   type: 'bottleneck' | 'ram_channel' | 'ram_capacity' | 'vram' | 'storage' | 'psu_buffer';

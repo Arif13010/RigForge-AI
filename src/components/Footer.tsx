@@ -1,13 +1,16 @@
 import React from 'react';
 import { HelpCircle, FileSpreadsheet } from 'lucide-react';
+import { PricingMeta } from '../types';
 
 interface FooterProps {
+  pricingMeta?: PricingMeta | null;
   onOpenFaq: () => void;
   onOpenExportBuild: () => void;
   onResetBuild: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  pricingMeta,
   onOpenFaq,
   onOpenExportBuild,
   onResetBuild,
@@ -22,7 +25,16 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
             <span className="font-semibold text-[#F4F4F5] light:text-[#09090B]">RigForge AI</span>
             <span className="text-[#F4F4F5]/30 light:text-[#09090B]/30">/</span>
-            <span>Deterministic Compatibility &amp; Pricing Rules</span>
+            <span>
+              FX ₹{pricingMeta?.usdToInrRate?.toFixed(2) || '93.00'}/$ · Synced{' '}
+              {pricingMeta?.catalogUpdatedAt
+                ? new Date(pricingMeta.catalogUpdatedAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
+                : 'Dec 20, 2026'}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-5 sm:pr-16">

@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   XCircle,
 } from 'lucide-react';
-import { CategoryType, Product } from '../types';
+import { CategoryType, PricingMeta, Product } from '../types';
 import { CurrencyCode, formatPrice } from '../utils/currency';
 import {
   generateSampleCsvTemplate,
@@ -28,7 +28,9 @@ interface AdminPanelModalProps {
   onClose: () => void;
   products: Product[];
   currency?: CurrencyCode;
+  pricingMeta?: PricingMeta | null;
   onRefreshCatalog: () => void;
+  onRefreshPricing?: () => Promise<void>;
 }
 
 export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
@@ -36,7 +38,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   onClose,
   products,
   currency = 'INR',
+  pricingMeta,
   onRefreshCatalog,
+  onRefreshPricing,
 }) => {
   const [activeTab, setActiveTab] = useState<'manage' | 'add' | 'bulk'>('manage');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -292,15 +296,43 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         <div className="p-6 overflow-y-auto flex-1">
           {activeTab === 'manage' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-white/60 mb-2">
-                <span>Showing {products.length} components currently in local catalog store.</span>
-                <button
-                  onClick={onRefreshCatalog}
-                  className="px-3 py-1 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Refresh</span>
-                </button>
+              <div className="p-3 bg-white/[0.03] border border-white/10 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="space-y-0.5 text-white/70 font-mono text-[11px]">
+                  <div>
+                    Live FX: <strong className="text-emerald-400">₹{pricingMeta?.usdToInrRate?.toFixed(2) || '93.00'} / $1</strong>
+                    {pricingMeta?.fxSource ? <span className="text-white/40"> ({pricingMeta.fxSource})</span> : null}
+                  </div>
+                  <div className="text-white/50">
+                    Catalog synced: {pricingMeta?.catalogUpdatedAt ? new Date(pricingMeta.catalogUpdatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Dec 20, 2026'}
+                    {' · '}Daily auto-sync runs via GitHub Actions
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {onRefreshPricing && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsSubmitting(true);
+                        await onRefreshPricing();
+                        setIsSubmitting(false);
+                        setStatusMsg('Live USD/INR rate and catalog metadata refreshed.');
+                        setTimeout(() => setStatusMsg(null), 3000);
+                      }}
+                      disabled={isSubmitting}
+                      className="px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-emerald-300 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer font-semibold"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSubmitting ? 'animate-spin' : ''}`} />
+                      <span>Sync Live FX</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={onRefreshCatalog}
+                    className="px-3 py-1.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Refresh</span>
+                  </button>
+                </div>
               </div>
 
               <div className="overflow-x-auto border border-white/10 rounded-xl max-h-[50vh] overflow-y-auto">

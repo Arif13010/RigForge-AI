@@ -6,11 +6,12 @@ import {
   CompatibilityReport,
   ExplanationTone,
   PriceAlert,
+  PricingMeta,
   Product,
 } from './types';
 import { validateBuildCompatibility } from './utils/compatibilityEngine';
 import { autoCompleteRemainingBuild } from './utils/autoCompleteBuild';
-import { CurrencyCode, formatPrice } from './utils/currency';
+import { CurrencyCode, formatPrice, setLiveUsdToInrRate } from './utils/currency';
 import { INITIAL_PRODUCTS } from './data/seedCatalog';
 import { StarterBuildGuide } from './data/starterBuilds';
 import { Header, WorkspaceView } from './components/Header';
@@ -148,11 +149,46 @@ export default function App() {
     }
   });
 
-  // Price Alerts State
+  // Price Alerts & Live Pricing Sync State
   const [priceAlerts, setPriceAlerts] = useState<PriceAlert[]>([]);
+  const [pricingMeta, setPricingMeta] = useState<PricingMeta | null>(null);
+  const [fxVersion, setFxVersion] = useState(0);
   const [activeToastAlerts, setActiveToastAlerts] = useState<PriceAlert[]>([]);
   const [isPriceAlertModalOpen, setIsPriceAlertModalOpen] = useState(false);
   const [alertTargetProduct, setAlertTargetProduct] = useState<Product | null>(null);
+
+  const fetchPricingStatus = async () => {
+    try {
+      const res = await fetch('/api/pricing/status');
+      if (!res.ok) return;
+      const meta: PricingMeta = await res.json();
+      if (meta && typeof meta.usdToInrRate === 'number') {
+        setLiveUsdToInrRate(meta.usdToInrRate);
+        setPricingMeta(meta);
+        setFxVersion((v) => v + 1);
+      }
+    } catch (err) {
+      console.error('Failed to load live pricing status:', err);
+    }
+  };
+
+  const handleRefreshPricing = async () => {
+    try {
+      const res = await fetch('/api/pricing/refresh', { method: 'POST' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.pricingMeta) {
+        setLiveUsdToInrRate(data.pricingMeta.usdToInrRate);
+        setPricingMeta(data.pricingMeta);
+        setFxVersion((v) => v + 1);
+      }
+      if (Array.isArray(data?.catalog) && data.catalog.length > 0) {
+        setCatalog(data.catalog);
+      }
+    } catch (err) {
+      console.error('Failed to refresh pricing:', err);
+    }
+  };
 
   const fetchCatalog = () => {
     fetch('/api/products')
@@ -187,6 +223,7 @@ export default function App() {
   useEffect(() => {
     fetchCatalog();
     fetchPriceAlerts();
+    fetchPricingStatus();
   }, []);
 
   // Restore build from ?build= permalink OR sessionStorage on mount
@@ -523,7 +560,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative min-h-screen bg-[#09090B] light:bg-[#FAFAFA] flex flex-col text-[#F4F4F5] light:text-[#09090B] font-sans antialiased selection:bg-[#10B981] selection:text-[#09090B] overflow-x-hidden transition-colors duration-200">
+    <div data-fx-version={fxVersion} className="relative min-h-screen bg-[#09090B] light:bg-[#FAFAFA] flex flex-col text-[#F4F4F5] light:text-[#09090B] font-sans antialiased selection:bg-[#10B981] selection:text-[#09090B] overflow-x-hidden transition-colors duration-200">
       {/* Subtle Architectural Noise Overlay (opacity: 0.035) */}
       <div className="fixed inset-0 pointer-events-none z-0 rf-grain" aria-hidden="true" />
 
@@ -704,6 +741,7 @@ export default function App() {
       )}
 
       <Footer
+        pricingMeta={pricingMeta}
         onOpenFaq={() => setIsFaqOpen(true)}
         onOpenExportBuild={() => setIsExportBuildOpen(true)}
         onResetBuild={() => handleResetBuild(false)}
@@ -763,7 +801,9 @@ export default function App() {
         onClose={() => setIsAdminPanelOpen(false)}
         products={catalog}
         currency={currency}
+        pricingMeta={pricingMeta}
         onRefreshCatalog={fetchCatalog}
+        onRefreshPricing={handleRefreshPricing}
       />
 
       <SavedBuildsModal

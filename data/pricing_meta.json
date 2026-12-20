@@ -1,0 +1,12 @@
+{
+  "usdToInrRate": 92.67,
+  "fxSource": "open.er-api.com",
+  "fxUpdatedAt": "2026-12-20T00:02:31.000Z",
+  "catalogUpdatedAt": "2026-12-20T12:00:00Z",
+  "catalogCount": 105,
+  "priceSyncSource": "December 2026 verified market sync",
+  "priceSyncEnabled": false,
+  "lastAutoRunAt": "2026-12-20T08:55:00.000Z",
+  "lastUpdatedSkuCount": 38,
+  "lastRejectedSkuCount": 0
+}

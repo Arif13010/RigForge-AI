@@ -9,7 +9,7 @@ import { detectProactiveSuggestions } from './src/utils/proactiveSuggestionsEngi
 import { processBulkImport, parseCsvToObjects } from './src/utils/bulkImportHelper.js';
 import { calculateFutureProofScore } from './src/utils/futureProofEngine.js';
 import { buildAssistantContextSummary, generateLocalAssistantReply } from './src/utils/aiAssistantEngine.js';
-import { formatPrice, type CurrencyCode } from './src/utils/currency.js';
+import { formatPrice, setLiveUsdToInrRate, USD_TO_INR_RATE, type CurrencyCode } from './src/utils/currency.js';
 import {
   AiBuildPreferences,
   BuildSelection,
@@ -21,6 +21,7 @@ import {
   CommunityBuild,
   ExplanationTone,
   FutureProofResult,
+  PricingMeta,
 } from './src/types.js';
 
 const app = express();
@@ -158,6 +159,125 @@ function savePriceAlerts(alerts: PriceAlert[]): void {
   writeJsonStore('price_alerts.json', alerts);
 }
 
+const FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+function loadPricingMeta(): PricingMeta {
+  const fallback: PricingMeta = {
+    usdToInrRate: USD_TO_INR_RATE,
+    fxSource: 'default-baseline',
+    fxUpdatedAt: new Date().toISOString(),
+    catalogUpdatedAt: '2026-12-20T12:00:00Z',
+    catalogCount: INITIAL_PRODUCTS.length,
+    priceSyncSource: 'Curated market baseline',
+    priceSyncEnabled: Boolean(process.env.GEMINI_API_KEY),
+  };
+  return readJsonStore<PricingMeta>('pricing_meta.json', fallback);
+}
+
+function savePricingMeta(meta: PricingMeta): void {
+  writeJsonStore('pricing_meta.json', meta);
+}
+
+async function fetchLiveFxRate(): Promise<{ rate: number; source: string; updatedAt: string }> {
+  const providers: { name: string; run: () => Promise<{ rate: number; source: string; updatedAt: string }> }[] = [
+    {
+      name: 'open.er-api.com',
+      run: async () => {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+          headers: { 'User-Agent': 'RigForge-AI/1.0' },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = (await res.json()) as any;
+        const rate = Number(d?.rates?.INR);
+        if (!Number.isFinite(rate) || rate < 50 || rate > 150) throw new Error('Invalid INR rate');
+        return {
+          rate: Math.round(rate * 100) / 100,
+          source: 'open.er-api.com',
+          updatedAt: d?.time_last_update_utc ? new Date(d.time_last_update_utc).toISOString() : new Date().toISOString(),
+        };
+      },
+    },
+    {
+      name: 'api.frankfurter.dev',
+      run: async () => {
+        const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', {
+          headers: { 'User-Agent': 'RigForge-AI/1.0' },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = (await res.json()) as any;
+        const rate = Number(d?.rates?.INR);
+        if (!Number.isFinite(rate) || rate < 50 || rate > 150) throw new Error('Invalid INR rate');
+        return {
+          rate: Math.round(rate * 100) / 100,
+          source: 'api.frankfurter.dev',
+          updatedAt: d?.date ? new Date(`${d.date}T00:00:00Z`).toISOString() : new Date().toISOString(),
+        };
+      },
+    },
+    {
+      name: 'api.coinbase.com',
+      run: async () => {
+        const res = await fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', {
+          headers: { 'User-Agent': 'RigForge-AI/1.0' },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = (await res.json()) as any;
+        const rate = Number(d?.data?.rates?.INR);
+        if (!Number.isFinite(rate) || rate < 50 || rate > 150) throw new Error('Invalid INR rate');
+        return {
+          rate: Math.round(rate * 100) / 100,
+          source: 'api.coinbase.com',
+          updatedAt: new Date().toISOString(),
+        };
+      },
+    },
+  ];
+
+  const errs: string[] = [];
+  for (const p of providers) {
+    try {
+      return await p.run();
+    } catch (err: any) {
+      errs.push(`${p.name}: ${err?.message || err}`);
+    }
+  }
+  throw new Error(`All FX providers failed (${errs.join('; ')})`);
+}
+
+async function getOrRefreshPricingMeta(force = false): Promise<PricingMeta> {
+  const catalog = loadCatalog();
+  let meta = loadPricingMeta();
+  const ageMs = Date.now() - (Date.parse(meta.lastAutoRunAt || meta.fxUpdatedAt || '') || 0);
+  const shouldRefresh = force || !meta.usdToInrRate || ageMs > FX_CACHE_TTL_MS;
+
+  if (shouldRefresh) {
+    try {
+      const fx = await fetchLiveFxRate();
+      meta = {
+        ...meta,
+        usdToInrRate: fx.rate,
+        fxSource: fx.source,
+        fxUpdatedAt: fx.updatedAt,
+        lastAutoRunAt: new Date().toISOString(),
+      };
+      savePricingMeta(meta);
+    } catch (err: any) {
+      console.warn('[Pricing FX refresh fallback]:', err?.message || err);
+    }
+  }
+
+  setLiveUsdToInrRate(meta.usdToInrRate || USD_TO_INR_RATE);
+  return {
+    ...meta,
+    catalogCount: catalog.length,
+    catalogUpdatedAt: catalog[0]?.lastUpdated || meta.catalogUpdatedAt,
+    priceSyncEnabled: Boolean(meta.priceSyncEnabled || process.env.GEMINI_API_KEY),
+  };
+}
+
 // Global state cache
 let productsStore: Product[] = loadCatalog();
 let savedBuildsStore: SavedBuild[] = loadSavedBuilds();
@@ -250,6 +370,25 @@ export async function fetchLivePrice(productId: string, region: 'IN' | 'US' = 'I
 }
 
 // --- REST API ENDPOINTS ---
+
+// 0. Live FX & Catalog Pricing Sync Status
+app.get('/api/pricing/status', async (_req, res) => {
+  try {
+    const meta = await getOrRefreshPricingMeta(false);
+    res.json(meta);
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to read pricing status' });
+  }
+});
+
+app.post('/api/pricing/refresh', async (_req, res) => {
+  try {
+    const meta = await getOrRefreshPricingMeta(true);
+    res.json({ success: true, pricingMeta: meta, catalog: loadCatalog() });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to refresh pricing rate' });
+  }
+});
 
 // 1. Get Products (Filterable)
 app.get('/api/products', (req, res) => {

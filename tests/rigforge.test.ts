@@ -7,7 +7,7 @@ import { validateBuildCompatibility } from '../src/utils/compatibilityEngine.js'
 import { computeBuildAdvisor } from '../src/utils/buildAdvisor.js';
 import { buildComparisonMatrix, computeSpecScore } from '../src/utils/partComparison.js';
 import { generateLocalAssistantReply } from '../src/utils/aiAssistantEngine.js';
-import { USD_TO_INR_RATE, convertPrice, formatPrice } from '../src/utils/currency.js';
+import { USD_TO_INR_RATE, convertPrice, formatPrice, getUsdToInrRate, setLiveUsdToInrRate } from '../src/utils/currency.js';
 
 describe('Catalog & Currency Utilities', () => {
   it('loads 105 distinct catalog products with positive pricing', () => {
@@ -21,11 +21,17 @@ describe('Catalog & Currency Utilities', () => {
   });
 
   it('converts and formats INR and USD consistently', () => {
+    setLiveUsdToInrRate(USD_TO_INR_RATE);
     assert.equal(USD_TO_INR_RATE, 93);
     assert.equal(convertPrice(100, 'USD'), 100);
     assert.equal(convertPrice(100, 'INR'), 9300);
     assert.equal(formatPrice(100, 'USD'), '$100');
     assert.match(formatPrice(100, 'INR'), /^₹9,300$/);
+
+    setLiveUsdToInrRate(92.67);
+    assert.equal(getUsdToInrRate(), 92.67);
+    assert.equal(convertPrice(100, 'INR'), 9270);
+    setLiveUsdToInrRate(USD_TO_INR_RATE);
   });
 });
 
