@@ -265,8 +265,9 @@ export const LiveBuildSummary: React.FC<LiveBuildSummaryProps> = ({
           </div>
         </div>
 
-        <button className="p-1 text-white/50 hover:text-white">
-          {isMobileExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+        <button className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-mono font-semibold flex items-center gap-1 shrink-0">
+          <span>{isMobileExpanded ? 'Hide Parts' : `View Parts (${filledCoreSlots}/8)`}</span>
+          {isMobileExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
         </button>
       </div>
 

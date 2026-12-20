@@ -165,10 +165,15 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   const [compareList, setCompareList] = useState<Product[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
 
-  // Reset comparison list only when switching categories
+  // Reset comparison list and stale category-specific filters when switching categories
   useEffect(() => {
     setCompareList([]);
     setIsCompareModalOpen(false);
+    setSearchQuery('');
+    setSelectedBrand('all');
+    setSelectedSocket('all');
+    setSelectedRamType('all');
+    setSelectedFormFactor('all');
   }, [category]);
 
   // Reset pagination when filters change
@@ -248,8 +253,11 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         [p.category]: p,
       };
       const report = validateBuildCompatibility(candidateBuild);
-      const blocker = report.issues.find((i) => i.severity === 'blocker');
-      map.set(p.id, { compatible: report.isCompatible, reason: blocker?.title });
+      // Only mark this part incompatible if IT participates in a blocker issue
+      const blocker = report.issues.find(
+        (i) => i.severity === 'blocker' && i.affectedCategories.includes(p.category)
+      );
+      map.set(p.id, { compatible: !blocker, reason: blocker?.title });
     });
     return map;
   }, [products, activeSelections, hasOtherSelections]);
@@ -336,6 +344,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
     setSelectedRamType('all');
     setSelectedFormFactor('all');
     setMaxPrice(catalogMaxPrice);
+    setCompatibleOnly(false);
     setSortBy('popular');
     setCurrentPage(1);
   };
@@ -578,6 +587,60 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         </div>
       )}
 
+      {/* Always-visible Selected Component Card for Current Category */}
+      {selectedProduct && (
+        <div className="mb-5 p-3.5 rounded-sm bg-[#121215] light:bg-white border border-[#10B981]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={selectedProduct.imageUrl}
+              alt={selectedProduct.name}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/images/parts/case-1.webp';
+              }}
+              className="w-16 h-11 rounded-sm object-contain bg-white p-1 border border-[#F4F4F5]/14 shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#10B981] font-semibold">
+                Selected {category.toUpperCase()} in Your Build
+              </div>
+              <div className="text-sm font-semibold text-[#F4F4F5] light:text-[#09090B] truncate">
+                {selectedProduct.name}
+              </div>
+              <div className="text-[11px] font-mono text-[#F4F4F5]/60 light:text-[#09090B]/60">
+                {selectedProduct.brand} · {formatPrice(selectedProduct.price, currency)}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenLivePrice(selectedProduct.id)}
+              className="px-3 py-1.5 rounded-sm border border-[#10B981]/35 bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] font-mono text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+            >
+              <ExternalLink className="w-3 h-3" />
+              <span>Prices &amp; History</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleToggleCompare(selectedProduct)}
+              className="px-3 py-1.5 rounded-sm border border-[#F4F4F5]/15 light:border-[#09090B]/15 hover:border-[#F4F4F5]/30 text-[#F4F4F5] light:text-[#09090B] font-mono text-[11px] cursor-pointer flex items-center gap-1"
+            >
+              <ArrowLeftRight className="w-3 h-3" />
+              <span>Compare</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectProduct(selectedProduct)}
+              className="px-3 py-1.5 rounded-sm border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 light:text-rose-700 font-mono text-[11px] cursor-pointer flex items-center gap-1"
+            >
+              <X className="w-3 h-3" />
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Catalog Grid or Dense Spec Table */}
       {paginatedProducts.length > 0 ? (
         viewMode === 'grid' ? (
@@ -702,14 +765,30 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         )
       ) : (
-        <div className="text-center py-16 bg-[#080808] rounded-2xl border border-white/10 p-8">
-          <p className="text-white/60 font-medium text-sm">No products found matching your filter criteria.</p>
-          <button
-            onClick={resetFilters}
-            className="mt-3 px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-xs rounded-xl hover:bg-emerald-500/20 transition-colors cursor-pointer"
-          >
-            Clear Filters
-          </button>
+        <div className="text-center py-16 bg-[#080808] light:bg-white rounded-2xl border border-white/10 light:border-slate-200 p-8 space-y-3">
+          <p className="text-white/75 light:text-slate-800 font-medium text-sm">
+            {hiddenByCompatCount > 0
+              ? `All ${hiddenByCompatCount} parts in this category are hidden by the compatibility filter.`
+              : 'No products found matching your filter criteria.'}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {hiddenByCompatCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setCompatibleOnly(false)}
+                className="px-4 py-2 bg-emerald-500 text-black font-bold text-xs rounded-xl hover:bg-emerald-400 transition-colors cursor-pointer"
+              >
+                Show All {products.length} Parts
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 light:text-emerald-700 font-semibold text-xs rounded-xl hover:bg-emerald-500/20 transition-colors cursor-pointer"
+            >
+              Clear All Filters
+            </button>
+          </div>
         </div>
       )}
 

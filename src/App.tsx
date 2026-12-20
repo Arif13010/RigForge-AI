@@ -665,8 +665,8 @@ export default function App() {
       )}
 
       {activeView === 'catalog' && (
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
-          <div className="flex-1 flex flex-col overflow-y-auto">
+        <div className="flex-1 flex flex-col lg:flex-row min-w-0">
+          <div className="flex-1 min-w-0 flex flex-col">
             {/* Quick Return to System Builder Bar */}
             <div className="bg-[#08090e] light:bg-slate-100 border-b border-white/10 light:border-slate-200 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <button

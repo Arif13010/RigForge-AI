@@ -116,6 +116,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
   const [justPinned, setJustPinned] = useState(false);
   const [slotCompareList, setSlotCompareList] = useState<Product[]>([]);
   const [isSlotCompareOpen, setIsSlotCompareOpen] = useState(false);
+  const [inspectedPart, setInspectedPart] = useState<Product | null>(null);
 
   const handleOpenSlotCompare = (part: Product) => {
     const sameCategory = catalog.filter((p) => p.category === part.category && p.id !== part.id);
@@ -442,14 +443,22 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
                 {/* Selected Part or Choose Button */}
                 {part ? (
                   <>
-                    <div className="md:col-span-5 flex items-center gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setInspectedPart(part)}
+                      className="md:col-span-5 flex items-center gap-3 min-w-0 text-left group cursor-pointer"
+                      title={`Inspect full specs for ${part.name}`}
+                    >
                       <img
                         src={part.imageUrl}
                         alt={part.name}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/images/parts/case-1.webp';
+                        }}
                         className="w-16 h-10 rounded-lg object-contain bg-white p-0.5 border border-white/15 shrink-0"
                       />
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-white light:text-slate-900 truncate">
+                        <div className="text-sm font-semibold text-white light:text-slate-900 group-hover:text-emerald-400 transition-colors truncate">
                           {part.name}
                         </div>
                         <div className="text-[11px] font-mono text-white/50 light:text-slate-500 truncate">
@@ -461,7 +470,7 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
                           {'wattage' in part ? ` · ${part.wattage}W ${part.efficiencyRating}` : ''}
                         </div>
                       </div>
-                    </div>
+                    </button>
 
                     <div className="md:col-span-2 flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 light:text-emerald-700 border border-emerald-500/30">
@@ -762,6 +771,127 @@ export const SystemBuilderView: React.FC<SystemBuilderViewProps> = ({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Component Spec Inspector Modal */}
+      {inspectedPart && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          onClick={() => setInspectedPart(null)}
+        >
+          <div
+            className="bg-[#09090B] light:bg-white text-[#F4F4F5] light:text-[#09090B] w-full max-w-lg rounded-sm border border-[#F4F4F5]/16 light:border-[#09090B]/16 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-[#121215] light:bg-slate-50 border-b border-[#F4F4F5]/12 light:border-[#09090B]/12 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#10B981] font-semibold">
+                  {inspectedPart.category} · {inspectedPart.brand}
+                </div>
+                <h3 className="text-base font-semibold truncate">{inspectedPart.name}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectedPart(null)}
+                aria-label="Close component inspector"
+                className="p-1.5 rounded-sm text-[#F4F4F5]/60 light:text-[#09090B]/60 hover:text-[#F4F4F5] light:hover:text-[#09090B] cursor-pointer"
+              >
+                <span className="font-mono text-sm">✕</span>
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-28 h-20 rounded-sm bg-white p-2 border border-[#F4F4F5]/14 flex items-center justify-center shrink-0">
+                  <img
+                    src={inspectedPart.imageUrl}
+                    alt={inspectedPart.name}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/images/parts/case-1.webp';
+                    }}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <div className="font-mono text-xl font-semibold text-[#10B981]">
+                    {formatPrice(inspectedPart.price, currency)}
+                  </div>
+                  <div className="text-xs text-[#F4F4F5]/65 light:text-[#09090B]/65">
+                    SKU: <span className="font-mono">{inspectedPart.sku || inspectedPart.id}</span> · {inspectedPart.stockStatus}
+                  </div>
+                  <p className="text-xs text-[#F4F4F5]/75 light:text-[#09090B]/75 leading-relaxed">
+                    {inspectedPart.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-px bg-[#F4F4F5]/10 light:bg-[#09090B]/10 border border-[#F4F4F5]/10 light:border-[#09090B]/10 text-xs font-mono">
+                {Object.entries(inspectedPart)
+                  .filter(
+                    ([k, v]) =>
+                      ![
+                        'id',
+                        'sku',
+                        'name',
+                        'brand',
+                        'category',
+                        'price',
+                        'imageUrl',
+                        'description',
+                        'lastUpdated',
+                        'estimated',
+                        'stockStatus',
+                      ].includes(k) &&
+                      v !== undefined &&
+                      v !== null
+                  )
+                  .map(([key, val]) => (
+                    <div key={key} className="bg-[#121215] light:bg-white p-2.5">
+                      <div className="text-[10px] uppercase text-[#F4F4F5]/50 light:text-[#09090B]/50">
+                        {key.replace(/([A-Z])/g, ' $1')}
+                      </div>
+                      <div className="font-semibold text-[#F4F4F5] light:text-[#09090B] mt-0.5 break-words">
+                        {Array.isArray(val) ? val.join(', ') : typeof val === 'boolean' ? (val ? 'Yes' : 'No') : String(val)}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#F4F4F5]/10 light:border-[#09090B]/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenLivePrice(inspectedPart.id);
+                    setInspectedPart(null);
+                  }}
+                  className="px-3 py-2 rounded-sm border border-[#10B981]/35 bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] font-mono text-xs font-semibold cursor-pointer"
+                >
+                  Amazon / Flipkart / Newegg
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleOpenSlotCompare(inspectedPart);
+                    setInspectedPart(null);
+                  }}
+                  className="px-3 py-2 rounded-sm border border-[#F4F4F5]/15 light:border-[#09090B]/15 font-mono text-xs cursor-pointer"
+                >
+                  Compare
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChooseCategory(inspectedPart.category);
+                    setInspectedPart(null);
+                  }}
+                  className="px-3 py-2 rounded-sm bg-[#10B981] hover:bg-[#059669] text-[#09090B] font-mono text-xs font-semibold cursor-pointer"
+                >
+                  Swap Part
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
