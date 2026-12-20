@@ -36,6 +36,7 @@ import { computeBuildAdvisor } from '../utils/buildAdvisor';
 import { CurrencyCode, formatCompactPrice, formatPrice } from '../utils/currency';
 
 interface PersistentAiChatProps {
+  buildSessionId?: number;
   selections: BuildSelection;
   catalog: Product[];
   compatibilityReport: CompatibilityReport;
@@ -95,6 +96,7 @@ function renderFormattedText(text: string): React.ReactNode {
 }
 
 export const PersistentAiChat: React.FC<PersistentAiChatProps> = ({
+  buildSessionId = 0,
   selections,
   catalog,
   compatibilityReport,
@@ -133,6 +135,71 @@ export const PersistentAiChat: React.FC<PersistentAiChatProps> = ({
   const [loadingUpgrade, setLoadingUpgrade] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const lastSessionIdRef = useRef<number>(buildSessionId);
+  const lastSelectionsRef = useRef<Record<string, string>>(
+    Object.fromEntries(
+      (Object.entries(selections) as [CategoryType, Product | undefined][])
+        .filter(([, p]) => !!p)
+        .map(([cat, p]) => [cat, p!.id])
+    )
+  );
+
+  const resetChatForBuild = (nextSelections: BuildSelection) => {
+    const nextCount = Object.values(nextSelections).filter(Boolean).length;
+    const nextTotal = Object.values(nextSelections).reduce((sum, p) => sum + (p?.price || 0), 0);
+    setMessages([
+      nextCount > 0
+        ? {
+            id: `welcome-${Date.now()}`,
+            sender: 'ai',
+            text: `New build loaded (**${nextCount}/8 parts**, **${formatPrice(nextTotal, currency)}**). Previous chat was cleared so I only analyze this configuration—ask anything or ask for **red flags**.`,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            confidenceTag: 'recommendation',
+          }
+        : createWelcomeMessage(),
+    ]);
+    setAppliedActionKeys({});
+    setUpgradeReport(null);
+    setInputText('');
+    setActiveTab('chat');
+  };
+
+  // Auto-reset chat whenever a new build is loaded or reset from App.tsx
+  useEffect(() => {
+    if (buildSessionId === lastSessionIdRef.current) return;
+    lastSessionIdRef.current = buildSessionId;
+    lastSelectionsRef.current = Object.fromEntries(
+      (Object.entries(selections) as [CategoryType, Product | undefined][])
+        .filter(([, p]) => !!p)
+        .map(([cat, p]) => [cat, p!.id])
+    );
+    resetChatForBuild(selections);
+  }, [buildSessionId]);
+
+  // Also auto-reset if the build is cleared to 0 parts or >=3 parts change at once
+  useEffect(() => {
+    const currentMap: Record<string, string> = {};
+    (Object.entries(selections) as [CategoryType, Product | undefined][]).forEach(([cat, p]) => {
+      if (p) currentMap[cat] = p.id;
+    });
+    const prevMap = lastSelectionsRef.current;
+    const prevKeys = Object.keys(prevMap);
+    const currKeys = Object.keys(currentMap);
+    const allCats = new Set([...prevKeys, ...currKeys]);
+    let changedCount = 0;
+    allCats.forEach((cat) => {
+      if (prevMap[cat] !== currentMap[cat]) changedCount++;
+    });
+
+    const clearedToEmpty = prevKeys.length > 0 && currKeys.length === 0;
+    const majorBuildSwitch = prevKeys.length > 0 && changedCount >= 3;
+
+    lastSelectionsRef.current = currentMap;
+
+    if (clearedToEmpty || majorBuildSwitch) {
+      resetChatForBuild(selections);
+    }
+  }, [selections]);
 
   useEffect(() => {
     if (isOpen && !isMinimized) {
@@ -428,7 +495,12 @@ export const PersistentAiChat: React.FC<PersistentAiChatProps> = ({
             <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setMessages([createWelcomeMessage()])}
+                onClick={() => {
+                  setMessages([createWelcomeMessage()]);
+                  setAppliedActionKeys({});
+                  setUpgradeReport(null);
+                  setInputText('');
+                }}
                 className="p-1.5 text-white/45 light:text-slate-500 hover:text-white light:hover:text-slate-900 rounded-lg transition-colors cursor-pointer"
                 title="Reset Conversation"
               >

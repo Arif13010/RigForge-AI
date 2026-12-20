@@ -63,6 +63,7 @@ export default function App() {
   const [isStateLoadedFromStorage, setIsStateLoadedFromStorage] = useState(false);
 
   // Currency (India INR / Global USD) & Theme
+  const [chatSessionId, setChatSessionId] = useState(0);
   const [currency, setCurrency] = useState<CurrencyCode>(() => {
     try {
       return (localStorage.getItem('rigforge_currency') as CurrencyCode) || 'INR';
@@ -450,6 +451,7 @@ export default function App() {
     setSelections({});
     setTargetBudget(undefined);
     setPrimaryUseCases([]);
+    setChatSessionId((id) => id + 1);
     try {
       sessionStorage.removeItem('pc_builder_current_build');
     } catch (e) {
@@ -473,6 +475,7 @@ export default function App() {
     setSelections(newSelections);
     setTargetBudget(budget);
     setPrimaryUseCases(chosenUseCases);
+    setChatSessionId((id) => id + 1);
     setActiveView('builder');
   };
 
@@ -490,6 +493,7 @@ export default function App() {
     setSelections(newSelections);
     setTargetBudget(sum);
     setPrimaryUseCases(guide.useCases);
+    setChatSessionId((id) => id + 1);
     setActiveView('builder');
   };
 
@@ -546,6 +550,7 @@ export default function App() {
     setPrimaryUseCases(
       Array.isArray(savedUseCases) ? savedUseCases : savedUseCases ? [savedUseCases] : []
     );
+    setChatSessionId((id) => id + 1);
     setActiveView('builder');
   };
 
@@ -892,6 +897,7 @@ export default function App() {
       />
 
       <PersistentAiChat
+        buildSessionId={chatSessionId}
         selections={activeSelections}
         catalog={catalog}
         compatibilityReport={compatibilityReport}
