@@ -81,7 +81,7 @@ const VALIDATION_STAGES: ValidationStage[] = [
     label: 'BENCHMARKS & RETAIL',
     title: 'Estimated FPS and live store links.',
     description:
-      'Calculates 1080p, 1440p, and 4K frame-rate tiers alongside direct search links for MDComputers, Vedant, PrimeABGB, Amazon, and Newegg.',
+      'Calculates 1080p, 1440p, and 4K frame-rate tiers alongside Buyhatke-style price history, buy/wait verdicts, and direct links strictly for Amazon, Flipkart, and Newegg.',
     metricLabel: '1440p Estimate',
     metricValue: '142 FPS',
     checks: ['1080p / 1440p / 4K FPS tiers', '4-way side-by-side spec table', 'Reddit Markdown & PDF export'],
@@ -494,8 +494,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             },
             {
               code: 'RULE 04',
-              title: 'India ₹ & Global $ Links',
-              desc: 'Checks live store search across MDComputers, Vedant, PrimeABGB, Amazon, and Newegg.',
+              title: 'Trusted Stores & Price History',
+              desc: 'Compares Amazon, Flipkart, and Newegg only, with Buyhatke-style price graphs, buy/wait scores, and bank offer signals.',
             },
           ].map((item) => (
             <div

@@ -179,17 +179,48 @@ export interface PriceAlert {
   triggeredAt?: string;
 }
 
+export interface PriceHistoryPoint {
+  date: string;
+  price: number;
+  source: 'logged' | 'baseline';
+}
+
+export interface BuyhatkeStats {
+  allTimeLow: number;
+  allTimeHigh: number;
+  average90d: number;
+  deltaFromAvgPct: number;
+  buyScore: number;
+  verdict: 'BUY_NOW' | 'FAIR_PRICE' | 'WAIT';
+  verdictSummary: string;
+}
+
+export interface MarketplaceOffer {
+  id: string;
+  store: 'Amazon' | 'Flipkart' | 'Newegg';
+  title: string;
+  detail: string;
+  badge: string;
+}
+
 export interface LivePriceData {
   productId: string;
   productName: string;
   bestPrice: number;
+  trustedSourcesOnly?: boolean;
   retailers: {
     name: string;
     price: number;
     inStock: boolean;
     url: string;
     shipping: string;
+    trustBadge?: string;
+    isBestDeal?: boolean;
+    savingsVsMax?: number;
   }[];
+  priceHistory?: PriceHistoryPoint[];
+  stats?: BuyhatkeStats;
+  offers?: MarketplaceOffer[];
   lastChecked: string;
   catalogLastUpdated?: string;
   isEstimated?: boolean;

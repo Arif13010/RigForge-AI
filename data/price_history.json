@@ -1,0 +1,737 @@
+{
+  "cpu-1": [
+    {
+      "date": "2026-12-20",
+      "price": 369,
+      "source": "logged"
+    }
+  ],
+  "cpu-2": [
+    {
+      "date": "2026-12-20",
+      "price": 254,
+      "source": "logged"
+    }
+  ],
+  "cpu-3": [
+    {
+      "date": "2026-12-20",
+      "price": 169,
+      "source": "logged"
+    }
+  ],
+  "cpu-4": [
+    {
+      "date": "2026-12-20",
+      "price": 339,
+      "source": "logged"
+    }
+  ],
+  "cpu-5": [
+    {
+      "date": "2026-12-20",
+      "price": 142,
+      "source": "logged"
+    }
+  ],
+  "cpu-6": [
+    {
+      "date": "2026-12-20",
+      "price": 449,
+      "source": "logged"
+    }
+  ],
+  "cpu-7": [
+    {
+      "date": "2026-12-20",
+      "price": 519,
+      "source": "logged"
+    }
+  ],
+  "cpu-8": [
+    {
+      "date": "2026-12-20",
+      "price": 275,
+      "source": "logged"
+    }
+  ],
+  "cpu-9": [
+    {
+      "date": "2026-12-20",
+      "price": 232,
+      "source": "logged"
+    }
+  ],
+  "cpu-10": [
+    {
+      "date": "2026-12-20",
+      "price": 144,
+      "source": "logged"
+    }
+  ],
+  "cpu-11": [
+    {
+      "date": "2026-12-20",
+      "price": 229,
+      "source": "logged"
+    }
+  ],
+  "cpu-12": [
+    {
+      "date": "2026-12-20",
+      "price": 499,
+      "source": "logged"
+    }
+  ],
+  "cpu-13": [
+    {
+      "date": "2026-12-20",
+      "price": 319,
+      "source": "logged"
+    }
+  ],
+  "cpu-14": [
+    {
+      "date": "2026-12-20",
+      "price": 315,
+      "source": "logged"
+    }
+  ],
+  "cpu-15": [
+    {
+      "date": "2026-12-20",
+      "price": 192,
+      "source": "logged"
+    }
+  ],
+  "mobo-1": [
+    {
+      "date": "2026-12-20",
+      "price": 249,
+      "source": "logged"
+    }
+  ],
+  "mobo-2": [
+    {
+      "date": "2026-12-20",
+      "price": 309,
+      "source": "logged"
+    }
+  ],
+  "mobo-3": [
+    {
+      "date": "2026-12-20",
+      "price": 199,
+      "source": "logged"
+    }
+  ],
+  "mobo-4": [
+    {
+      "date": "2026-12-20",
+      "price": 118,
+      "source": "logged"
+    }
+  ],
+  "mobo-5": [
+    {
+      "date": "2026-12-20",
+      "price": 339,
+      "source": "logged"
+    }
+  ],
+  "mobo-6": [
+    {
+      "date": "2026-12-20",
+      "price": 220,
+      "source": "logged"
+    }
+  ],
+  "mobo-7": [
+    {
+      "date": "2026-12-20",
+      "price": 495,
+      "source": "logged"
+    }
+  ],
+  "mobo-8": [
+    {
+      "date": "2026-12-20",
+      "price": 203,
+      "source": "logged"
+    }
+  ],
+  "mobo-9": [
+    {
+      "date": "2026-12-20",
+      "price": 667,
+      "source": "logged"
+    }
+  ],
+  "ram-1": [
+    {
+      "date": "2026-12-20",
+      "price": 580,
+      "source": "logged"
+    }
+  ],
+  "ram-2": [
+    {
+      "date": "2026-12-20",
+      "price": 125,
+      "source": "logged"
+    }
+  ],
+  "ram-3": [
+    {
+      "date": "2026-12-20",
+      "price": 1029,
+      "source": "logged"
+    }
+  ],
+  "ram-4": [
+    {
+      "date": "2026-12-20",
+      "price": 255,
+      "source": "logged"
+    }
+  ],
+  "ram-5": [
+    {
+      "date": "2026-12-20",
+      "price": 1199,
+      "source": "logged"
+    }
+  ],
+  "ram-6": [
+    {
+      "date": "2026-12-20",
+      "price": 479,
+      "source": "logged"
+    }
+  ],
+  "gpu-1": [
+    {
+      "date": "2026-12-20",
+      "price": 649,
+      "source": "logged"
+    }
+  ],
+  "gpu-2": [
+    {
+      "date": "2026-12-20",
+      "price": 589,
+      "source": "logged"
+    }
+  ],
+  "gpu-3": [
+    {
+      "date": "2026-12-20",
+      "price": 329,
+      "source": "logged"
+    }
+  ],
+  "gpu-4": [
+    {
+      "date": "2026-12-20",
+      "price": 1099,
+      "source": "logged"
+    }
+  ],
+  "gpu-5": [
+    {
+      "date": "2026-12-20",
+      "price": 285,
+      "source": "logged"
+    }
+  ],
+  "gpu-6": [
+    {
+      "date": "2026-12-20",
+      "price": 2299,
+      "source": "logged"
+    }
+  ],
+  "gpu-7": [
+    {
+      "date": "2026-12-20",
+      "price": 1189,
+      "source": "logged"
+    }
+  ],
+  "gpu-8": [
+    {
+      "date": "2026-12-20",
+      "price": 317,
+      "source": "logged"
+    }
+  ],
+  "storage-1": [
+    {
+      "date": "2026-12-20",
+      "price": 389,
+      "source": "logged"
+    }
+  ],
+  "storage-2": [
+    {
+      "date": "2026-12-20",
+      "price": 189,
+      "source": "logged"
+    }
+  ],
+  "storage-3": [
+    {
+      "date": "2026-12-20",
+      "price": 319,
+      "source": "logged"
+    }
+  ],
+  "storage-4": [
+    {
+      "date": "2026-12-20",
+      "price": 385,
+      "source": "logged"
+    }
+  ],
+  "psu-1": [
+    {
+      "date": "2026-12-20",
+      "price": 118,
+      "source": "logged"
+    }
+  ],
+  "psu-2": [
+    {
+      "date": "2026-12-20",
+      "price": 112,
+      "source": "logged"
+    }
+  ],
+  "psu-3": [
+    {
+      "date": "2026-12-20",
+      "price": 45,
+      "source": "logged"
+    }
+  ],
+  "psu-4": [
+    {
+      "date": "2026-12-20",
+      "price": 188,
+      "source": "logged"
+    }
+  ],
+  "case-1": [
+    {
+      "date": "2026-12-20",
+      "price": 81,
+      "source": "logged"
+    }
+  ],
+  "case-2": [
+    {
+      "date": "2026-12-20",
+      "price": 92,
+      "source": "logged"
+    }
+  ],
+  "case-3": [
+    {
+      "date": "2026-12-20",
+      "price": 47,
+      "source": "logged"
+    }
+  ],
+  "case-4": [
+    {
+      "date": "2026-12-20",
+      "price": 156,
+      "source": "logged"
+    }
+  ],
+  "cooler-1": [
+    {
+      "date": "2026-12-20",
+      "price": 52,
+      "source": "logged"
+    }
+  ],
+  "cooler-2": [
+    {
+      "date": "2026-12-20",
+      "price": 142,
+      "source": "logged"
+    }
+  ],
+  "cooler-3": [
+    {
+      "date": "2026-12-20",
+      "price": 119,
+      "source": "logged"
+    }
+  ],
+  "cpu-16": [
+    {
+      "date": "2026-12-20",
+      "price": 419,
+      "source": "logged"
+    }
+  ],
+  "cpu-17": [
+    {
+      "date": "2026-12-20",
+      "price": 189,
+      "source": "logged"
+    }
+  ],
+  "cpu-18": [
+    {
+      "date": "2026-12-20",
+      "price": 349,
+      "source": "logged"
+    }
+  ],
+  "cpu-19": [
+    {
+      "date": "2026-12-20",
+      "price": 296,
+      "source": "logged"
+    }
+  ],
+  "cpu-20": [
+    {
+      "date": "2026-12-20",
+      "price": 181,
+      "source": "logged"
+    }
+  ],
+  "cpu-21": [
+    {
+      "date": "2026-12-20",
+      "price": 95,
+      "source": "logged"
+    }
+  ],
+  "cpu-22": [
+    {
+      "date": "2026-12-20",
+      "price": 209,
+      "source": "logged"
+    }
+  ],
+  "mobo-10": [
+    {
+      "date": "2026-12-20",
+      "price": 329,
+      "source": "logged"
+    }
+  ],
+  "mobo-11": [
+    {
+      "date": "2026-12-20",
+      "price": 165,
+      "source": "logged"
+    }
+  ],
+  "mobo-12": [
+    {
+      "date": "2026-12-20",
+      "price": 333,
+      "source": "logged"
+    }
+  ],
+  "mobo-13": [
+    {
+      "date": "2026-12-20",
+      "price": 124,
+      "source": "logged"
+    }
+  ],
+  "mobo-14": [
+    {
+      "date": "2026-12-20",
+      "price": 231,
+      "source": "logged"
+    }
+  ],
+  "mobo-15": [
+    {
+      "date": "2026-12-20",
+      "price": 167,
+      "source": "logged"
+    }
+  ],
+  "mobo-16": [
+    {
+      "date": "2026-12-20",
+      "price": 339,
+      "source": "logged"
+    }
+  ],
+  "ram-7": [
+    {
+      "date": "2026-12-20",
+      "price": 139,
+      "source": "logged"
+    }
+  ],
+  "ram-8": [
+    {
+      "date": "2026-12-20",
+      "price": 289,
+      "source": "logged"
+    }
+  ],
+  "ram-9": [
+    {
+      "date": "2026-12-20",
+      "price": 535,
+      "source": "logged"
+    }
+  ],
+  "ram-10": [
+    {
+      "date": "2026-12-20",
+      "price": 555,
+      "source": "logged"
+    }
+  ],
+  "ram-11": [
+    {
+      "date": "2026-12-20",
+      "price": 449,
+      "source": "logged"
+    }
+  ],
+  "ram-12": [
+    {
+      "date": "2026-12-20",
+      "price": 515,
+      "source": "logged"
+    }
+  ],
+  "gpu-9": [
+    {
+      "date": "2026-12-20",
+      "price": 949,
+      "source": "logged"
+    }
+  ],
+  "gpu-10": [
+    {
+      "date": "2026-12-20",
+      "price": 1379,
+      "source": "logged"
+    }
+  ],
+  "gpu-11": [
+    {
+      "date": "2026-12-20",
+      "price": 1899,
+      "source": "logged"
+    }
+  ],
+  "gpu-12": [
+    {
+      "date": "2026-12-20",
+      "price": 439,
+      "source": "logged"
+    }
+  ],
+  "gpu-13": [
+    {
+      "date": "2026-12-20",
+      "price": 999,
+      "source": "logged"
+    }
+  ],
+  "gpu-14": [
+    {
+      "date": "2026-12-20",
+      "price": 1129,
+      "source": "logged"
+    }
+  ],
+  "gpu-15": [
+    {
+      "date": "2026-12-20",
+      "price": 429,
+      "source": "logged"
+    }
+  ],
+  "gpu-16": [
+    {
+      "date": "2026-12-20",
+      "price": 279,
+      "source": "logged"
+    }
+  ],
+  "storage-5": [
+    {
+      "date": "2026-12-20",
+      "price": 149,
+      "source": "logged"
+    }
+  ],
+  "storage-6": [
+    {
+      "date": "2026-12-20",
+      "price": 179,
+      "source": "logged"
+    }
+  ],
+  "storage-7": [
+    {
+      "date": "2026-12-20",
+      "price": 154,
+      "source": "logged"
+    }
+  ],
+  "storage-8": [
+    {
+      "date": "2026-12-20",
+      "price": 329,
+      "source": "logged"
+    }
+  ],
+  "storage-9": [
+    {
+      "date": "2026-12-20",
+      "price": 149,
+      "source": "logged"
+    }
+  ],
+  "storage-10": [
+    {
+      "date": "2026-12-20",
+      "price": 369,
+      "source": "logged"
+    }
+  ],
+  "psu-5": [
+    {
+      "date": "2026-12-20",
+      "price": 119,
+      "source": "logged"
+    }
+  ],
+  "psu-6": [
+    {
+      "date": "2026-12-20",
+      "price": 58,
+      "source": "logged"
+    }
+  ],
+  "psu-7": [
+    {
+      "date": "2026-12-20",
+      "price": 74,
+      "source": "logged"
+    }
+  ],
+  "psu-8": [
+    {
+      "date": "2026-12-20",
+      "price": 170,
+      "source": "logged"
+    }
+  ],
+  "psu-9": [
+    {
+      "date": "2026-12-20",
+      "price": 139,
+      "source": "logged"
+    }
+  ],
+  "psu-10": [
+    {
+      "date": "2026-12-20",
+      "price": 52,
+      "source": "logged"
+    }
+  ],
+  "case-5": [
+    {
+      "date": "2026-12-20",
+      "price": 101,
+      "source": "logged"
+    }
+  ],
+  "case-6": [
+    {
+      "date": "2026-12-20",
+      "price": 169,
+      "source": "logged"
+    }
+  ],
+  "case-7": [
+    {
+      "date": "2026-12-20",
+      "price": 113,
+      "source": "logged"
+    }
+  ],
+  "case-8": [
+    {
+      "date": "2026-12-20",
+      "price": 77,
+      "source": "logged"
+    }
+  ],
+  "case-9": [
+    {
+      "date": "2026-12-20",
+      "price": 188,
+      "source": "logged"
+    }
+  ],
+  "case-10": [
+    {
+      "date": "2026-12-20",
+      "price": 57,
+      "source": "logged"
+    }
+  ],
+  "cooler-4": [
+    {
+      "date": "2026-12-20",
+      "price": 132,
+      "source": "logged"
+    }
+  ],
+  "cooler-5": [
+    {
+      "date": "2026-12-20",
+      "price": 39,
+      "source": "logged"
+    }
+  ],
+  "cooler-6": [
+    {
+      "date": "2026-12-20",
+      "price": 56,
+      "source": "logged"
+    }
+  ],
+  "cooler-7": [
+    {
+      "date": "2026-12-20",
+      "price": 148,
+      "source": "logged"
+    }
+  ],
+  "cooler-8": [
+    {
+      "date": "2026-12-20",
+      "price": 156,
+      "source": "logged"
+    }
+  ],
+  "cooler-9": [
+    {
+      "date": "2026-12-20",
+      "price": 34,
+      "source": "logged"
+    }
+  ]
+}

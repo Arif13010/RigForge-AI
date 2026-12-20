@@ -10,6 +10,7 @@ const CATALOG_PATH = path.join(ROOT, 'data', 'catalog.json');
 const SEED_PATH = path.join(ROOT, 'src', 'data', 'seedCatalog.ts');
 const COMMUNITY_PATH = path.join(ROOT, 'data', 'community_builds.json');
 const META_PATH = path.join(ROOT, 'data', 'pricing_meta.json');
+const HISTORY_PATH = path.join(ROOT, 'data', 'price_history.json');
 
 const DRY_RUN = process.argv.includes('--dry-run');
 const FX_ONLY = process.argv.includes('--fx-only');
@@ -85,12 +86,12 @@ async function fetchBatchPricesWithGeminiSearch(productsBatch, apiKey) {
   const listText = productsBatch.map((p) => `- ${p.id}: ${p.name} (current baseline: $${p.price})`).join('\n');
 
   const prompt = `
-Today is ${dateLabel}. Use live web search to find the current typical NEW US retail street price in whole USD for each PC component below (ignore used/broken/scalper outlier listings and ignore accessories).
+Today is ${dateLabel}. Use live web search to find the current typical NEW retail price in whole USD strictly from TRUSTED major retailers ONLY: Amazon (amazon.com / amazon.in converted to USD), Newegg (newegg.com), and Flipkart (flipkart.com converted to USD). Do NOT use small local shops, eBay used listings, scalper outliers, or accessories.
 
 Products:
 ${listText}
 
-Respond ONLY with a valid JSON object mapping each product id to its current integer USD street price, or null if you could not verify it. No markdown fences or extra text. Example:
+Respond ONLY with a valid JSON object mapping each product id to its current integer USD street price from Amazon, Newegg, or Flipkart, or null if you could not verify it. No markdown fences or extra text. Example:
 {"cpu-1": 369, "gpu-1": 649}
 `.trim();
 
@@ -144,6 +145,26 @@ function syncCommunityBuildTotals(catalog) {
   if (updated) {
     fs.writeFileSync(COMMUNITY_PATH, JSON.stringify(builds, null, 2) + '\n', 'utf8');
   }
+}
+
+function appendPriceHistorySnapshots(catalog, isoTimestamp) {
+  const dateKey = isoTimestamp.slice(0, 10);
+  const store = fs.existsSync(HISTORY_PATH)
+    ? JSON.parse(fs.readFileSync(HISTORY_PATH, 'utf8'))
+    : {};
+  for (const item of catalog) {
+    const list = Array.isArray(store[item.id]) ? store[item.id] : [];
+    const idx = list.findIndex((pt) => pt.date === dateKey);
+    const point = { date: dateKey, price: Math.round(item.price), source: 'logged' };
+    if (idx >= 0) {
+      list[idx] = point;
+    } else {
+      list.push(point);
+    }
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    store[item.id] = list.slice(-180);
+  }
+  fs.writeFileSync(HISTORY_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
 }
 
 async function main() {
@@ -233,6 +254,7 @@ async function main() {
     fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
     syncSeedCatalogFile(catalog);
     syncCommunityBuildTotals(catalog);
+    appendPriceHistorySnapshots(catalog, nowIso);
   }
   fs.writeFileSync(META_PATH, JSON.stringify(nextMeta, null, 2) + '\n', 'utf8');
   console.log(

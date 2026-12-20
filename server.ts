@@ -10,11 +10,13 @@ import { processBulkImport, parseCsvToObjects } from './src/utils/bulkImportHelp
 import { calculateFutureProofScore } from './src/utils/futureProofEngine.js';
 import { buildAssistantContextSummary, generateLocalAssistantReply } from './src/utils/aiAssistantEngine.js';
 import { formatPrice, setLiveUsdToInrRate, USD_TO_INR_RATE, type CurrencyCode } from './src/utils/currency.js';
+import { buildTrustedRetailerLinks, generateBuyhatkeInsights } from './src/utils/buyhatkeEngine.js';
 import {
   AiBuildPreferences,
   BuildSelection,
   CategoryType,
   LivePriceData,
+  PriceHistoryPoint,
   Product,
   SavedBuild,
   PriceAlert,
@@ -288,81 +290,36 @@ let savedBuildsStore: SavedBuild[] = loadSavedBuilds();
  * Integration point for real price-comparison API (e.g. licensed pricing/retailer API).
  * Stubbed with realistic multi-retailer mock data for now.
  */
+function loadPriceHistoryStore(): Record<string, PriceHistoryPoint[]> {
+  return readJsonStore<Record<string, PriceHistoryPoint[]>>('price_history.json', {});
+}
+
 export async function fetchLivePrice(productId: string, region: 'IN' | 'US' = 'IN'): Promise<LivePriceData> {
   const catalog = loadCatalog();
   const product = catalog.find((p) => p.id === productId);
   const basePrice = product ? product.price : 100;
   const productName = product ? product.name : 'Unknown Product';
-  const q = encodeURIComponent(productName);
+  const category = product ? product.category : 'gpu';
 
-  if (region === 'IN') {
-    return {
-      productId,
-      productName,
-      bestPrice: basePrice,
-      retailers: [
-        {
-          name: 'MDComputers',
-          price: basePrice,
-          inStock: true,
-          url: `https://mdcomputers.in/?route=product/search&search=${q}`,
-          shipping: 'Pan-India Express Delivery',
-        },
-        {
-          name: 'Vedant Computers',
-          price: Math.round(basePrice * 1.01),
-          inStock: true,
-          url: `https://www.vedantcomputers.com/index.php?route=product/search&search=${q}`,
-          shipping: 'Free Shipping on Orders ₹5,000+',
-        },
-        {
-          name: 'PrimeABGB',
-          price: Math.round(basePrice * 1.02),
-          inStock: true,
-          url: `https://www.primeabgb.com/?post_type=product&s=${q}`,
-          shipping: 'Mumbai Dispatch · GST Invoice',
-        },
-        {
-          name: 'Amazon.in',
-          price: Math.round(basePrice * 1.04),
-          inStock: true,
-          url: `https://www.amazon.in/s?k=${q}`,
-          shipping: 'Prime Delivery Available',
-        },
-      ],
-      lastChecked: new Date().toISOString(),
-      catalogLastUpdated: product?.lastUpdated,
-      isEstimated: true,
-    };
-  }
+  const retailers = buildTrustedRetailerLinks(productName, basePrice, region);
+  const bestPrice = retailers[0]?.price ?? basePrice;
+  const historyStore = loadPriceHistoryStore();
+  const loggedHistory = historyStore[productId] || [];
+  const insights = generateBuyhatkeInsights(
+    { id: productId, name: productName, category, price: basePrice },
+    region,
+    loggedHistory
+  );
 
   return {
     productId,
     productName,
-    bestPrice: basePrice,
-    retailers: [
-      {
-        name: 'Amazon',
-        price: basePrice,
-        inStock: true,
-        url: `https://www.amazon.com/s?k=${q}`,
-        shipping: 'Free Prime Shipping',
-      },
-      {
-        name: 'Newegg',
-        price: Math.round(basePrice * 1.02),
-        inStock: true,
-        url: `https://www.newegg.com/p/pl?d=${q}`,
-        shipping: 'Standard Free Shipping',
-      },
-      {
-        name: 'Best Buy',
-        price: Math.round(basePrice * 1.05),
-        inStock: true,
-        url: `https://www.bestbuy.com/site/searchpage.jsp?st=${q}`,
-        shipping: 'Store Pickup or Free Shipping',
-      },
-    ],
+    bestPrice,
+    trustedSourcesOnly: true,
+    retailers,
+    priceHistory: insights.priceHistory,
+    stats: insights.stats,
+    offers: insights.offers,
     lastChecked: new Date().toISOString(),
     catalogLastUpdated: product?.lastUpdated,
     isEstimated: true,
@@ -448,6 +405,22 @@ app.get('/api/products/live-price/:id', async (req, res) => {
     res.json(data);
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to fetch live price' });
+  }
+});
+
+app.get('/api/products/price-history/:id', async (req, res) => {
+  try {
+    const region = req.query.region === 'US' ? 'US' : 'IN';
+    const data = await fetchLivePrice(req.params.id, region);
+    res.json({
+      productId: data.productId,
+      productName: data.productName,
+      priceHistory: data.priceHistory || [],
+      stats: data.stats,
+      offers: data.offers || [],
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Failed to fetch price history' });
   }
 });
 

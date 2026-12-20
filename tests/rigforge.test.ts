@@ -8,6 +8,7 @@ import { computeBuildAdvisor } from '../src/utils/buildAdvisor.js';
 import { buildComparisonMatrix, computeSpecScore } from '../src/utils/partComparison.js';
 import { generateLocalAssistantReply } from '../src/utils/aiAssistantEngine.js';
 import { USD_TO_INR_RATE, convertPrice, formatPrice, getUsdToInrRate, setLiveUsdToInrRate } from '../src/utils/currency.js';
+import { buildTrustedRetailerLinks, generateBuyhatkeInsights } from '../src/utils/buyhatkeEngine.js';
 
 describe('Catalog & Currency Utilities', () => {
   it('loads 105 distinct catalog products with positive pricing', () => {
@@ -106,5 +107,36 @@ describe('Smartprix-Style Part Comparator & Local AI Assistant', () => {
     });
     assert.ok(reply.text.length > 20);
     assert.ok(['fact', 'recommendation', 'analysis'].includes(reply.confidenceTag));
+  });
+});
+
+describe('Trusted Retailers & Buyhatke Price Intelligence', () => {
+  it('returns only Amazon, Flipkart, and Newegg for both IN and US regions', () => {
+    const allowed = new Set(['Amazon', 'Amazon.in', 'Flipkart', 'Newegg', 'Newegg Global']);
+    const bannedPattern = /mdcomputers|vedant|primeabgb|best\s*buy|elitehubs/i;
+
+    for (const region of ['IN', 'US'] as const) {
+      const links = buildTrustedRetailerLinks('AMD Ryzen 7 7800X3D', 369, region);
+      assert.equal(links.length, 3);
+      assert.equal(links.filter((r) => r.isBestDeal).length, 1);
+      for (const r of links) {
+        assert.ok(allowed.has(r.name), `unexpected retailer ${r.name}`);
+        assert.ok(!bannedPattern.test(r.name) && !bannedPattern.test(r.url), `banned store found: ${r.name}`);
+      }
+    }
+  });
+
+  it('generates Buyhatke price history, stats, verdict, and offers', () => {
+    const sample = INITIAL_PRODUCTS.find((p) => p.id === 'gpu-1')!;
+    const result = generateBuyhatkeInsights(sample, 'IN', [
+      { date: '2026-12-20', price: sample.price, source: 'logged' },
+    ]);
+    assert.ok(result.priceHistory.length >= 10);
+    assert.ok(result.stats.allTimeLow <= result.stats.average90d);
+    assert.ok(result.stats.average90d <= result.stats.allTimeHigh);
+    assert.ok(result.stats.buyScore >= 0 && result.stats.buyScore <= 100);
+    assert.ok(['BUY_NOW', 'FAIR_PRICE', 'WAIT'].includes(result.stats.verdict));
+    assert.equal(result.offers.length, 3);
+    assert.ok(result.offers.every((o) => ['Amazon', 'Flipkart', 'Newegg'].includes(o.store)));
   });
 });

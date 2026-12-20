@@ -775,6 +775,11 @@ export default function App() {
         productId={livePriceProductId}
         currency={currency}
         onClose={() => setLivePriceProductId(null)}
+        onTrackPriceDrop={(productId) => {
+          const found = catalog.find((p) => p.id === productId) || null;
+          setAlertTargetProduct(found);
+          setIsPriceAlertModalOpen(true);
+        }}
       />
 
       <CompatibilityReportModal
