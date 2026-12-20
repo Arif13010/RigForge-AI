@@ -171,4 +171,38 @@ describe('Trusted Retailers & Buyhatke Price Intelligence', () => {
     assert.match(verifyReply.text, /Slot-by-slot verification/i);
     assert.ok(redFlagReply.suggestedActions?.some((a) => a.type === 'apply_part'));
   });
+
+  it('answers RAM 1080p questions directly and catches Hyper 212 / B760 / 16GB / Q300L red flags', () => {
+    const byId = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+    const build: BuildSelection = {
+      cpu: byId.get('cpu-4'),       // i7-14700K
+      cooler: byId.get('cooler-9'), // Hyper 212 Black
+      motherboard: byId.get('mobo-13'), // B760M DS3H DDR4
+      ram: byId.get('ram-2'),       // 16GB DDR4
+      storage: byId.get('storage-5'), // Kingston NV2
+      gpu: byId.get('gpu-7'),       // RX 7900 XTX
+      case: byId.get('case-3'),     // MasterBox Q300L
+      psu: byId.get('psu-2'),       // MSI MAG A850GL
+    };
+    const ramReply = generateLocalAssistantReply({
+      question: 'is DDR4 16GB good for 1080p gaming',
+      selections: build,
+      catalog: INITIAL_PRODUCTS,
+      currency: 'INR',
+    });
+    assert.doesNotMatch(ramReply.text, /Slot-by-slot verification/i);
+    assert.match(ramReply.text, /16GB DDR4/i);
+    assert.match(ramReply.text, /overkill/i);
+
+    const flagsReply = generateLocalAssistantReply({
+      question: 'any red flags?',
+      selections: build,
+      catalog: INITIAL_PRODUCTS,
+      currency: 'INR',
+    });
+    assert.match(flagsReply.text, /Under-Sized Air Cooler/i);
+    assert.match(flagsReply.text, /Unlocked K-Series/i);
+    assert.match(flagsReply.text, /16GB RAM/i);
+    assert.match(flagsReply.text, /Airflow Hotspot/i);
+  });
 });

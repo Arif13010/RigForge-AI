@@ -153,8 +153,20 @@ export function generateLocalAssistantReply(params: {
       }
     }
 
-    // Cooling value / thermal headroom for 150W+ CPUs
-    if (cpu && cooler && cpu.tdpWatts >= 150 && cooler.coolerType === 'AIO Liquid 240mm') {
+    // Cooling value / thermal headroom for high-TDP / K-series / flagship CPUs
+    const isHotCpu = Boolean(cpu && (cpu.tdpWatts >= 150 || /14700k|14900k|13900k|9950x|9900x|285k/i.test(cpu.name)));
+    if (cpu && cooler && isHotCpu && cooler.coolerType === 'Air' && cooler.maxTdpWatts <= 220) {
+      const betterCooler = catalog
+        .filter((p): p is Extract<Product, { category: 'cooler' }> => p.category === 'cooler' && p.supportedSockets.includes(cpu.socket) && p.maxTdpWatts >= 260)
+        .sort((a, b) => a.price - b.price)[0];
+      flags.push({
+        severity: 'HIGH',
+        title: `Under-Sized Air Cooler for ${cpu.name}`,
+        detail: `${cooler.name} (${cooler.maxTdpWatts}W rating) is likely to thermal-throttle a sustained ${cpu.cores}-core **${cpu.name}** boost (real-world draw hits 200–253W+).` + (betterCooler ? ` Upgrade to **${betterCooler.name}** (${formatPrice(betterCooler.price, currency)}, ${betterCooler.maxTdpWatts}W rated).` : ''),
+        category: 'cooler',
+        fixProduct: betterCooler,
+      });
+    } else if (cpu && cooler && cpu.tdpWatts >= 150 && cooler.coolerType === 'AIO Liquid 240mm') {
       const best360 = catalog
         .filter((p): p is Extract<Product, { category: 'cooler' }> => p.category === 'cooler' && p.coolerType === 'AIO Liquid 360mm' && p.supportedSockets.includes(cpu.socket))
         .sort((a, b) => a.price - b.price)[0];
@@ -169,6 +181,40 @@ export function generateLocalAssistantReply(params: {
         detail: `${cooler.name} cools ${cpu.name} under gaming loads, but sustained rendering/all-core boosts run cooler and quieter on a 360mm AIO.${savingsNote}`,
         category: 'cooler',
         fixProduct: best360,
+      });
+    }
+
+    // Unlocked K-series CPU on budget B760/DS3H motherboard
+    if (cpu && mobo && /i[79]-\d{5}k/i.test(cpu.name) && /B760|B660|H610/i.test(mobo.chipset)) {
+      flags.push({
+        severity: 'MEDIUM',
+        title: `Unlocked K-Series CPU on ${mobo.chipset} Motherboard`,
+        detail: `${mobo.name} locks out CPU overclocking and uses entry-level VRMs for a high-wattage **${cpu.name}** — expect power-throttling under heavy all-core loads. A Z790 board is a much better match.`,
+        category: 'motherboard',
+      });
+    }
+
+    // Low-capacity RAM paired with flagship GPU
+    if (ram && gpu && ram.capacityGb <= 16 && gpu.price >= 800) {
+      const betterRam = catalog
+        .filter((p): p is Extract<Product, { category: 'ram' }> => p.category === 'ram' && p.ramType === ram.ramType && p.capacityGb >= 32)
+        .sort((a, b) => a.price - b.price)[0];
+      flags.push({
+        severity: 'MEDIUM',
+        title: `Only ${ram.capacityGb}GB RAM Paired with Flagship GPU`,
+        detail: `Pairing **${ram.capacityGb}GB ${ram.ramType}** with a **${gpu.name}** (${formatPrice(gpu.price, currency)}) can cause 1% low stutter in modern AAA games and multitasking. Step up to 32GB.` + (betterRam ? ` Option: **${betterRam.name}** (${formatPrice(betterRam.price, currency)}).` : ''),
+        category: 'ram',
+        fixProduct: betterRam,
+      });
+    }
+
+    // Choked/budget case airflow check on hot builds
+    if (pcCase && (compat.metrics.estimatedSystemWattage >= 450) && (pcCase.includedFans || 0) <= 1) {
+      flags.push({
+        severity: 'MEDIUM',
+        title: 'Case Airflow Hotspot Risk',
+        detail: `${pcCase.name} includes only ${pcCase.includedFans || 0} fan(s), which is tight for a **~${compat.metrics.estimatedSystemWattage}W** heat load. Plan to add extra intake/exhaust fans or switch to a high-airflow mesh case.`,
+        category: 'case',
       });
     }
 
@@ -211,12 +257,12 @@ export function generateLocalAssistantReply(params: {
     return flags;
   };
 
-  // 0b. Full build verification / red-flag audit
+  // 0b. Explicit full build verification / red-flag audit ONLY (never hijack specific topic questions like "is DDR4 16GB good for 1080p gaming")
   const isAuditQuery =
-    /red\s*flag|verify|check\s+(all|my)|review|audit|wrong|right|mistake|flaw|problem|issue|warn|safe|good|worth|feedback|improve|rating|\brate\b/.test(
+    /\bred\s*flags?\b|\bverify\b|\bcheck\s+(all|my\s+build|my\s+components|my\s+parts|every\s+part)\b|\breview\s+(my|this)\b|\baudit\b|\bany\s+(mistakes?|flaws?|problems?|issues?|warnings?)\b|\b(is\s+everything\s+right|what.?s\s+wrong|rate\s+my|feedback\s+on\s+my)\b/.test(
       q
     );
-  const isRedFlagOnly = /red\s*flag|mistake|flaw|wrong|warn|problem|issue/.test(q);
+  const isRedFlagOnly = /\bred\s*flags?\b|\bany\s+(mistakes?|flaws?|problems?|issues?|warnings?)\b|\bwhat.?s\s+wrong\b/.test(q);
 
   if (isAuditQuery) {
     const flags = detectRedFlags();
@@ -358,7 +404,43 @@ export function generateLocalAssistantReply(params: {
     };
   }
 
-  // 3. Gaming / FPS / Benchmarks / AAA / 1440p / 4K / Creator
+  // 3. RAM / Memory (checked before generic gaming/1080p handler so "is DDR4 16GB good for 1080p gaming" answers RAM!)
+  if (q.includes('ram') || q.includes('32gb') || q.includes('16gb') || q.includes('memory') || q.includes('ddr')) {
+    const wants1080p = q.includes('1080');
+    const ramFix = advisor.smartFixes.find((f) => f.targetCategory === 'ram' && f.replacementProduct);
+    if (ramFix?.replacementProduct) {
+      actions.push({
+        type: 'apply_part',
+        label: `Switch to ${ramFix.replacementProduct.name}`,
+        productId: ramFix.replacementProduct.id,
+      });
+    }
+    const gpuOverkillNote =
+      wants1080p && gpu && gpu.price >= 800
+        ? `\n\n[AI RECOMMENDATION]: Also note — your selected **${gpu.name}** (${formatPrice(gpu.price, currency)}) is massive overkill for **1080p gaming** (it targets 1440p/4K Ultra). You could either move to a 1440p/4K monitor or drop to a mid-range GPU and save ₹40,000+.`
+        : '';
+    const answer1080p = wants1080p
+      ? `Yes, **16GB DDR4 (dual-channel 2x8GB)** still handles esports (Valorant, CS2, Fortnite) and most 1080p games smoothly. However, newer AAA titles with Discord/browser tabs open can dip in 1% lows — **32GB (2x16GB)** is the safer modern sweet spot if budget allows.`
+      : '32GB (2x16GB) prevents background Discord/browser stutter in modern AAA games and 4K editing.';
+    return {
+      text: isBeginner
+        ? `[HARD FACT]: Think of RAM as your PC's desk space — ${
+            ram ? `you currently have **${ram.capacityGb}GB ${ram.ramType}-${ram.speedMhz}** (${ram.moduleCount} stick${ram.moduleCount > 1 ? 's' : ''})` : 'you have no RAM selected yet'
+          }. Two sticks run in **dual-channel mode**, doubling memory bandwidth.\n[AI RECOMMENDATION]: ${answer1080p}${gpuOverkillNote}`
+        : `[HARD FACT]: ${
+            ram ? `Current kit: **${ram.name}** (${ram.capacityGb}GB ${ram.ramType}-${ram.speedMhz}, ${ram.moduleCount}x DIMM).` : 'No DIMM kit selected.'
+          } Dual-channel interleaving prevents ~10–18% 1% low frame-time loss vs single-DIMM setups.\n[AI RECOMMENDATION]: ${
+            wants1080p
+              ? '16GB DDR4-3200/3600 CL16 is adequate for 1080p competitive titles, though 32GB gives better 1% lows in UE5/open-world games.'
+              : '32GB (2x16GB) is the ideal capacity floor for modern Unreal Engine 5 titles, Docker, and creative timelines.'
+          }${gpuOverkillNote}`,
+      confidenceTag: 'fact',
+      relatedParts: ['ram', 'motherboard'],
+      suggestedActions: actions,
+    };
+  }
+
+  // 4. Gaming / FPS / Benchmarks / AAA / 1440p / 4K / Creator
   if (
     q.includes('fps') ||
     q.includes('game') ||
@@ -420,29 +502,7 @@ export function generateLocalAssistantReply(params: {
     };
   }
 
-  // 5. RAM / Storage / Future-proof / Upgrades / Missing parts / Cost
-  if (q.includes('ram') || q.includes('32gb') || q.includes('memory') || q.includes('ddr')) {
-    const ramFix = advisor.smartFixes.find((f) => f.targetCategory === 'ram' && f.replacementProduct);
-    if (ramFix?.replacementProduct) {
-      actions.push({
-        type: 'apply_part',
-        label: `Switch to ${ramFix.replacementProduct.name}`,
-        productId: ramFix.replacementProduct.id,
-      });
-    }
-    return {
-      text: isBeginner
-        ? `[HARD FACT]: Think of RAM as your PC's desk space — ${
-            ram ? `you currently have **${ram.capacityGb}GB ${ram.ramType}** (${ram.moduleCount} stick${ram.moduleCount > 1 ? 's' : ''})` : 'you have no RAM selected yet'
-          }. Two sticks run in **dual-channel mode**, doubling memory bandwidth.\n[AI RECOMMENDATION]: 32GB (2x16GB) prevents background Discord/browser stutter in modern AAA games and 4K editing.`
-        : `[HARD FACT]: ${
-            ram ? `Current kit: **${ram.name}** (${ram.capacityGb}GB ${ram.ramType}-${ram.speedMhz}, ${ram.moduleCount}x DIMM).` : 'No DIMM kit selected.'
-          } Dual-channel interleaving prevents ~10–18% 1% low frame-time loss vs single-DIMM setups.\n[AI RECOMMENDATION]: 32GB (2x16GB) is the ideal capacity floor for modern Unreal Engine 5 titles, Docker, and creative timelines.`,
-      confidenceTag: 'fact',
-      relatedParts: ['ram', 'motherboard'],
-      suggestedActions: actions,
-    };
-  }
+  // 5. Missing parts / next steps
 
   if (q.includes('miss') || q.includes('next') || q.includes('complete') || q.includes('empty')) {
     if (missingSlots.length === 0) {
